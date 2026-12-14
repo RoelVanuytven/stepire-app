@@ -1,0 +1,126 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:stepire_app/config/app_spacing.dart';
+import 'package:stepire_app/config/map_config.dart';
+import 'package:stepire_app/models/municipality.dart';
+import 'package:stepire_app/models/street.dart';
+import 'package:stepire_app/viewmodels/map_view_model.dart';
+import 'package:stepire_app/widgets/game_map_widget.dart';
+import 'package:stepire_app/widgets/map_notice_widget.dart';
+import 'package:stepire_app/widgets/map_status_widget.dart';
+import 'package:stepire_app/widgets/municipality_picker_widget.dart';
+import 'package:stepire_app/widgets/recenter_button_widget.dart';
+import 'package:stepire_app/widgets/street_info_widget.dart';
+
+/// De geopende kaart met alles wat erbovenop ligt: de laadbalk, de knoppen
+/// om naar een gemeente te springen, de knop "naar mijn plaats" en de
+/// melding als er hier geen straten liggen.
+class MapViewWidget extends StatelessWidget {
+  const MapViewWidget({
+    super.key,
+    required this.viewModel,
+    required this.mapController,
+    required this.playerColorHex,
+  });
+
+  /// De toestand van de kaart.
+  final MapViewModel viewModel;
+
+  /// Waarmee we de kaart verplaatsen.
+  final MapController mapController;
+
+  /// Kleur van de speler als `#RRGGBB`.
+  final String playerColorHex;
+
+  void _goTo(Municipality municipality) {
+    // De kaart meldt de verplaatsing zelf aan het viewmodel (onMoved), dat
+    // dan de straten rond het nieuwe midden laadt.
+    mapController.move(municipality.center, MapConfig.initialZoom);
+  }
+
+  void _showStreet(BuildContext context, Street street) {
+    StreetInfoWidget.show(
+      context,
+      street: street,
+      districtName: viewModel.districtName(street.districtId),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool showPicker =
+        viewModel.municipalities.isNotEmpty &&
+        (viewModel.playerPosition == null || viewModel.isEmptyHere);
+
+    return Stack(
+      children: [
+        GameMapWidget(
+          mapController: mapController,
+          initialCenter: viewModel.center,
+          streets: viewModel.streets,
+          playerPosition: viewModel.playerPosition,
+          playerColorHex: playerColorHex,
+          onMoved: viewModel.onMapMoved,
+          onStreetTap: (street) => _showStreet(context, street),
+        ),
+        Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MapStatusWidget(
+                  isLoading: viewModel.isLoadingStreets,
+                  hasError: viewModel.hasLoadError,
+                  onRetry: viewModel.retryStreets,
+                ),
+                if (showPicker)
+                  MunicipalityPickerWidget(
+                    municipalities: viewModel.municipalities,
+                    onSelected: _goTo,
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (viewModel.isEmptyHere) Center(child: _emptyNotice()),
+        if (viewModel.playerPosition != null)
+          Positioned(
+            right: AppSpacing.lg,
+            bottom: AppSpacing.lg,
+            child: RecenterButtonWidget(
+              onPressed: () => mapController.move(
+                viewModel.playerPosition!,
+                MapConfig.initialZoom,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Geen straten hier: ofwel is de server nog aan het inladen, ofwel staat
+  /// de speler buiten het speelgebied.
+  Widget _emptyNotice() {
+    if (viewModel.municipalities.isEmpty) {
+      return MapNoticeWidget(
+        icon: Icons.hourglass_empty,
+        title: 'De kaart wordt nog klaargezet',
+        message:
+            'De server laadt de straten nog in. Probeer het over een paar '
+            'minuten opnieuw.',
+        actionLabel: 'Opnieuw proberen',
+        onAction: viewModel.start,
+      );
+    }
+    final String names = viewModel.municipalities
+        .map((municipality) => municipality.name)
+        .join(', ');
+    return MapNoticeWidget(
+      icon: Icons.explore_outlined,
+      title: 'Hier liggen geen straten van het spel',
+      message: 'Stepire speelt zich af in $names. Kies bovenaan een gemeente.',
+    );
+  }
+}

@@ -1,0 +1,32 @@
+import 'package:latlong2/latlong.dart';
+
+/// Vaste instellingen van de spelkaart, op één plaats.
+class MapConfig {
+  const MapConfig._();
+
+  /// Waar de kaart opent als we de speler niet kunnen plaatsen en de backend
+  /// nog geen gemeenten kent: ongeveer het midden van Balen, Mol en Geel.
+  static const LatLng fallbackCenter = LatLng(51.19, 5.12);
+
+  /// Zoomniveau bij het openen: ongeveer een wijk.
+  static const double initialZoom = 15;
+
+  /// Verst uitgezoomd: ongeveer een hele gemeente.
+  static const double minZoom = 12;
+
+  /// Dichtst ingezoomd: een paar huizen.
+  static const double maxZoom = 18;
+
+  /// Tot welke ring rond de speler we straten laden: 0 = het eigen vak,
+  /// 1 = de 8 vakken errond, 2 = de 16 daarrond. Samen 25 vakken.
+  static const int maxRing = 2;
+
+  /// Dikte van een straat zonder eigenaar, in pixels.
+  static const double freeStreetWidth = 3;
+
+  /// Dikte van een veroverde straat: iets dikker, zodat ze opvalt.
+  static const double ownedStreetWidth = 5;
+
+  /// Lichte rand rond elke straat, zodat kruisende straten leesbaar blijven.
+  static const double streetBorderWidth = 1.5;
+}
