@@ -35,6 +35,15 @@ class ApiClient {
     return _send('GET', path);
   }
 
+  /// Haalt een JSON-lijst op van [path] (bv. `/map/municipalities`).
+  Future<List<dynamic>> getList(String path) async {
+    final Object? body = await _sendRaw('GET', path);
+    if (body is List<dynamic>) {
+      return body;
+    }
+    throw const ApiException('De server gaf een onverwacht antwoord.');
+  }
+
   /// Stuurt [body] als JSON naar [path] en geeft het antwoord terug.
   Future<Map<String, dynamic>> postJson(
     String path,
@@ -56,6 +65,20 @@ class ApiClient {
   /// Bouwt het verzoek, stuurt het token mee als er een is en vertaalt
   /// netwerkfouten naar een [ApiException].
   Future<Map<String, dynamic>> _send(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
+    final Object? decoded = await _sendRaw(method, path, body: body);
+    if (decoded is Map<String, dynamic>) {
+      return decoded;
+    }
+    throw const ApiException('De server gaf een onverwacht antwoord.');
+  }
+
+  /// Zoals [_send], maar geeft het antwoord terug zoals het is: een object
+  /// of een lijst.
+  Future<Object?> _sendRaw(
     String method,
     String path, {
     Map<String, dynamic>? body,
@@ -94,7 +117,7 @@ class ApiClient {
 
   /// Zet een antwoord om naar JSON, of gooit een [ApiException] bij een
   /// foutcode. De backend stuurt fouten altijd als `{status, code, message}`.
-  Map<String, dynamic> _decode(http.Response response) {
+  Object? _decode(http.Response response) {
     final bool isSuccess =
         response.statusCode >= 200 && response.statusCode < 300;
     if (isSuccess) {
@@ -102,8 +125,7 @@ class ApiClient {
         // Bv. 204 na een DELETE: gelukt, maar zonder inhoud.
         return const <String, dynamic>{};
       }
-      return json.decode(utf8.decode(response.bodyBytes))
-          as Map<String, dynamic>;
+      return json.decode(utf8.decode(response.bodyBytes));
     }
     final Map<String, dynamic>? error = _errorBody(response);
     throw ApiException(

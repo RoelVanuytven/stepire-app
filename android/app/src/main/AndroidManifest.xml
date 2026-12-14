@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Nodig om de backend te bereiken -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Nodig om de speler op de kaart te tonen. De app vraagt de toestemming pas na een
+         scherm met uitleg (LocationPermissionWidget). FINE = gps, COARSE = bij benadering:
+         Android laat de speler zelf kiezen. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
         android:label="Stepire"
