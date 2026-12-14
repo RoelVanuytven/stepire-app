@@ -38,3 +38,23 @@ const String testStreetsJson =
     '"districtId":"balen-olmen","lengthMeters":120,'
     '"lines":[[[5.172,51.172],[5.174,51.172]]],'
     '"ownerName":"StapGraaf42","ownerColor":"#C4552D"}]';
+
+/// Een berekende wandeling zoals `POST /walks` of `GET /walks/{id}` ze stuurt.
+const String testWalkJson =
+    '{"walkId":"w1","name":"Avondwandeling","note":"Mooi weer",'
+    '"startedAt":"2026-12-14T17:00:00Z","endedAt":"2026-12-14T17:42:00Z",'
+    '"status":"SCORED","distanceMeters":2300,"points":184,"weatherBonus":"NONE",'
+    '"streets":[{"streetId":"balen-olmen-kerkstraat","name":"Kerkstraat",'
+    '"points":50,"conquered":true},{"streetId":"balen-olmen-molenweg",'
+    '"name":"Molenweg","points":34,"conquered":false}],'
+    '"track":[[5.170,51.170],[5.171,51.171],[5.172,51.171]]}';
+
+/// Een wandeling waarvan de punten nog berekend worden.
+const String testPendingWalkJson =
+    '{"walkId":"w2","name":"Wandeling van 15 december",'
+    '"startedAt":"2026-12-15T09:00:00Z","endedAt":"2026-12-15T09:30:00Z",'
+    '"status":"PENDING","distanceMeters":1800,"points":0,"weatherBonus":"NONE",'
+    '"streets":[]}';
+
+/// De lijst met wandelingen (zonder spoor).
+const String testWalksJson = '[$testWalkJson,$testPendingWalkJson]';

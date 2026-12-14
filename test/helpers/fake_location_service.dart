@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:latlong2/latlong.dart';
+import 'package:stepire_app/models/gps_point.dart';
 import 'package:stepire_app/models/location_access.dart';
 import 'package:stepire_app/services/location_service.dart';
 
@@ -29,6 +30,15 @@ class FakeLocationService implements LocationService {
   int settingsOpened = 0;
 
   final StreamController<LatLng> _moves = StreamController.broadcast();
+  final StreamController<GpsPoint> _track = StreamController.broadcast();
+
+  /// `true` zolang er iemand naar [trackPoints] luistert (een opname loopt).
+  bool get isTracking => _track.hasListener;
+
+  /// Geeft een meting door aan een lopende opname.
+  void emitTrackPoint(GpsPoint point) {
+    _track.add(point);
+  }
 
   /// Laat de speler naar [newPosition] wandelen.
   void moveTo(LatLng newPosition) {
@@ -51,6 +61,9 @@ class FakeLocationService implements LocationService {
 
   @override
   Stream<LatLng> positions() => _moves.stream;
+
+  @override
+  Stream<GpsPoint> trackPoints() => _track.stream;
 
   @override
   Future<void> openSettings() async {
