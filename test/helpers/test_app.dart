@@ -22,6 +22,12 @@ class FakeBackend {
       if (request.url.path.startsWith('/auth/')) {
         return http.Response(testSessionJson, 200);
       }
+      if (request.url.path == '/map/municipalities') {
+        return utf8Response(testMunicipalitiesJson);
+      }
+      if (request.url.path == '/map/streets') {
+        return utf8Response(testStreetsJson);
+      }
       return http.Response(testPlayerJson, 200);
     });
   }
@@ -47,10 +53,21 @@ class FakeBackend {
     final AuthViewModel viewModel = AuthViewModel(
       authService: AuthService(apiClient: apiClient),
       tokenStorage: storage,
+      apiClient: apiClient,
     );
     apiClient.onUnauthorized = viewModel.handleUnauthorized;
     return viewModel;
   }
+}
+
+/// Een geslaagd JSON-antwoord. Met de juiste header, zodat letters met
+/// accenten correct aankomen.
+http.Response utf8Response(String body, [int status = 200]) {
+  return http.Response(
+    body,
+    status,
+    headers: {'content-type': 'application/json; charset=utf-8'},
+  );
 }
 
 /// Zet [child] in een app met het Stepire-thema en het [viewModel] erboven,

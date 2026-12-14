@@ -1,3 +1,6 @@
+// De constructor gebruikt publieke namen zonder underscore: dat leest duidelijker.
+// ignore_for_file: prefer_initializing_formals
+
 import 'package:flutter/foundation.dart';
 import 'package:stepire_app/models/auth_session.dart';
 import 'package:stepire_app/models/player.dart';
@@ -14,9 +17,13 @@ import 'package:stepire_app/viewmodels/auth_status.dart';
 ///
 /// Fouten ([ApiException]) gaan door naar het scherm, dat ze toont.
 class AuthViewModel extends ChangeNotifier {
-  AuthViewModel({required AuthService authService, required this.tokenStorage})
-    // ignore: prefer_initializing_formals, de publieke naam is duidelijker
-    : _authService = authService;
+  AuthViewModel({
+    required AuthService authService,
+    required this.tokenStorage,
+    ApiClient? apiClient,
+  }) : _authService = authService,
+       apiClient =
+           apiClient ?? ApiClient(tokenProvider: tokenStorage.readToken);
 
   /// Maakt het viewmodel voor de echte app: veilige opslag en een
   /// [ApiClient] die het token meestuurt en uitlogt bij een 401.
@@ -26,12 +33,17 @@ class AuthViewModel extends ChangeNotifier {
     final AuthViewModel viewModel = AuthViewModel(
       authService: AuthService(apiClient: apiClient),
       tokenStorage: storage,
+      apiClient: apiClient,
     );
     apiClient.onUnauthorized = viewModel.handleUnauthorized;
     return viewModel;
   }
 
   final AuthService _authService;
+
+  /// De client die het token meestuurt. Andere services (bv. de kaart)
+  /// gebruiken dezelfde, zodat een geweigerd token overal tot uitloggen leidt.
+  final ApiClient apiClient;
 
   /// Waar het token bewaard wordt.
   final TokenStorage tokenStorage;
