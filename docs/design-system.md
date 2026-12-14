@@ -62,27 +62,60 @@ over de volle breedte en minstens 48 hoog, zwevende meldingen onderaan, witte di
 Liever een eigen widget dan alles in één pagina: een pagina zet widgets samen en regelt wat er
 gebeurt; hoe iets eruitziet, zit in de widget.
 
-| Widget                 | Wat                                                          |
-| ---------------------- | ------------------------------------------------------------ |
-| `FormPageWidget`       | Vaste opbouw van een formulierscherm                         |
-| `AppTextFieldWidget`   | Invoerveld met label, icoon, toetsenbord en validatiemelding |
-| `PrimaryButtonWidget`  | Hoofdknop met laadtoestand                                   |
-| `ColorPickerWidget`    | Kleur kiezen uit de spelerskleuren                           |
-| `ConfirmDialogWidget`  | Bevestiging vragen (verwijderen, uitloggen)                  |
-| `ActionTileWidget`     | Eén actie in een lijst                                       |
-| `ProfileActionsWidget` | De acties van het profiel                                    |
-| `ProfileHeaderWidget`  | Kaart met speler, rijk en punten                             |
-| `PlayerAvatarWidget`   | Bolletje in de kleur van de speler                           |
-| `StatWidget`           | Cijfer met icoon en uitleg                                   |
-| `BrandHeaderWidget`    | Logo met slogan                                              |
-| `LoadingWidget`        | Laadindicator met tekst                                      |
-| `MessageWidget`        | Fout, lege lijst of "komt nog"                               |
-| `BackendStatusWidget`  | Is de server bereikbaar?                                     |
-| `ComingSoonWidget`     | Scherm dat nog gebouwd wordt                                 |
-| `AuthGateWidget`       | Kiest tussen welkomscherm en app                             |
-| `AuthScopeWidget`      | Geeft het AuthViewModel door                                 |
+| Widget                     | Wat                                                          |
+| -------------------------- | ------------------------------------------------------------ |
+| `FormPageWidget`           | Vaste opbouw van een formulierscherm                         |
+| `AppTextFieldWidget`       | Invoerveld met label, icoon, toetsenbord en validatiemelding |
+| `PrimaryButtonWidget`      | Hoofdknop met laadtoestand                                   |
+| `ColorPickerWidget`        | Kleur kiezen uit de spelerskleuren                           |
+| `ConfirmDialogWidget`      | Bevestiging vragen (verwijderen, uitloggen)                  |
+| `ActionTileWidget`         | Eén actie in een lijst                                       |
+| `ProfileActionsWidget`     | De acties van het profiel                                    |
+| `ProfileHeaderWidget`      | Kaart met speler, rijk en punten                             |
+| `PlayerAvatarWidget`       | Bolletje in de kleur van de speler                           |
+| `StatWidget`               | Cijfer met icoon en uitleg                                   |
+| `BrandHeaderWidget`        | Logo met slogan                                              |
+| `LoadingWidget`            | Laadindicator met tekst                                      |
+| `MessageWidget`            | Fout, lege lijst of "komt nog"                               |
+| `BackendStatusWidget`      | Is de server bereikbaar?                                     |
+| `ComingSoonWidget`         | Scherm dat nog gebouwd wordt                                 |
+| `GameMapWidget`            | De spelkaart: effen achtergrond, straten, speler             |
+| `StreetLayerWidget`        | Tekent de straten in de kleur van hun eigenaar               |
+| `PlayerMarkerWidget`       | De speler op de kaart                                        |
+| `MapViewWidget`            | De kaart met alles erbovenop (balk, knoppen, melding)        |
+| `MapStatusWidget`          | Balk op de kaart: straten laden of niet alles geladen        |
+| `MapNoticeWidget`          | Kaartje met een melding boven op de kaart                    |
+| `MunicipalityPickerWidget` | Knoppen om naar een gemeente te springen                     |
+| `RecenterButtonWidget`     | Knop "naar mijn plaats"                                      |
+| `StreetInfoWidget`         | Paneel met naam, lengte en eigenaar van een straat           |
+| `LocationPermissionWidget` | Uitleg waarom de app de locatie vraagt                       |
+| `MapAttributionWidget`     | Bronvermelding OpenStreetMap                                 |
+| `AuthGateWidget`           | Kiest tussen welkomscherm en app                             |
+| `AuthScopeWidget`          | Geeft het AuthViewModel door                                 |
 
-## 6. Vaste patronen
+## 6. De spelkaart
+
+De kaart is zelf getekend: geen kaarttegels van OpenStreetMap, enkel wat bij het spel hoort.
+
+| Onderdeel         | Hoe het eruitziet                                              |
+| ----------------- | -------------------------------------------------------------- |
+| Achtergrond       | `colorScheme.surface` (perkament), effen                       |
+| Vrije straat      | `colorScheme.outline`, 3 px, lichte rand                       |
+| Veroverde straat  | kleur van de eigenaar (`AppColors.fromHex`), 5 px, lichte rand |
+| Speler            | bolletje van 24 px in zijn kleur met witte rand                |
+| Balk en meldingen | witte `Card` boven op de kaart                                 |
+| Bronvermelding    | "© OpenStreetMap-bijdragers", linksonder, `bodySmall`          |
+
+- De maten van de kaart staan in `lib/config/map_config.dart` (zoom, dikte van de lijnen, aantal
+  ringen), niet in de widgets.
+- Een veroverde straat is dikker én gekleurd: kleur is niet de enige aanwijzing.
+- Het noorden blijft boven (draaien staat uit).
+- Vier toestanden, zoals bij een lijst: laden (`LoadingWidget`, daarna `MapStatusWidget`), fout
+  (`MessageWidget` of de balk met "Opnieuw"), leeg (`MapNoticeWidget`), gevuld.
+- De locatie wordt pas gevraagd na een scherm met uitleg (`LocationPermissionWidget`); de speler
+  kan altijd verder zonder.
+
+## 7. Vaste patronen
 
 - **Elk scherm**: `Scaffold` met `AppBar` (titel) en `SafeArea`.
 - **Formulier**: `Form` + `GlobalKey<FormState>`; validatie bij het veld; knop uit tijdens het

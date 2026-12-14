@@ -13,7 +13,7 @@ Groepsproject voor _Advanced Programming Topics & Mobile Development_ (Thomas Mo
 
 | Scherm      | Wat                                                                     | Status   |
 | ----------- | ----------------------------------------------------------------------- | -------- |
-| Kaart       | Spelkaart met de straten in de kleur van hun eigenaar                   | plakje 3 |
+| Kaart       | Spelkaart met de straten in de kleur van hun eigenaar                   | klaar    |
 | Wandelingen | Wandeling starten; eigen wandelingen bekijken, aanpassen, verwijderen   | plakje 4 |
 | Rankings    | Rijk en punten per straat, deelgemeente en gemeente; zoeken en filteren | plakje 5 |
 | Groepen     | Groepen aanmaken, aanpassen, verwijderen, aansluiten                    | plakje 5 |
@@ -60,7 +60,7 @@ lib/
   services/        alle API-aanroepen (ApiClient, ...Service)
   pages/           één scherm per bestand
   widgets/         herbruikbare onderdelen
-  viewmodels/      toestand die schermen delen (AuthViewModel), later zoeken en filteren
+  viewmodels/      toestand van een scherm (AuthViewModel, MapViewModel), later zoeken en filteren
 test/              zelfde indeling als lib/ (+ helpers/ met nagemaakte backend en opslag)
 ```
 
@@ -84,6 +84,31 @@ StepireApp ── AuthScopeWidget (geeft het AuthViewModel door)
   het laatst bewaarde profiel.
 - Formulieren valideren eerst in de app (`config/validators.dart`, zelfde regels als de backend);
   de backend controleert altijd opnieuw.
+
+## Kaart
+
+```text
+MapPage ── MapViewModel (toestand: uitleg, laden, fout, kaart)
+   │           ├─ LocationService   mag de app de plaats gebruiken? waar is de speler?
+   │           └─ MapService        /map/municipalities en /map/streets?bbox=
+   └─ MapViewWidget
+        ├─ GameMapWidget            flutter_map zonder kaarttegels
+        │    ├─ StreetLayerWidget   straten als lijnen in de kleur van de eigenaar
+        │    └─ PlayerMarkerWidget
+        ├─ MapStatusWidget          "Straten laden…" / "Niet alle straten geladen"
+        ├─ MunicipalityPickerWidget naar Balen, Geel of Mol springen
+        └─ MapNoticeWidget          geen straten op deze plaats
+```
+
+- **Zelf getekende kaart**: `flutter_map` tekent enkel onze straten op een effen achtergrond. Er
+  worden geen kaarttegels van OpenStreetMap gedownload.
+- **Laden in ringen**: de kaart is verdeeld in vakken van ongeveer 1 km (`MapTile`). Eerst komt
+  het vak van de speler, dan de 8 errond, dan de 16 daarrond. Een vak wordt maar één keer
+  opgehaald; wie de kaart versleept, laadt enkel de nieuwe vakken bij.
+- **Locatie**: de app legt eerst uit waarom ze de plaats vraagt en toont pas daarna de vraag van
+  Android. Weigeren kan: de kaart opent dan op een gemeente.
+- **Eigenaars**: de backend stuurt de kleur van de eigenaar mee per straat. Tot plakje 4 (wandelen
+  en scoren) zijn alle straten vrij.
 
 Alle herbruikbare widgets, kleuren, afstanden en vaste patronen staan in het
 [design system](docs/design-system.md).

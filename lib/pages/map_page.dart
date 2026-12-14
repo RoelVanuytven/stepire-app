@@ -1,20 +1,96 @@
-import 'package:flutter/material.dart';
-import 'package:stepire_app/widgets/coming_soon_widget.dart';
+import 'dart:async';
 
-/// Scherm Kaart: de spelkaart met de straten in de kleur van hun eigenaar (plakje 3).
-class MapPage extends StatelessWidget {
-  const MapPage({super.key});
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:stepire_app/services/geolocator_location_service.dart';
+import 'package:stepire_app/services/location_service.dart';
+import 'package:stepire_app/services/map_service.dart';
+import 'package:stepire_app/viewmodels/auth_view_model.dart';
+import 'package:stepire_app/viewmodels/map_status.dart';
+import 'package:stepire_app/viewmodels/map_view_model.dart';
+import 'package:stepire_app/widgets/auth_scope_widget.dart';
+import 'package:stepire_app/widgets/loading_widget.dart';
+import 'package:stepire_app/widgets/location_permission_widget.dart';
+import 'package:stepire_app/widgets/map_view_widget.dart';
+import 'package:stepire_app/widgets/message_widget.dart';
+
+/// Scherm Kaart: de spelkaart met de straten in de kleur van hun eigenaar.
+///
+/// Het scherm zet enkel widgets samen. Wat er getoond wordt, beslist het
+/// [MapViewModel]: uitleg over de locatie, laden, een fout of de kaart.
+class MapPage extends StatefulWidget {
+  const MapPage({super.key, this.locationService});
+
+  /// In tests geef je hier een nagemaakte locatiedienst mee.
+  final LocationService? locationService;
+
+  @override
+  State<MapPage> createState() => _MapPageState();
+}
+
+class _MapPageState extends State<MapPage> {
+  final MapController _mapController = MapController();
+  MapViewModel? _viewModel;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_viewModel == null) {
+      // De kaart gebruikt dezelfde ApiClient als het inloggen: die stuurt het
+      // token mee en logt uit als de backend het weigert.
+      final AuthViewModel auth = AuthScopeWidget.read(context);
+      _viewModel = MapViewModel(
+        mapService: MapService(apiClient: auth.apiClient),
+        locationService: widget.locationService ?? GeolocatorLocationService(),
+      );
+      unawaited(_viewModel!.start());
+    }
+  }
+
+  @override
+  void dispose() {
+    _viewModel?.dispose();
+    _mapController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final MapViewModel viewModel = _viewModel!;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Kaart')),
-      body: const SafeArea(
-        child: ComingSoonWidget(
-          icon: Icons.map_outlined,
-          what: 'De kaart met jouw rijk',
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: viewModel,
+          builder: (context, _) => _body(context, viewModel),
         ),
       ),
     );
+  }
+
+  Widget _body(BuildContext context, MapViewModel viewModel) {
+    return switch (viewModel.status) {
+      MapStatus.starting => const LoadingWidget(label: 'Kaart openen…'),
+      MapStatus.needsPermission => LocationPermissionWidget(
+        isDeniedForever: viewModel.access.isDeniedForever,
+        onAllow: viewModel.allowLocation,
+        onOpenSettings: viewModel.openLocationSettings,
+        onSkip: viewModel.continueWithoutLocation,
+      ),
+      MapStatus.error => MessageWidget(
+        icon: Icons.cloud_off,
+        title: 'De kaart is niet bereikbaar',
+        message: viewModel.errorMessage,
+        actionLabel: 'Opnieuw proberen',
+        onAction: viewModel.start,
+        isError: true,
+      ),
+      MapStatus.ready => MapViewWidget(
+        viewModel: viewModel,
+        mapController: _mapController,
+        playerColorHex: AuthScopeWidget.of(context).player?.color ?? '',
+      ),
+    };
   }
 }
