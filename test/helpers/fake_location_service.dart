@@ -41,6 +41,11 @@ class FakeLocationService implements LocationService {
   }
 
   /// Laat de speler naar [newPosition] wandelen.
+  /// Laat de GPS even een fout geven, zoals bij een verloren signaal.
+  void emitTrackError() {
+    _track.addError(Exception('geen signaal'));
+  }
+
   void moveTo(LatLng newPosition) {
     position = newPosition;
     _moves.add(newPosition);
