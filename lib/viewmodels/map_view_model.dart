@@ -155,6 +155,15 @@ class MapViewModel extends ChangeNotifier {
     }
   }
 
+  /// Laadt alle straten opnieuw, bv. na een wandeling: de eigenaars en hun
+  /// kleuren kunnen veranderd zijn.
+  Future<void> reloadStreets() async {
+    if (status != MapStatus.ready) return;
+    _streets.clear();
+    _loadedTiles.clear();
+    await retryStreets();
+  }
+
   /// Probeert de vakken die mislukten opnieuw.
   Future<void> retryStreets() {
     final MapTile? tile = _centerTile;

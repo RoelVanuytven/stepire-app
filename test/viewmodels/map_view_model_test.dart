@@ -251,5 +251,18 @@ void main() {
       expect(viewModel.districtName('balen-olmen'), 'Olmen');
       expect(viewModel.districtName('bestaat-niet'), isNull);
     });
+
+    test('na een wandeling worden alle straten opnieuw geladen', () async {
+      final MapViewModel viewModel = viewModelWith(
+        FakeLocationService(position: olmen),
+      );
+      await viewModel.start();
+      expect(streetRequests, hasLength(25));
+
+      await viewModel.reloadStreets();
+
+      expect(streetRequests, hasLength(50));
+      expect(viewModel.streets, hasLength(2));
+    });
   });
 }

@@ -114,8 +114,19 @@ De kaart is zelf getekend: geen kaarttegels van OpenStreetMap, enkel wat bij het
   (`MessageWidget` of de balk met "Opnieuw"), leeg (`MapNoticeWidget`), gevuld.
 - De locatie wordt pas gevraagd na een scherm met uitleg (`LocationPermissionWidget`); de speler
   kan altijd verder zonder.
+- Het spoor van een wandeling is een lijn in `colorScheme.primary`, 5 px, op dezelfde effen
+  achtergrond.
 
-## 7. Vaste patronen
+## 7. Getallen en tijd (`lib/config/formatters.dart`)
+
+| Methode               | Voorbeeld                               |
+| --------------------- | --------------------------------------- |
+| `Formatters.distance` | `850 m`, `2,3 km`                       |
+| `Formatters.clock`    | `7:05`, `1:05:09` (tijdens het opnemen) |
+| `Formatters.duration` | `42 min`, `1 u 05`                      |
+| `Formatters.dateTime` | `14 dec. 17:05`                         |
+
+## 8. Vaste patronen
 
 - **Elk scherm**: `Scaffold` met `AppBar` (titel) en `SafeArea`.
 - **Formulier**: `Form` + `GlobalKey<FormState>`; validatie bij het veld; knop uit tijdens het

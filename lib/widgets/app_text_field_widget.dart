@@ -18,6 +18,7 @@ class AppTextFieldWidget extends StatefulWidget {
     this.maxLength,
     this.onSubmitted,
     this.enabled = true,
+    this.maxLines = 1,
   });
 
   /// Houdt de ingetypte tekst bij; het scherm ruimt hem op in `dispose()`.
@@ -56,6 +57,9 @@ class AppTextFieldWidget extends StatefulWidget {
   /// `false` tijdens het versturen, zodat er niets meer kan wijzigen.
   final bool enabled;
 
+  /// Aantal regels; meer dan 1 voor een langere tekst (bv. een notitie).
+  final int maxLines;
+
   @override
   State<AppTextFieldWidget> createState() => _AppTextFieldWidgetState();
 }
@@ -81,6 +85,7 @@ class _AppTextFieldWidgetState extends State<AppTextFieldWidget> {
       enableSuggestions: !widget.isPassword,
       autofillHints: widget.autofillHints,
       maxLength: widget.maxLength,
+      maxLines: widget.isPassword ? 1 : widget.maxLines,
       enabled: widget.enabled,
       onFieldSubmitted: widget.onSubmitted,
       autovalidateMode: AutovalidateMode.onUserInteraction,

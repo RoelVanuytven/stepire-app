@@ -28,6 +28,14 @@ class FakeBackend {
       if (request.url.path == '/map/streets') {
         return utf8Response(testStreetsJson);
       }
+      if (request.url.path == '/walks') {
+        return request.method == 'POST'
+            ? utf8Response(testWalkJson, 201)
+            : utf8Response(testWalksJson);
+      }
+      if (request.url.path.startsWith('/walks/')) {
+        return utf8Response(testWalkJson);
+      }
       return http.Response(testPlayerJson, 200);
     });
   }

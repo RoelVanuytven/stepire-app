@@ -1,0 +1,180 @@
+// De constructor gebruikt publieke namen zonder underscore: dat leest duidelijker.
+// ignore_for_file: prefer_initializing_formals
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:stepire_app/models/gps_point.dart';
+import 'package:stepire_app/models/location_access.dart';
+import 'package:stepire_app/models/walk.dart';
+import 'package:stepire_app/services/api_exception.dart';
+import 'package:stepire_app/services/location_service.dart';
+import 'package:stepire_app/services/walk_service.dart';
+import 'package:stepire_app/viewmodels/record_status.dart';
+
+/// Neemt een wandeling op: start, meet de plaats, toont tijd en afstand, en
+/// stuurt alles naar de server bij Stoppen.
+///
+/// De afstand op het scherm is een schatting; de server beslist wat echt
+/// meetelt (te snel, onnauwkeurig of een sprong telt daar niet).
+class RecordWalkViewModel extends ChangeNotifier {
+  RecordWalkViewModel({
+    required WalkService walkService,
+    required LocationService locationService,
+    DateTime Function()? now,
+  }) : _walkService = walkService,
+       _locationService = locationService,
+       _now = now ?? DateTime.now;
+
+  /// Punten die minder nauwkeurig zijn, tellen niet mee in de afstand.
+  static const double maxAccuracyMeters = 25;
+
+  static const Distance _distance = Distance();
+
+  final WalkService _walkService;
+  final LocationService _locationService;
+  final DateTime Function() _now;
+  final List<GpsPoint> _points = [];
+  StreamSubscription<GpsPoint>? _subscription;
+  Timer? _ticker;
+  DateTime? _startedAt;
+  DateTime? _endedAt;
+  bool _isDisposed = false;
+
+  /// Waar de opname staat.
+  RecordStatus status = RecordStatus.idle;
+
+  /// Melding bij [RecordStatus.error].
+  String? errorMessage;
+
+  /// Het spoor tot nu toe (enkel nauwkeurige punten).
+  final List<LatLng> track = [];
+
+  /// Geschatte afstand in meter.
+  double distanceMeters = 0;
+
+  /// De bewaarde wandeling, na [RecordStatus.saved].
+  Walk? savedWalk;
+
+  /// Hoe lang de opname al loopt.
+  Duration get elapsed {
+    final DateTime? start = _startedAt;
+    if (start == null) return Duration.zero;
+    return (_endedAt ?? _now()).difference(start);
+  }
+
+  /// Waar de speler nu is, of `null` voor het eerste punt.
+  LatLng? get position => track.isEmpty ? null : track.last;
+
+  /// Aantal gemeten punten (ook de onnauwkeurige: de server beslist).
+  int get pointCount => _points.length;
+
+  /// `true` als er al iets gemeten is dat nog niet bewaard is.
+  bool get hasUnsavedWalk => _points.isNotEmpty && status != RecordStatus.saved;
+
+  /// Start de opname. Vraagt eerst toestemming als dat nog moet.
+  Future<void> start() async {
+    LocationAccess access = await _locationService.checkAccess();
+    if (access == LocationAccess.denied) {
+      access = await _locationService.requestAccess();
+    }
+    if (access != LocationAccess.granted) {
+      _fail(_accessMessage(access));
+      return;
+    }
+    _points.clear();
+    track.clear();
+    distanceMeters = 0;
+    errorMessage = null;
+    _startedAt = _now();
+    _endedAt = null;
+    status = RecordStatus.recording;
+    _subscription = _locationService.trackPoints().listen(
+      _addPoint,
+      onError: (Object _) => _fail('De plaats kon niet gemeten worden.'),
+    );
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _notify());
+    _notify();
+  }
+
+  /// Stopt de opname en stuurt de wandeling naar de server.
+  Future<void> stop() async {
+    _stopMeasuring();
+    _endedAt = _now();
+    if (_points.length < 2) {
+      _fail('Te kort: wandel minstens een paar meter voor je stopt.');
+      return;
+    }
+    await save();
+  }
+
+  /// Stuurt de wandeling (opnieuw) naar de server, bv. na een netwerkfout.
+  Future<void> save() async {
+    status = RecordStatus.saving;
+    errorMessage = null;
+    _notify();
+    try {
+      savedWalk = await _walkService.createWalk(
+        startedAt: _startedAt!,
+        endedAt: _endedAt!,
+        points: List.unmodifiable(_points),
+      );
+      status = RecordStatus.saved;
+    } on ApiException catch (error) {
+      status = RecordStatus.error;
+      errorMessage = error.message;
+    }
+    _notify();
+  }
+
+  void _addPoint(GpsPoint point) {
+    _points.add(point);
+    if (point.accuracyMeters > maxAccuracyMeters) return;
+    final LatLng next = LatLng(point.lat, point.lon);
+    if (track.isNotEmpty) {
+      distanceMeters += _distance.as(LengthUnit.Meter, track.last, next);
+    }
+    track.add(next);
+    _notify();
+  }
+
+  /// Stopt de meting. We wachten niet tot de luisteraar echt gestopt is: dat
+  /// kan even duren en mag het bewaren niet ophouden.
+  void _stopMeasuring() {
+    _ticker?.cancel();
+    _ticker = null;
+    unawaited(_subscription?.cancel());
+    _subscription = null;
+  }
+
+  void _fail(String message) {
+    status = RecordStatus.error;
+    errorMessage = message;
+    _notify();
+  }
+
+  String _accessMessage(LocationAccess access) {
+    return switch (access) {
+      LocationAccess.serviceOff =>
+        'Zet de locatie van je gsm aan om een wandeling op te nemen.',
+      LocationAccess.deniedForever =>
+        'Geef Stepire toegang tot je locatie in de instellingen van je gsm.',
+      _ => 'Zonder je locatie kan Stepire je wandeling niet opnemen.',
+    };
+  }
+
+  void _notify() {
+    if (!_isDisposed) {
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    _ticker?.cancel();
+    unawaited(_subscription?.cancel());
+    super.dispose();
+  }
+}
