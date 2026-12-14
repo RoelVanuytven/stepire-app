@@ -1,14 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:stepire_app/config/app_theme.dart';
 import 'package:stepire_app/pages/home_page.dart';
+import 'package:stepire_app/viewmodels/auth_view_model.dart';
+
+import '../helpers/test_app.dart';
+import '../helpers/test_data.dart';
 
 void main() {
   testWidgets('de navigatiebalk toont vijf schermen en wisselt van scherm', (
     tester,
   ) async {
+    final FakeBackend backend = FakeBackend.happy();
+    backend.storage.token = 'het-token';
+    backend.storage.player = testPlayer;
+    final AuthViewModel viewModel = backend.createViewModel();
+    await viewModel.restoreSession();
+
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.light(), home: const HomePage()),
+      testApp(viewModel: viewModel, child: const HomePage()),
     );
 
     // De vijf bestemmingen staan in de balk.

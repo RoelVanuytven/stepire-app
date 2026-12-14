@@ -17,7 +17,10 @@ Groepsproject voor _Advanced Programming Topics & Mobile Development_ (Thomas Mo
 | Wandelingen | Wandeling starten; eigen wandelingen bekijken, aanpassen, verwijderen   | plakje 4 |
 | Rankings    | Rijk en punten per straat, deelgemeente en gemeente; zoeken en filteren | plakje 5 |
 | Groepen     | Groepen aanmaken, aanpassen, verwijderen, aansluiten                    | plakje 5 |
-| Profiel     | Inloggen, eigen gegevens; nu: verbindingstest met de server             | plakje 2 |
+| Profiel     | Eigen gegevens, naam en kleur aanpassen, uitloggen, account verwijderen | klaar    |
+| Welkom      | Eerste scherm als je niet ingelogd bent                                 | klaar    |
+| Registreren | Account aanmaken met validatie en de 13+-vraag                          | klaar    |
+| Inloggen    | Inloggen met e-mailadres en wachtwoord                                  | klaar    |
 
 ## Snel starten
 
@@ -50,9 +53,34 @@ lib/
   services/        alle API-aanroepen (ApiClient, ...Service)
   pages/           één scherm per bestand
   widgets/         herbruikbare onderdelen
-  viewmodels/      zoeken, filteren, sorteren
-test/              zelfde indeling als lib/
+  viewmodels/      toestand die schermen delen (AuthViewModel), later zoeken en filteren
+test/              zelfde indeling als lib/ (+ helpers/ met nagemaakte backend en opslag)
 ```
+
+## Inloggen
+
+```text
+StepireApp ── AuthScopeWidget (geeft het AuthViewModel door)
+                 └─ AuthGateWidget
+                      ├─ onbekend    → laadscherm
+                      ├─ uitgelogd   → WelcomePage → RegisterPage / LoginPage
+                      └─ ingelogd    → HomePage (navigatiebalk met de vijf schermen)
+```
+
+- **AuthViewModel** (`ChangeNotifier`) weet wie ingelogd is. Schermen roepen `login`, `register`,
+  `updateProfile`, `logout` en `deleteAccount` aan; de `AuthGateWidget` wisselt vanzelf van scherm.
+- **AuthService** doet de aanroepen (`/auth/register`, `/auth/login`, `/players/me`).
+- Het **token** staat versleuteld op het toestel (`flutter_secure_storage`, Android Keystore) en
+  gaat bij elk verzoek mee als `Authorization: Bearer <token>`. In de code of in Git staat geen
+  enkel geheim.
+- Weigert de backend het token (401), dan logt de app uit. Zonder netwerk blijf je ingelogd met
+  het laatst bewaarde profiel.
+- Formulieren valideren eerst in de app (`config/validators.dart`, zelfde regels als de backend);
+  de backend controleert altijd opnieuw.
+
+Herbruikbare widgets: `LoadingWidget`, `MessageWidget`, `BackendStatusWidget`,
+`ComingSoonWidget`, `AppTextFieldWidget`, `PrimaryButtonWidget`, `ColorPickerWidget`,
+`ConfirmDialogWidget`, `PlayerAvatarWidget`, `ProfileHeaderWidget`.
 
 Regels: geen API-aanroepen of spellogica in widgets, één klasse per bestand, hoogstens ±250
 regels per bestand.
