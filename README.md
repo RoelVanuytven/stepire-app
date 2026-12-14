@@ -40,6 +40,13 @@ de emulator). Een ander adres geef je mee bij het starten:
 flutter run --dart-define=API_BASE_URL=http://192.168.0.10:8083
 ```
 
+Tegen de online backend (Oracle Cloud, HTTPS), ook voor een APK op een echte gsm:
+
+```bash
+flutter run --dart-define=API_BASE_URL=https://158-101-210-174.sslip.io
+flutter build apk --dart-define=API_BASE_URL=https://158-101-210-174.sslip.io
+```
+
 Alle mogelijkheden staan in [`.env.example`](.env.example).
 
 ## Structuur
