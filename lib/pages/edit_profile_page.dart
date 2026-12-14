@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_colors.dart';
+import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/config/validators.dart';
 import 'package:stepire_app/models/player.dart';
 import 'package:stepire_app/services/api_exception.dart';
 import 'package:stepire_app/widgets/app_text_field_widget.dart';
 import 'package:stepire_app/widgets/auth_scope_widget.dart';
 import 'package:stepire_app/widgets/color_picker_widget.dart';
+import 'package:stepire_app/widgets/form_page_widget.dart';
 import 'package:stepire_app/widgets/primary_button_widget.dart';
 
 /// Scherm Profiel aanpassen: spelersnaam en kleur wijzigen. Enkel wat echt
@@ -76,48 +78,46 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profiel aanpassen')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppTextFieldWidget(
-                  controller: _nameController,
-                  label: 'Spelersnaam',
-                  icon: Icons.person_outline,
-                  maxLength: 20,
-                  textInputAction: TextInputAction.done,
-                  validator: Validators.playerName,
-                  enabled: !_isSubmitting,
-                ),
-                const SizedBox(height: 24),
-                Text('Jouw kleur op de kaart', style: textTheme.titleMedium),
-                const SizedBox(height: 12),
-                ColorPickerWidget(
-                  selectedColor: _selectedColor,
-                  enabled: !_isSubmitting,
-                  onChanged: (color) {
-                    setState(() {
-                      _selectedColor = color;
-                    });
-                  },
-                ),
-                const SizedBox(height: 32),
-                PrimaryButtonWidget(
-                  label: 'Bewaren',
-                  isLoading: _isSubmitting,
-                  onPressed: _submit,
-                ),
-              ],
-            ),
+    return FormPageWidget(
+      title: 'Profiel aanpassen',
+      centerVertically: false,
+      children: [
+        Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppTextFieldWidget(
+                controller: _nameController,
+                label: 'Spelersnaam',
+                icon: Icons.person_outline,
+                maxLength: 20,
+                textInputAction: TextInputAction.done,
+                validator: Validators.playerName,
+                enabled: !_isSubmitting,
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Text('Jouw kleur op de kaart', style: textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.md),
+              ColorPickerWidget(
+                selectedColor: _selectedColor,
+                enabled: !_isSubmitting,
+                onChanged: (color) {
+                  setState(() {
+                    _selectedColor = color;
+                  });
+                },
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+              PrimaryButtonWidget(
+                label: 'Bewaren',
+                isLoading: _isSubmitting,
+                onPressed: _submit,
+              ),
+            ],
           ),
         ),
-      ),
+      ],
     );
   }
 }

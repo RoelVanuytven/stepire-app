@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/config/app_spacing.dart';
 
 /// Laadindicator met een korte uitleg, voor terwijl gegevens opgehaald worden.
 class LoadingWidget extends StatelessWidget {
@@ -14,7 +15,7 @@ class LoadingWidget extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const CircularProgressIndicator(),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Text(label, style: Theme.of(context).textTheme.bodyMedium),
         ],
       ),

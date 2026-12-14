@@ -18,6 +18,8 @@ Stepire-app: Flutter 3.44 (Dart 3.12), Android eerst. Praat enkel met de API-gat
 - Altijd package-imports (`package:stepire_app/...`), `const` waar het kan, na elke `await`
   eerst `mounted` controleren voor `setState`.
 - Kleuren en tekststijlen uit het thema (`Theme.of(context)`), nooit vaste waarden in widgets.
+- Design system: zie `docs/design-system.md`. Afstanden uit `AppSpacing`, geen losse getallen.
+  Liever een eigen widget dan een lange pagina: een pagina zet widgets samen.
 - Elke lijst handelt vier toestanden af: laden, fout, leeg, gevuld.
 - Geen state management-package: `setState` per scherm, `ChangeNotifier` waar nodig.
 - Het serveradres staat enkel in `lib/config/api_config.dart`. Geen geheimen in de app of in Git.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/config/app_spacing.dart';
 
 /// Toont een melding met icoon in het midden van het scherm: voor een fout,
 /// een lege lijst of een onderdeel dat nog komt. Optioneel met een actieknop.
@@ -40,19 +41,19 @@ class MessageWidget extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 56, color: iconColor),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               title,
               style: theme.textTheme.titleLarge,
               textAlign: TextAlign.center,
             ),
             if (message != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Text(
                 message!,
                 style: theme.textTheme.bodyMedium,
@@ -60,7 +61,7 @@ class MessageWidget extends StatelessWidget {
               ),
             ],
             if (onAction != null && actionLabel != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               FilledButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],

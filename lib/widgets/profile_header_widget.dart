@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/player.dart';
 import 'package:stepire_app/widgets/player_avatar_widget.dart';
+import 'package:stepire_app/widgets/stat_widget.dart';
 
 /// Kaart bovenaan het profiel: bolletje in de kleur van de speler, naam,
 /// e-mailadres en de twee cijfers van het spel (rijk en punten).
@@ -17,7 +19,7 @@ class ProfileHeaderWidget extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           children: [
             Row(
@@ -26,7 +28,7 @@ class ProfileHeaderWidget extends StatelessWidget {
                   playerName: player.playerName,
                   colorHex: player.color,
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: AppSpacing.lg),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,18 +40,18 @@ class ProfileHeaderWidget extends StatelessWidget {
                 ),
               ],
             ),
-            const Divider(height: 32),
+            const Divider(height: AppSpacing.xxl),
             Row(
               children: [
                 Expanded(
-                  child: _Stat(
+                  child: StatWidget(
                     icon: Icons.castle_outlined,
                     value: '${empire.replaceAll('.', ',')} km',
                     label: 'Jouw rijk',
                   ),
                 ),
                 Expanded(
-                  child: _Stat(
+                  child: StatWidget(
                     icon: Icons.star_outline,
                     value: '${player.points}',
                     label: 'Punten',
@@ -60,29 +62,6 @@ class ProfileHeaderWidget extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Eén cijfer met icoon en uitleg.
-class _Stat extends StatelessWidget {
-  const _Stat({required this.icon, required this.value, required this.label});
-
-  final IconData icon;
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-
-    return Column(
-      children: [
-        Icon(icon, color: theme.colorScheme.primary),
-        const SizedBox(height: 4),
-        Text(value, style: theme.textTheme.titleMedium),
-        Text(label, style: theme.textTheme.bodySmall),
-      ],
     );
   }
 }

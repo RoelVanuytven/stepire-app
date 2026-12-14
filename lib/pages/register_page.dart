@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/config/validators.dart';
 import 'package:stepire_app/services/api_exception.dart';
 import 'package:stepire_app/widgets/app_text_field_widget.dart';
 import 'package:stepire_app/widgets/auth_scope_widget.dart';
+import 'package:stepire_app/widgets/form_page_widget.dart';
 import 'package:stepire_app/widgets/primary_button_widget.dart';
 
 /// Scherm Account aanmaken. Vraagt spelersnaam, e-mailadres, wachtwoord en
@@ -72,102 +74,94 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Account aanmaken')),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _formKey,
-                child: AutofillGroup(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AppTextFieldWidget(
-                        controller: _nameController,
-                        label: 'Spelersnaam',
-                        icon: Icons.person_outline,
-                        helperText: 'Andere spelers zien deze naam',
-                        maxLength: 20,
-                        autofillHints: const [AutofillHints.newUsername],
-                        validator: Validators.playerName,
-                        enabled: !_isSubmitting,
-                      ),
-                      const SizedBox(height: 16),
-                      AppTextFieldWidget(
-                        controller: _emailController,
-                        label: 'E-mailadres',
-                        icon: Icons.mail_outline,
-                        keyboardType: TextInputType.emailAddress,
-                        autofillHints: const [AutofillHints.email],
-                        validator: Validators.email,
-                        enabled: !_isSubmitting,
-                      ),
-                      const SizedBox(height: 16),
-                      AppTextFieldWidget(
-                        controller: _passwordController,
-                        label: 'Wachtwoord',
-                        icon: Icons.lock_outline,
-                        isPassword: true,
-                        helperText: 'Minstens 8 tekens',
-                        autofillHints: const [AutofillHints.newPassword],
-                        validator: Validators.newPassword,
-                        enabled: !_isSubmitting,
-                      ),
-                      const SizedBox(height: 16),
-                      AppTextFieldWidget(
-                        controller: _repeatController,
-                        label: 'Wachtwoord herhalen',
-                        icon: Icons.lock_outline,
-                        isPassword: true,
-                        validator: (value) => Validators.repeatPassword(
-                          value,
-                          _passwordController.text,
-                        ),
-                        enabled: !_isSubmitting,
-                      ),
-                      const SizedBox(height: 8),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('Ik ben 13 jaar of ouder'),
-                        value: _isThirteenOrOlder,
-                        onChanged: _isSubmitting
-                            ? null
-                            : (value) {
-                                setState(() {
-                                  _isThirteenOrOlder = value;
-                                });
-                              },
-                      ),
-                      if (!_isThirteenOrOlder) ...[
-                        const SizedBox(height: 8),
-                        AppTextFieldWidget(
-                          controller: _parentEmailController,
-                          label: 'E-mailadres van een ouder',
-                          icon: Icons.family_restroom,
-                          keyboardType: TextInputType.emailAddress,
-                          helperText: 'Verplicht als je jonger bent dan 13',
-                          validator: Validators.email,
-                          enabled: !_isSubmitting,
-                        ),
-                      ],
-                      const SizedBox(height: 24),
-                      PrimaryButtonWidget(
-                        label: 'Account aanmaken',
-                        isLoading: _isSubmitting,
-                        onPressed: _submit,
-                      ),
-                    ],
-                  ),
+    return FormPageWidget(
+      title: 'Account aanmaken',
+      children: [
+        Form(
+          key: _formKey,
+          child: AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppTextFieldWidget(
+                  controller: _nameController,
+                  label: 'Spelersnaam',
+                  icon: Icons.person_outline,
+                  helperText: 'Andere spelers zien deze naam',
+                  maxLength: 20,
+                  autofillHints: const [AutofillHints.newUsername],
+                  validator: Validators.playerName,
+                  enabled: !_isSubmitting,
                 ),
-              ),
+                const SizedBox(height: AppSpacing.lg),
+                AppTextFieldWidget(
+                  controller: _emailController,
+                  label: 'E-mailadres',
+                  icon: Icons.mail_outline,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  validator: Validators.email,
+                  enabled: !_isSubmitting,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppTextFieldWidget(
+                  controller: _passwordController,
+                  label: 'Wachtwoord',
+                  icon: Icons.lock_outline,
+                  isPassword: true,
+                  helperText: 'Minstens 8 tekens',
+                  autofillHints: const [AutofillHints.newPassword],
+                  validator: Validators.newPassword,
+                  enabled: !_isSubmitting,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppTextFieldWidget(
+                  controller: _repeatController,
+                  label: 'Wachtwoord herhalen',
+                  icon: Icons.lock_outline,
+                  isPassword: true,
+                  validator: (value) => Validators.repeatPassword(
+                    value,
+                    _passwordController.text,
+                  ),
+                  enabled: !_isSubmitting,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Ik ben 13 jaar of ouder'),
+                  value: _isThirteenOrOlder,
+                  onChanged: _isSubmitting
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _isThirteenOrOlder = value;
+                          });
+                        },
+                ),
+                if (!_isThirteenOrOlder) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  AppTextFieldWidget(
+                    controller: _parentEmailController,
+                    label: 'E-mailadres van een ouder',
+                    icon: Icons.family_restroom,
+                    keyboardType: TextInputType.emailAddress,
+                    helperText: 'Verplicht als je jonger bent dan 13',
+                    validator: Validators.email,
+                    enabled: !_isSubmitting,
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.xl),
+                PrimaryButtonWidget(
+                  label: 'Account aanmaken',
+                  isLoading: _isSubmitting,
+                  onPressed: _submit,
+                ),
+              ],
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

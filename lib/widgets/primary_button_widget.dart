@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/config/app_spacing.dart';
 
 /// De hoofdknop van een formulier. Tijdens het versturen ([isLoading]) is de
 /// knop uitgeschakeld en toont hij een laadindicator, zodat de speler niet
@@ -34,7 +35,10 @@ class PrimaryButtonWidget extends StatelessWidget {
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[Icon(icon), const SizedBox(width: 8)],
+              if (icon != null) ...[
+                Icon(icon),
+                const SizedBox(width: AppSpacing.sm),
+              ],
               Text(label),
             ],
           );

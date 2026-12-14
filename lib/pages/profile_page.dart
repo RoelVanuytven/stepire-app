@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:stepire_app/config/api_config.dart';
+import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/player.dart';
 import 'package:stepire_app/pages/edit_profile_page.dart';
 import 'package:stepire_app/services/api_exception.dart';
@@ -9,6 +10,7 @@ import 'package:stepire_app/widgets/auth_scope_widget.dart';
 import 'package:stepire_app/widgets/backend_status_widget.dart';
 import 'package:stepire_app/widgets/confirm_dialog_widget.dart';
 import 'package:stepire_app/widgets/loading_widget.dart';
+import 'package:stepire_app/widgets/profile_actions_widget.dart';
 import 'package:stepire_app/widgets/profile_header_widget.dart';
 
 /// Scherm Profiel: je gegevens, profiel aanpassen, uitloggen en je account
@@ -99,44 +101,18 @@ class _ProfilePageState extends State<ProfilePage> {
             : RefreshIndicator(
                 onRefresh: _refresh,
                 child: ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   children: [
                     ProfileHeaderWidget(player: player),
-                    const SizedBox(height: 16),
-                    Card(
-                      child: Column(
-                        children: [
-                          ListTile(
-                            leading: const Icon(Icons.edit_outlined),
-                            title: const Text('Profiel aanpassen'),
-                            subtitle: const Text('Spelersnaam en kleur'),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () => _openEdit(player),
-                          ),
-                          const Divider(height: 1),
-                          ListTile(
-                            leading: const Icon(Icons.logout),
-                            title: const Text('Uitloggen'),
-                            onTap: _logout,
-                          ),
-                          const Divider(height: 1),
-                          ListTile(
-                            leading: Icon(
-                              Icons.delete_outline,
-                              color: theme.colorScheme.error,
-                            ),
-                            title: Text(
-                              'Account verwijderen',
-                              style: TextStyle(color: theme.colorScheme.error),
-                            ),
-                            onTap: _deleteAccount,
-                          ),
-                        ],
-                      ),
+                    const SizedBox(height: AppSpacing.lg),
+                    ProfileActionsWidget(
+                      onEdit: () => _openEdit(player),
+                      onLogout: _logout,
+                      onDelete: _deleteAccount,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.lg),
                     BackendStatusWidget(statusService: widget.statusService),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       'Server: ${ApiConfig.baseUrl}',
                       style: theme.textTheme.bodySmall,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_colors.dart';
+import 'package:stepire_app/config/app_spacing.dart';
 
 /// Laat de speler zijn kleur kiezen uit de vaste spelerskleuren. De gekozen
 /// kleur krijgt een vinkje en een rand, dus niet enkel kleur toont de keuze.
@@ -25,8 +26,8 @@ class ColorPickerWidget extends StatelessWidget {
     final ColorScheme colors = Theme.of(context).colorScheme;
 
     return Wrap(
-      spacing: 12,
-      runSpacing: 12,
+      spacing: AppSpacing.md,
+      runSpacing: AppSpacing.md,
       children: [
         for (final Color color in AppColors.playerColors)
           _ColorDot(
@@ -64,8 +65,8 @@ class _ColorDot extends StatelessWidget {
         onTap: onTap,
         customBorder: const CircleBorder(),
         child: Container(
-          width: 48,
-          height: 48,
+          width: AppSpacing.minTapTarget,
+          height: AppSpacing.minTapTarget,
           decoration: BoxDecoration(
             color: color,
             shape: BoxShape.circle,
