@@ -1,0 +1,15 @@
+{
+  "name": "stepire-app-tooling",
+  "private": true,
+  "description": "Hulpmiddelen rond de app: controle van JSON (Biome), opmaak van Markdown en YAML (Prettier) en Git-hooks. De app zelf is Flutter; Dart-code controleer je met `make lint`.",
+  "scripts": {
+    "lint:files": "biome check . && prettier --check \"*.md\" \".github/**/*.yml\"",
+    "format:files": "biome check --write . && prettier --write \"*.md\" \".github/**/*.yml\"",
+    "hooks": "lefthook install"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "lefthook": "^2.3.3",
+    "prettier": "^3.0.0"
+  }
+}

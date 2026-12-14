@@ -1,0 +1,57 @@
+name: Analyze, test and build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  app:
+    name: Flutter analyze, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17 (for the Android build)
+        uses: actions/setup-java@v4
+        with:
+          java-version: 17
+          distribution: temurin
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.0
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Lint Dart (analyze + format)
+        run: make lint
+
+      - name: Set up Node (tooling for JSON, Markdown and YAML)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Lint JSON, Markdown and YAML (Biome + Prettier)
+        run: |
+          npm ci
+          npm run lint:files
+
+      - name: Tests
+        run: make test
+
+      - name: Build debug APK
+        run: make build
+
+      - name: Keep the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: stepire-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
