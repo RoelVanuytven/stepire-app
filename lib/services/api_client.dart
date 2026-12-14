@@ -5,24 +5,83 @@ import 'package:http/http.dart' as http;
 import 'package:stepire_app/config/api_config.dart';
 import 'package:stepire_app/services/api_exception.dart';
 
+/// Geeft het bewaarde token terug, of `null` als niemand ingelogd is.
+typedef TokenProvider = Future<String?> Function();
+
 /// Doet de HTTP-aanroepen naar de gateway en vertaalt elke fout naar een
 /// [ApiException]. Alle serviceklassen gebruiken deze client, zodat
-/// foutafhandeling en het serveradres op één plaats staan.
+/// foutafhandeling, het token en het serveradres op één plaats staan.
 class ApiClient {
-  ApiClient({http.Client? httpClient, String? baseUrl})
-    : _httpClient = httpClient ?? http.Client(),
-      _baseUrl = baseUrl ?? ApiConfig.baseUrl;
+  ApiClient({
+    http.Client? httpClient,
+    String? baseUrl,
+    TokenProvider? tokenProvider,
+  }) : _httpClient = httpClient ?? http.Client(),
+       _baseUrl = baseUrl ?? ApiConfig.baseUrl,
+       // ignore: prefer_initializing_formals, de publieke naam is duidelijker
+       _tokenProvider = tokenProvider;
 
   final http.Client _httpClient;
   final String _baseUrl;
+  final TokenProvider? _tokenProvider;
+
+  /// Wordt aangeroepen als de backend 401 antwoordt op een verzoek mét token:
+  /// het token is verlopen of het account bestaat niet meer. De app logt dan
+  /// uit (ingesteld door het AuthViewModel).
+  void Function()? onUnauthorized;
 
   /// Haalt JSON op van [path] (bv. `/auth/status`).
-  Future<Map<String, dynamic>> getJson(String path) async {
-    final Uri url = Uri.parse('$_baseUrl$path');
+  Future<Map<String, dynamic>> getJson(String path) {
+    return _send('GET', path);
+  }
+
+  /// Stuurt [body] als JSON naar [path] en geeft het antwoord terug.
+  Future<Map<String, dynamic>> postJson(
+    String path,
+    Map<String, dynamic> body,
+  ) {
+    return _send('POST', path, body: body);
+  }
+
+  /// Vervangt gegevens op [path] door [body] en geeft het antwoord terug.
+  Future<Map<String, dynamic>> putJson(String path, Map<String, dynamic> body) {
+    return _send('PUT', path, body: body);
+  }
+
+  /// Verwijdert wat op [path] staat.
+  Future<void> delete(String path) async {
+    await _send('DELETE', path);
+  }
+
+  /// Bouwt het verzoek, stuurt het token mee als er een is en vertaalt
+  /// netwerkfouten naar een [ApiException].
+  Future<Map<String, dynamic>> _send(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
+    final String? token = await _tokenProvider?.call();
+    final http.Request request = http.Request(
+      method,
+      Uri.parse('$_baseUrl$path'),
+    );
+    request.headers['Accept'] = 'application/json';
+    if (token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json; charset=utf-8';
+      request.body = json.encode(body);
+    }
+
     try {
-      final http.Response response = await _httpClient
-          .get(url)
+      final http.StreamedResponse streamed = await _httpClient
+          .send(request)
           .timeout(ApiConfig.timeout);
+      final http.Response response = await http.Response.fromStream(streamed);
+      if (response.statusCode == 401 && token != null) {
+        onUnauthorized?.call();
+      }
       return _decode(response);
     } on TimeoutException {
       throw const ApiException(
@@ -39,24 +98,53 @@ class ApiClient {
     final bool isSuccess =
         response.statusCode >= 200 && response.statusCode < 300;
     if (isSuccess) {
+      if (response.bodyBytes.isEmpty) {
+        // Bv. 204 na een DELETE: gelukt, maar zonder inhoud.
+        return const <String, dynamic>{};
+      }
       return json.decode(utf8.decode(response.bodyBytes))
           as Map<String, dynamic>;
     }
+    final Map<String, dynamic>? error = _errorBody(response);
     throw ApiException(
-      _errorMessage(response),
+      _errorMessage(error, response.statusCode),
       statusCode: response.statusCode,
+      code: error?['code'] as String?,
     );
   }
 
-  String _errorMessage(http.Response response) {
+  Map<String, dynamic>? _errorBody(http.Response response) {
     try {
       final Object? body = json.decode(utf8.decode(response.bodyBytes));
-      if (body is Map<String, dynamic> && body['message'] is String) {
-        return body['message'] as String;
-      }
+      return body is Map<String, dynamic> ? body : null;
     } on FormatException {
-      // Geen JSON in het antwoord: we tonen de algemene melding hieronder.
+      // Geen JSON in het antwoord: we tonen de algemene melding.
+      return null;
     }
-    return 'Er ging iets mis (code ${response.statusCode}).';
   }
+
+  /// Maakt van de foutmelding van de backend een zin voor de gebruiker.
+  /// Bij een validatiefout stuurt de backend `veld: uitleg`; de veldnaam
+  /// (Engels, voor programmeurs) laten we weg.
+  String _errorMessage(Map<String, dynamic>? error, int statusCode) {
+    final Object? message = error?['message'];
+    if (message is! String || message.isEmpty) {
+      return 'Er ging iets mis (code $statusCode).';
+    }
+    if (error?['code'] == 'VALIDATION_ERROR' && message.contains(': ')) {
+      final String field = message.substring(0, message.indexOf(': '));
+      final String detail = message.substring(message.indexOf(': ') + 2);
+      return '${_fieldLabels[field] ?? field} $detail.';
+    }
+    return message;
+  }
+
+  static const Map<String, String> _fieldLabels = {
+    'playerName': 'De spelersnaam',
+    'email': 'Het e-mailadres',
+    'password': 'Het wachtwoord',
+    'parentEmail': 'Het e-mailadres van je ouder',
+    'isThirteenOrOlder': 'De leeftijdsvraag',
+    'color': 'De kleur',
+  };
 }
