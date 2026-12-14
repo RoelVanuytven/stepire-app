@@ -99,6 +99,26 @@ void main() {
       },
     );
 
+    test('even geen GPS: melding, maar de opname loopt door', () async {
+      final FakeLocationService location = FakeLocationService();
+      final RecordWalkViewModel vm = viewModelWith(location);
+      await vm.start();
+      location.emitTrackPoint(point(5.1700, 0));
+      location.emitTrackError();
+      await pumpEventQueue();
+
+      expect(vm.status, RecordStatus.recording);
+      expect(vm.errorMessage, RecordWalkViewModel.gpsWarning);
+      expect(location.isTracking, isTrue);
+
+      location.emitTrackPoint(point(5.1714, 70));
+      await pumpEventQueue();
+      expect(vm.errorMessage, isNull);
+
+      await vm.stop();
+      expect(vm.status, RecordStatus.saved);
+    });
+
     test('zonder toestemming: Android vragen, bij nee een melding', () async {
       final FakeLocationService location = FakeLocationService(
         access: LocationAccess.denied,

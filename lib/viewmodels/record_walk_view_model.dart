@@ -30,6 +30,10 @@ class RecordWalkViewModel extends ChangeNotifier {
   /// Punten die minder nauwkeurig zijn, tellen niet mee in de afstand.
   static const double maxAccuracyMeters = 25;
 
+  /// Melding als de GPS even geen plaats geeft.
+  static const String gpsWarning =
+      'Even geen GPS-signaal. De opname loopt door.';
+
   static const Distance _distance = Distance();
 
   final WalkService _walkService;
@@ -92,7 +96,7 @@ class RecordWalkViewModel extends ChangeNotifier {
     status = RecordStatus.recording;
     _subscription = _locationService.trackPoints().listen(
       _addPoint,
-      onError: (Object _) => _fail('De plaats kon niet gemeten worden.'),
+      onError: (Object _) => _warn(gpsWarning),
     );
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _notify());
     _notify();
@@ -111,6 +115,7 @@ class RecordWalkViewModel extends ChangeNotifier {
 
   /// Stuurt de wandeling (opnieuw) naar de server, bv. na een netwerkfout.
   Future<void> save() async {
+    _endedAt ??= _now();
     status = RecordStatus.saving;
     errorMessage = null;
     _notify();
@@ -130,6 +135,7 @@ class RecordWalkViewModel extends ChangeNotifier {
 
   void _addPoint(GpsPoint point) {
     _points.add(point);
+    if (errorMessage == gpsWarning) errorMessage = null;
     if (point.accuracyMeters > maxAccuracyMeters) return;
     final LatLng next = LatLng(point.lat, point.lon);
     if (track.isNotEmpty) {
@@ -146,6 +152,13 @@ class RecordWalkViewModel extends ChangeNotifier {
     _ticker = null;
     unawaited(_subscription?.cancel());
     _subscription = null;
+  }
+
+  /// Een tijdelijke fout van de GPS: de opname loopt door, de speler ziet een
+  /// melding tot er weer een goed punt binnenkomt.
+  void _warn(String message) {
+    errorMessage = message;
+    _notify();
   }
 
   void _fail(String message) {
