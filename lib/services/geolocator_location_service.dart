@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:stepire_app/models/gps_point.dart';
 import 'package:stepire_app/models/location_access.dart';
 import 'package:stepire_app/services/location_service.dart';
 
@@ -16,6 +18,9 @@ class GeolocatorLocationService implements LocationService {
 
   /// Pas een nieuwe plaats melden na zoveel meter verplaatsing.
   static const int _distanceFilterMeters = 10;
+
+  /// Tijdens een wandeling: om de 5 meter een punt.
+  static const int _trackDistanceFilterMeters = 5;
 
   @override
   Future<LocationAccess> checkAccess() async {
@@ -61,6 +66,43 @@ class GeolocatorLocationService implements LocationService {
         distanceFilter: _distanceFilterMeters,
       ),
     ).map((position) => LatLng(position.latitude, position.longitude));
+  }
+
+  @override
+  Stream<GpsPoint> trackPoints() {
+    return Geolocator.getPositionStream(locationSettings: _trackSettings()).map(
+      (position) => GpsPoint(
+        lat: position.latitude,
+        lon: position.longitude,
+        time: position.timestamp,
+        accuracyMeters: position.accuracy,
+      ),
+    );
+  }
+
+  /// Op Android: hoge nauwkeurigheid, om de 2 seconden of 5 meter, en een
+  /// voorgrondservice met melding. Zonder die melding stopt Android de meting
+  /// zodra het scherm uitgaat.
+  LocationSettings _trackSettings() {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      return AndroidSettings(
+        accuracy: LocationAccuracy.best,
+        distanceFilter: _trackDistanceFilterMeters,
+        intervalDuration: const Duration(seconds: 2),
+        foregroundNotificationConfig: const ForegroundNotificationConfig(
+          notificationTitle: 'Stepire neemt je wandeling op',
+          notificationText:
+              'Je route wordt bijgehouden tot je op Stoppen tikt.',
+          notificationChannelName: 'Wandeling opnemen',
+          enableWakeLock: true,
+          setOngoing: true,
+        ),
+      );
+    }
+    return const LocationSettings(
+      accuracy: LocationAccuracy.best,
+      distanceFilter: _trackDistanceFilterMeters,
+    );
   }
 
   @override

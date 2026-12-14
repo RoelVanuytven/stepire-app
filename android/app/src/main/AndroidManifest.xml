@@ -6,6 +6,12 @@
          Android laat de speler zelf kiezen. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Een wandeling opnemen met vergrendeld scherm: een voorgrondservice van het type
+         "location", met een melding (Android 13+ vraagt daarvoor POST_NOTIFICATIONS). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
         android:label="Stepire"
