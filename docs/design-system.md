@@ -55,7 +55,7 @@ Het woordmerk (Archivo Black) is een afbeelding: `assets/logo/stepire-wordmark.p
 
 Het thema legt vast hoe de standaardonderdelen eruitzien, zodat een scherm dat niet zelf hoeft
 te doen: titelbalk in terracotta, witte kaarten, invoervelden met rand en witte vulling, knoppen
-over de volle breedte en minstens 48 hoog, zwevende meldingen onderaan.
+over de volle breedte en minstens 48 hoog, zwevende meldingen onderaan, witte dialogen.
 
 ## 5. Componenten (`lib/widgets/`)
 
