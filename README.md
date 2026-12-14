@@ -78,12 +78,8 @@ StepireApp ── AuthScopeWidget (geeft het AuthViewModel door)
 - Formulieren valideren eerst in de app (`config/validators.dart`, zelfde regels als de backend);
   de backend controleert altijd opnieuw.
 
-Herbruikbare widgets: `LoadingWidget`, `MessageWidget`, `BackendStatusWidget`,
-`ComingSoonWidget`, `AppTextFieldWidget`, `PrimaryButtonWidget`, `ColorPickerWidget`,
-`ConfirmDialogWidget`, `PlayerAvatarWidget`, `ProfileHeaderWidget`.
-
-Regels: geen API-aanroepen of spellogica in widgets, één klasse per bestand, hoogstens ±250
-regels per bestand.
+Alle herbruikbare widgets, kleuren, afstanden en vaste patronen staan in het
+[design system](docs/design-system.md).
 
 ## Commando's
 

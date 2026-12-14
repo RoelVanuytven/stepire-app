@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/pages/login_page.dart';
 import 'package:stepire_app/pages/register_page.dart';
+import 'package:stepire_app/widgets/brand_header_widget.dart';
+import 'package:stepire_app/widgets/form_page_widget.dart';
 
 /// Welkomscherm: het eerste wat je ziet als je niet ingelogd bent. Van hier
 /// ga je naar registreren of inloggen.
@@ -13,53 +16,28 @@ class WelcomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Welkom')),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Image.asset(
-                    'assets/logo/stepire-wordmark.png',
-                    height: 96,
-                    semanticLabel: 'Stepire',
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Wandel. Verover. Regeer.',
-                    style: textTheme.titleLarge,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Elke straat waar je door wandelt levert punten op. Wie de '
-                    'meeste punten heeft, kleurt de straat in zijn kleur.',
-                    style: textTheme.bodyLarge,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 32),
-                  FilledButton(
-                    onPressed: () => _open(context, const RegisterPage()),
-                    child: const Text('Account aanmaken'),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                    onPressed: () => _open(context, const LoginPage()),
-                    child: const Text('Ik heb al een account'),
-                  ),
-                ],
-              ),
-            ),
-          ),
+    return FormPageWidget(
+      title: 'Welkom',
+      children: [
+        const BrandHeaderWidget(),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          'Elke straat waar je door wandelt levert punten op. Wie de '
+          'meeste punten heeft, kleurt de straat in zijn kleur.',
+          style: Theme.of(context).textTheme.bodyLarge,
+          textAlign: TextAlign.center,
         ),
-      ),
+        const SizedBox(height: AppSpacing.xxl),
+        FilledButton(
+          onPressed: () => _open(context, const RegisterPage()),
+          child: const Text('Account aanmaken'),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        OutlinedButton(
+          onPressed: () => _open(context, const LoginPage()),
+          child: const Text('Ik heb al een account'),
+        ),
+      ],
     );
   }
 }

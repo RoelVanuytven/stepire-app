@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/config/validators.dart';
 import 'package:stepire_app/services/api_exception.dart';
 import 'package:stepire_app/widgets/app_text_field_widget.dart';
 import 'package:stepire_app/widgets/auth_scope_widget.dart';
+import 'package:stepire_app/widgets/form_page_widget.dart';
 import 'package:stepire_app/widgets/primary_button_widget.dart';
 
 /// Scherm Inloggen: e-mailadres en wachtwoord. De backend controleert de
@@ -56,55 +58,47 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Inloggen')),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _formKey,
-                child: AutofillGroup(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AppTextFieldWidget(
-                        controller: _emailController,
-                        label: 'E-mailadres',
-                        icon: Icons.mail_outline,
-                        keyboardType: TextInputType.emailAddress,
-                        autofillHints: const [AutofillHints.email],
-                        validator: Validators.email,
-                        enabled: !_isSubmitting,
-                      ),
-                      const SizedBox(height: 16),
-                      AppTextFieldWidget(
-                        controller: _passwordController,
-                        label: 'Wachtwoord',
-                        icon: Icons.lock_outline,
-                        isPassword: true,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [AutofillHints.password],
-                        validator: Validators.requiredPassword,
-                        onSubmitted: (_) => _submit(),
-                        enabled: !_isSubmitting,
-                      ),
-                      const SizedBox(height: 24),
-                      PrimaryButtonWidget(
-                        label: 'Inloggen',
-                        isLoading: _isSubmitting,
-                        onPressed: _submit,
-                      ),
-                    ],
-                  ),
+    return FormPageWidget(
+      title: 'Inloggen',
+      children: [
+        Form(
+          key: _formKey,
+          child: AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppTextFieldWidget(
+                  controller: _emailController,
+                  label: 'E-mailadres',
+                  icon: Icons.mail_outline,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  validator: Validators.email,
+                  enabled: !_isSubmitting,
                 ),
-              ),
+                const SizedBox(height: AppSpacing.lg),
+                AppTextFieldWidget(
+                  controller: _passwordController,
+                  label: 'Wachtwoord',
+                  icon: Icons.lock_outline,
+                  isPassword: true,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.password],
+                  validator: Validators.requiredPassword,
+                  onSubmitted: (_) => _submit(),
+                  enabled: !_isSubmitting,
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                PrimaryButtonWidget(
+                  label: 'Inloggen',
+                  isLoading: _isSubmitting,
+                  onPressed: _submit,
+                ),
+              ],
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

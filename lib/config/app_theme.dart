@@ -30,6 +30,15 @@ class AppTheme {
         foregroundColor: Colors.white,
         centerTitle: false,
       ),
+      cardTheme: const CardThemeData(
+        color: Colors.white,
+        elevation: 1,
+        margin: EdgeInsets.zero,
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.ink,
+      ),
       inputDecorationTheme: const InputDecorationTheme(
         border: OutlineInputBorder(),
         filled: true,
