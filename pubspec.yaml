@@ -46,6 +46,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -60,3 +61,12 @@ flutter:
 
   assets:
     - assets/logo/stepire-wordmark.png
+
+# App-icoon: na een wijziging opnieuw genereren met
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/logo/stepire-icon-1024.png
+  adaptive_icon_background: "#C4552D"
+  adaptive_icon_foreground: assets/logo/stepire-icon-foreground.png
