@@ -6,9 +6,11 @@ import 'package:stepire_app/services/geolocator_location_service.dart';
 import 'package:stepire_app/services/location_service.dart';
 import 'package:stepire_app/services/map_service.dart';
 import 'package:stepire_app/viewmodels/auth_view_model.dart';
+import 'package:stepire_app/viewmodels/game_events_view_model.dart';
 import 'package:stepire_app/viewmodels/map_status.dart';
 import 'package:stepire_app/viewmodels/map_view_model.dart';
 import 'package:stepire_app/widgets/auth_scope_widget.dart';
+import 'package:stepire_app/widgets/game_events_scope_widget.dart';
 import 'package:stepire_app/widgets/loading_widget.dart';
 import 'package:stepire_app/widgets/location_permission_widget.dart';
 import 'package:stepire_app/widgets/map_view_widget.dart';
@@ -31,6 +33,7 @@ class MapPage extends StatefulWidget {
 class _MapPageState extends State<MapPage> {
   final MapController _mapController = MapController();
   MapViewModel? _viewModel;
+  GameEventsViewModel? _events;
 
   @override
   void didChangeDependencies() {
@@ -44,11 +47,19 @@ class _MapPageState extends State<MapPage> {
         locationService: widget.locationService ?? GeolocatorLocationService(),
       );
       unawaited(_viewModel!.start());
+      // Na een wandeling: de straten opnieuw laden, met de nieuwe kleuren.
+      _events = GameEventsScopeWidget.maybeOf(context)
+        ?..addListener(_onWalkSaved);
     }
+  }
+
+  void _onWalkSaved() {
+    unawaited(_viewModel?.reloadStreets());
   }
 
   @override
   void dispose() {
+    _events?.removeListener(_onWalkSaved);
     _viewModel?.dispose();
     _mapController.dispose();
     super.dispose();

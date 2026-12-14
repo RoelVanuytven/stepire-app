@@ -14,7 +14,7 @@ Groepsproject voor _Advanced Programming Topics & Mobile Development_ (Thomas Mo
 | Scherm      | Wat                                                                     | Status   |
 | ----------- | ----------------------------------------------------------------------- | -------- |
 | Kaart       | Spelkaart met de straten in de kleur van hun eigenaar                   | klaar    |
-| Wandelingen | Wandeling starten; eigen wandelingen bekijken, aanpassen, verwijderen   | plakje 4 |
+| Wandelingen | Wandeling starten; eigen wandelingen bekijken, aanpassen, verwijderen   | klaar    |
 | Rankings    | Rijk en punten per straat, deelgemeente en gemeente; zoeken en filteren | plakje 5 |
 | Groepen     | Groepen aanmaken, aanpassen, verwijderen, aansluiten                    | plakje 5 |
 | Profiel     | Eigen gegevens, naam en kleur aanpassen, uitloggen, account verwijderen | klaar    |
@@ -109,6 +109,28 @@ MapPage ── MapViewModel (toestand: uitleg, laden, fout, kaart)
   Android. Weigeren kan: de kaart opent dan op een gemeente.
 - **Eigenaars**: de backend stuurt de kleur van de eigenaar mee per straat. Tot plakje 4 (wandelen
   en scoren) zijn alle straten vrij.
+
+## Wandelen
+
+```text
+WalksPage ── WalksViewModel (lijst, zoeken na 300 ms, sorteren, vier toestanden)
+   ├─ Wandeling starten → RecordWalkPage ── RecordWalkViewModel
+   │                         │   LocationService.trackPoints()  (om de 5 m, voorgrondservice)
+   │                         └─ Stoppen → WalkService.createWalk → WalkResultPage
+   └─ tik op een wandeling → WalkDetailPage ── WalkDetailViewModel
+                               ├─ Aanpassen → EditWalkPage (naam, notitie)
+                               └─ Verwijderen (met bevestiging; punten blijven)
+```
+
+- **Opnemen met vergrendeld scherm**: op Android meet de app als _voorgrondservice_ met een vaste
+  melding ("Stepire neemt je wandeling op"). Zonder melding stopt Android de meting.
+- **Afstand tijdens het wandelen** is een schatting; de server beslist wat meetelt (te snel,
+  onnauwkeurig of een sprong telt niet).
+- **Geen netwerk bij Stoppen**: de wandeling blijft in de app en kan opnieuw verstuurd worden.
+  Antwoordt de score-service niet, dan bewaart de server de wandeling toch en volgen de punten
+  later (`isPending`).
+- **Na een wandeling** laadt de kaart opnieuw (`GameEventsViewModel`), zodat veroverde straten
+  meteen kleuren. Het profiel toont rijk en punten uit de score-service.
 
 Alle herbruikbare widgets, kleuren, afstanden en vaste patronen staan in het
 [design system](docs/design-system.md).

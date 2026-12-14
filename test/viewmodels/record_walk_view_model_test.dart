@@ -1,0 +1,155 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:stepire_app/models/gps_point.dart';
+import 'package:stepire_app/models/location_access.dart';
+import 'package:stepire_app/services/api_client.dart';
+import 'package:stepire_app/services/walk_service.dart';
+import 'package:stepire_app/viewmodels/record_status.dart';
+import 'package:stepire_app/viewmodels/record_walk_view_model.dart';
+
+import '../helpers/fake_location_service.dart';
+import '../helpers/test_app.dart';
+import '../helpers/test_data.dart';
+
+void main() {
+  final DateTime start = DateTime.utc(2026, 12, 14, 17);
+  late DateTime now;
+  late List<http.Request> requests;
+  late bool isOffline;
+
+  RecordWalkViewModel viewModelWith(FakeLocationService location) {
+    now = start;
+    requests = [];
+    isOffline = false;
+    final RecordWalkViewModel vm = RecordWalkViewModel(
+      locationService: location,
+      now: () => now,
+      walkService: WalkService(
+        apiClient: ApiClient(
+          baseUrl: 'http://test',
+          httpClient: MockClient((request) async {
+            requests.add(request);
+            if (isOffline) throw http.ClientException('geen netwerk');
+            return utf8Response(testWalkJson, 201);
+          }),
+        ),
+      ),
+    );
+    addTearDown(vm.dispose);
+    return vm;
+  }
+
+  GpsPoint point(double lon, int seconds, {double accuracy = 5}) {
+    return GpsPoint(
+      lat: 51.17,
+      lon: lon,
+      time: start.add(Duration(seconds: seconds)),
+      accuracyMeters: accuracy,
+    );
+  }
+
+  group('RecordWalkViewModel', () {
+    test(
+      'opnemen telt tijd en afstand, stoppen bewaart de wandeling',
+      () async {
+        final FakeLocationService location = FakeLocationService();
+        final RecordWalkViewModel vm = viewModelWith(location);
+
+        await vm.start();
+        expect(vm.status, RecordStatus.recording);
+        expect(location.isTracking, isTrue);
+        location.emitTrackPoint(point(5.1700, 0));
+        location.emitTrackPoint(point(5.1714, 70));
+        await pumpEventQueue();
+        now = start.add(const Duration(seconds: 70));
+
+        expect(vm.track, hasLength(2));
+        expect(vm.distanceMeters, closeTo(97, 2));
+        expect(vm.elapsed, const Duration(seconds: 70));
+
+        await vm.stop();
+
+        expect(location.isTracking, isFalse);
+        expect(vm.status, RecordStatus.saved);
+        expect(vm.savedWalk!.points, 184);
+        final Map<String, dynamic> body =
+            jsonDecode(requests.single.body) as Map<String, dynamic>;
+        expect(body['points'], hasLength(2));
+        expect(body['endedAt'], '2026-12-14T17:01:10.000Z');
+      },
+    );
+
+    test(
+      'onnauwkeurige punten gaan mee naar de server maar niet in de afstand',
+      () async {
+        final FakeLocationService location = FakeLocationService();
+        final RecordWalkViewModel vm = viewModelWith(location);
+        await vm.start();
+
+        location.emitTrackPoint(point(5.1700, 0));
+        location.emitTrackPoint(point(5.1800, 10, accuracy: 80));
+        await pumpEventQueue();
+
+        expect(vm.track, hasLength(1));
+        expect(vm.distanceMeters, 0);
+        expect(vm.pointCount, 2);
+      },
+    );
+
+    test('zonder toestemming: Android vragen, bij nee een melding', () async {
+      final FakeLocationService location = FakeLocationService(
+        access: LocationAccess.denied,
+      );
+      final RecordWalkViewModel vm = viewModelWith(location);
+
+      await vm.start();
+
+      expect(location.requestCount, 1);
+      expect(vm.status, RecordStatus.error);
+      expect(vm.errorMessage, contains('locatie'));
+      expect(location.isTracking, isFalse);
+    });
+
+    test('te kort: niets versturen', () async {
+      final FakeLocationService location = FakeLocationService();
+      final RecordWalkViewModel vm = viewModelWith(location);
+      await vm.start();
+      location.emitTrackPoint(point(5.1700, 0));
+      await pumpEventQueue();
+
+      await vm.stop();
+
+      expect(vm.status, RecordStatus.error);
+      expect(vm.errorMessage, startsWith('Te kort'));
+      expect(requests, isEmpty);
+    });
+
+    test(
+      'geen netwerk bij bewaren: de wandeling blijft, opnieuw versturen lukt',
+      () async {
+        final FakeLocationService location = FakeLocationService();
+        final RecordWalkViewModel vm = viewModelWith(location);
+        await vm.start();
+        location.emitTrackPoint(point(5.1700, 0));
+        location.emitTrackPoint(point(5.1710, 50));
+        await pumpEventQueue();
+        isOffline = true;
+
+        await vm.stop();
+
+        expect(vm.status, RecordStatus.error);
+        expect(vm.hasUnsavedWalk, isTrue);
+
+        isOffline = false;
+        await vm.save();
+
+        expect(vm.status, RecordStatus.saved);
+        expect(vm.hasUnsavedWalk, isFalse);
+        expect(requests, hasLength(2));
+      },
+    );
+  });
+}

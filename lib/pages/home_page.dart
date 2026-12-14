@@ -4,6 +4,8 @@ import 'package:stepire_app/pages/map_page.dart';
 import 'package:stepire_app/pages/profile_page.dart';
 import 'package:stepire_app/pages/rankings_page.dart';
 import 'package:stepire_app/pages/walks_page.dart';
+import 'package:stepire_app/viewmodels/game_events_view_model.dart';
+import 'package:stepire_app/widgets/game_events_scope_widget.dart';
 
 /// De schil van de app: de navigatiebalk onderaan met de vijf hoofdschermen.
 ///
@@ -18,6 +20,15 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
+
+  /// Gebeurtenissen tussen de schermen (na een wandeling laadt de kaart opnieuw).
+  final GameEventsViewModel _events = GameEventsViewModel();
+
+  @override
+  void dispose() {
+    _events.dispose();
+    super.dispose();
+  }
 
   static const List<Widget> _pages = [
     MapPage(),
@@ -36,7 +47,10 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: _pages),
+      body: GameEventsScopeWidget(
+        events: _events,
+        child: IndexedStack(index: _selectedIndex, children: _pages),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _onDestinationSelected,
