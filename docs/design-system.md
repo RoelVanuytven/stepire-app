@@ -90,6 +90,7 @@ gebeurt; hoe iets eruitziet, zit in de widget.
 | `GroupHeaderWidget`        | Kaart met naam, uitleg, eigenaar en aantal leden             |
 | `GroupMembersWidget`       | De leden met hun kleur, eigenaar eerst                       |
 | `GroupMembershipButtonWidget` | Aansluiten of verlaten (de eigenaar ziet uitleg)          |
+| `WeatherBonusChipWidget`   | Weerbonus van een wandeling (regen of vrieskou x1,5)         |
 | `ComingSoonWidget`         | Scherm dat nog gebouwd wordt                                 |
 | `GameMapWidget`            | De spelkaart: effen achtergrond, straten, speler             |
 | `StreetLayerWidget`        | Tekent de straten in de kleur van hun eigenaar               |

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/config/formatters.dart';
 import 'package:stepire_app/models/walk.dart';
+import 'package:stepire_app/models/weather_bonus.dart';
 import 'package:stepire_app/widgets/street_result_tile_widget.dart';
 import 'package:stepire_app/widgets/track_map_widget.dart';
 import 'package:stepire_app/widgets/walk_stats_widget.dart';
+import 'package:stepire_app/widgets/weather_bonus_chip_widget.dart';
 
 /// Alles over één wandeling: het spoor op de kaart, tijd, afstand, punten,
 /// de notitie en de straten.
@@ -43,6 +45,10 @@ class WalkDetailsWidget extends StatelessWidget {
                 distanceMeters: walk.distanceMeters,
                 points: walk.isPending ? null : walk.points,
               ),
+              if (walk.weatherBonus != WeatherBonus.none) ...[
+                const SizedBox(height: AppSpacing.sm),
+                WeatherBonusChipWidget(bonus: walk.weatherBonus),
+              ],
               if (walk.isPending) ...[
                 const SizedBox(height: AppSpacing.lg),
                 const Text('De punten van deze wandeling worden nog berekend.'),
