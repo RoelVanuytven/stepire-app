@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/config/map_config.dart';
 import 'package:stepire_app/models/municipality.dart';
+import 'package:stepire_app/models/planned_loop.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/models/treasure.dart';
 import 'package:stepire_app/viewmodels/map_view_model.dart';
@@ -11,6 +12,7 @@ import 'package:stepire_app/widgets/map_notice_widget.dart';
 import 'package:stepire_app/widgets/map_status_widget.dart';
 import 'package:stepire_app/widgets/municipality_picker_widget.dart';
 import 'package:stepire_app/widgets/recenter_button_widget.dart';
+import 'package:stepire_app/widgets/selected_loop_widget.dart';
 import 'package:stepire_app/widgets/street_info_widget.dart';
 import 'package:stepire_app/widgets/treasure_marker_widget.dart';
 
@@ -25,6 +27,9 @@ class MapViewWidget extends StatelessWidget {
     required this.playerColorHex,
     this.onShowRanking,
     this.treasure,
+    this.loop,
+    this.onStartLoop,
+    this.onClearLoop,
   });
 
   /// De toestand van de kaart.
@@ -41,6 +46,15 @@ class MapViewWidget extends StatelessWidget {
 
   /// De schatkist van vandaag om te tonen, of null.
   final Treasure? treasure;
+
+  /// De gekozen lus, of null.
+  final PlannedLoop? loop;
+
+  /// Start een wandeling met de gekozen lus.
+  final VoidCallback? onStartLoop;
+
+  /// Haalt de lus van de kaart.
+  final VoidCallback? onClearLoop;
 
   void _goTo(Municipality municipality) {
     // De kaart meldt de verplaatsing zelf aan het viewmodel (onMoved), dat
@@ -86,6 +100,7 @@ class MapViewWidget extends StatelessWidget {
           playerColorHex: playerColorHex,
           onMoved: viewModel.onMapMoved,
           onStreetTap: (street) => _showStreet(context, street),
+          routeLine: loop?.line ?? const [],
           markers: [
             if (treasure != null)
               Marker(
@@ -121,6 +136,17 @@ class MapViewWidget extends StatelessWidget {
           ),
         ),
         if (viewModel.isEmptyHere) Center(child: _emptyNotice()),
+        if (loop != null)
+          Positioned(
+            left: AppSpacing.sm,
+            right: AppSpacing.sm,
+            bottom: AppSpacing.xxl * 2 + AppSpacing.lg,
+            child: SelectedLoopWidget(
+              loop: loop!,
+              onStart: onStartLoop ?? () {},
+              onClear: onClearLoop ?? () {},
+            ),
+          ),
         if (viewModel.playerPosition != null)
           Positioned(
             right: AppSpacing.lg,

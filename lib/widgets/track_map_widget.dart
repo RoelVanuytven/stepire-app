@@ -20,6 +20,7 @@ class TrackMapWidget extends StatefulWidget {
     this.follow = false,
     this.streets = const [],
     this.center,
+    this.plannedRoute = const [],
   });
 
   /// Het spoor.
@@ -36,6 +37,9 @@ class TrackMapWidget extends StatefulWidget {
 
   /// Waar de kaart staat zolang er geen spoor is.
   final LatLng? center;
+
+  /// Een geplande lus, breed en doorschijnend onder het spoor.
+  final List<LatLng> plannedRoute;
 
   @override
   State<TrackMapWidget> createState() => _TrackMapWidgetState();

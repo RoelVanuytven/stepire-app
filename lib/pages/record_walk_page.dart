@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:stepire_app/widgets/record_map_widget.dart';
 import 'package:stepire_app/viewmodels/group_walk_pinger.dart';
 import 'package:stepire_app/services/group_walk_service.dart';
 import 'package:stepire_app/models/group_walk.dart';
@@ -10,7 +12,6 @@ import 'package:stepire_app/services/api_exception.dart';
 import 'package:stepire_app/services/battery_service.dart';
 import 'package:stepire_app/services/api_client.dart';
 import 'package:stepire_app/models/walk.dart';
-import 'package:stepire_app/widgets/weather_now_chip_widget.dart';
 import 'package:stepire_app/viewmodels/weather_now_view_model.dart';
 import 'package:stepire_app/viewmodels/walk_streets_view_model.dart';
 import 'package:stepire_app/services/weather_service.dart';
@@ -24,7 +25,6 @@ import 'package:stepire_app/viewmodels/record_walk_view_model.dart';
 import 'package:stepire_app/widgets/auth_scope_widget.dart';
 import 'package:stepire_app/widgets/confirm_dialog_widget.dart';
 import 'package:stepire_app/widgets/record_panel_widget.dart';
-import 'package:stepire_app/widgets/track_map_widget.dart';
 
 /// Scherm Wandeling opnemen: kaart met je spoor, tijd en afstand, en de knop
 /// Start/Stoppen. Na het bewaren komt het resultaat in de plaats van dit
@@ -39,6 +39,7 @@ class RecordWalkPage extends StatefulWidget {
     this.batteryService,
     this.groupWalk,
     this.groupWalkService,
+    this.plannedRoute = const [],
   });
 
   /// Om de wandeling te bewaren.
@@ -62,12 +63,16 @@ class RecordWalkPage extends StatefulWidget {
   /// Om je plaats om de minuut door te geven bij een groepswandeling.
   final GroupWalkService? groupWalkService;
 
+  /// De lus die je koos in de lusplanner, of leeg.
+  final List<LatLng> plannedRoute;
+
   /// Opent het opnamescherm met de diensten van de ingelogde speler. Na het
   /// bewaren worden de kaart, de wandelingen en je profiel bijgewerkt.
   static Future<Walk?> open(
     BuildContext context, {
     LocationService? locationService,
     GroupWalk? groupWalk,
+    List<LatLng> plannedRoute = const [],
   }) async {
     final AuthViewModel auth = AuthScopeWidget.read(context);
     final GameEventsViewModel? events = GameEventsScopeWidget.maybeOf(context);
@@ -82,6 +87,7 @@ class RecordWalkPage extends StatefulWidget {
           batteryService: BatteryService(),
           groupWalk: groupWalk,
           groupWalkService: GroupWalkService(apiClient: apiClient),
+          plannedRoute: plannedRoute,
         ),
       ),
     );
@@ -202,7 +208,14 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
             body: SafeArea(
               child: Column(
                 children: [
-                  Expanded(child: _map(vm)),
+                  Expanded(
+                    child: RecordMapWidget(
+                      viewModel: vm,
+                      playerColorHex: AuthScopeWidget.of(context).player?.color,
+                      groupName: widget.groupWalk?.groupName,
+                      plannedRoute: widget.plannedRoute,
+                    ),
+                  ),
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     child: RecordPanelWidget(viewModel: vm, onStart: _start),
@@ -213,36 +226,6 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
           ),
         );
       },
-    );
-  }
-
-  Widget _map(RecordWalkViewModel vm) {
-    return Stack(
-      children: [
-        TrackMapWidget(
-          track: vm.track,
-          follow: true,
-          center: vm.startPosition,
-          streets: vm.streets?.streets ?? const [],
-          playerColorHex: AuthScopeWidget.of(context).player?.color,
-        ),
-        Positioned(
-          top: AppSpacing.sm,
-          left: AppSpacing.sm,
-          right: AppSpacing.sm,
-          child: Wrap(
-            spacing: AppSpacing.sm,
-            children: [
-              WeatherNowChipWidget(weather: vm.weather?.weather),
-              if (widget.groupWalk != null)
-                Chip(
-                  avatar: const Icon(Icons.groups),
-                  label: Text('Met ${widget.groupWalk!.groupName}'),
-                ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
