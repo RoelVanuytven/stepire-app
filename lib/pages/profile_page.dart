@@ -56,7 +56,7 @@ class _ProfilePageState extends State<ProfilePage> {
         )..load();
       }
       // Het bewaarde profiel kan oud zijn: stil bijwerken.
-      unawaited(_refreshSilently(auth));
+      unawaited(auth.refreshProfileQuietly());
     }
   }
 
@@ -65,14 +65,6 @@ class _ProfilePageState extends State<ProfilePage> {
     _empire?.dispose();
     _offline?.dispose();
     super.dispose();
-  }
-
-  Future<void> _refreshSilently(AuthViewModel auth) async {
-    try {
-      await auth.refreshProfile();
-    } on ApiException {
-      // Geen verbinding: het bewaarde profiel blijft staan.
-    }
   }
 
   Future<void> _refresh() async {
