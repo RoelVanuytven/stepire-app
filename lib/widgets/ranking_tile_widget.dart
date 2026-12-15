@@ -1,16 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_spacing.dart';
-import 'package:stepire_app/config/formatters.dart';
 import 'package:stepire_app/models/ranking_entry.dart';
+import 'package:stepire_app/models/ranking_type.dart';
 import 'package:stepire_app/widgets/player_avatar_widget.dart';
 
 /// Eén speler in een ranking: plaats, kleur, naam, titel, rijk en punten.
+/// De waarde waarop gesorteerd wordt, staat eerst.
 /// Jouw eigen lijn valt op door een andere achtergrond én het woord "jij".
 class RankingTileWidget extends StatelessWidget {
-  const RankingTileWidget({super.key, required this.entry, this.onReport});
+  const RankingTileWidget({
+    super.key,
+    required this.entry,
+    this.type = RankingType.empire,
+    this.onReport,
+  });
 
   /// De lijn van de ranking.
   final RankingEntry entry;
+
+  /// Waarop de ranking sorteert.
+  final RankingType type;
 
   /// Lang drukken op een andere speler: zijn naam melden (optioneel).
   final ValueChanged<RankingEntry>? onReport;
@@ -20,8 +29,7 @@ class RankingTileWidget extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
     final String? title = entry.title;
-    final String details =
-        '${Formatters.distance(entry.empireMeters)} rijk · ${entry.points} punten';
+    final String details = entry.labelsFor(type).join(' · ');
 
     return Card(
       color: entry.isMe ? colors.primaryContainer : null,

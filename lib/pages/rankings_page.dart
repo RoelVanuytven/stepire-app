@@ -171,6 +171,7 @@ class _RankingsPageState extends State<RankingsPage> {
     return RankingListWidget(
       entries: vm.entries,
       onRefresh: vm.load,
+      type: vm.type,
       onReport: (entry) => _report(vm, entry),
     );
   }

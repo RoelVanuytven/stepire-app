@@ -1,3 +1,6 @@
+import 'package:stepire_app/config/formatters.dart';
+import 'package:stepire_app/models/ranking_type.dart';
+
 /// Eén lijn van een ranking, zoals `GET /rankings/{level}/{areaId}` ze
 /// teruggeeft.
 class RankingEntry {
@@ -44,4 +47,17 @@ class RankingEntry {
 
   /// `true` als dit de ingelogde speler is.
   final bool isMe;
+
+  /// Rijk als tekst, bv. `1,2 km rijk`.
+  String get empireLabel => '${Formatters.distance(empireMeters)} rijk';
+
+  /// Punten als tekst, bv. `458 punten`.
+  String get pointsLabel => '$points punten';
+
+  /// Eerst de waarde waarop de ranking sorteert, dan de andere. Zo zie je
+  /// meteen waarom iemand hoger staat.
+  List<String> labelsFor(RankingType type) => switch (type) {
+    RankingType.empire => [empireLabel, pointsLabel],
+    RankingType.points => [pointsLabel, empireLabel],
+  };
 }

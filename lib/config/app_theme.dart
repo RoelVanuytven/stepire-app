@@ -30,6 +30,14 @@ class AppTheme {
         foregroundColor: Colors.white,
         centerTitle: false,
       ),
+      // Tabs staan in de oranje balk: wit, de gekozen tab met een okeren
+      // streep (zoals de gekozen tab in de navigatiebalk).
+      tabBarTheme: TabBarThemeData(
+        labelColor: Colors.white,
+        unselectedLabelColor: Colors.white.withValues(alpha: 0.8),
+        indicatorColor: AppColors.ochre,
+        dividerColor: Colors.transparent,
+      ),
       cardTheme: const CardThemeData(
         color: Colors.white,
         elevation: 1,
