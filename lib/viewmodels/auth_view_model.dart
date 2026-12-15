@@ -141,19 +141,36 @@ class AuthViewModel extends ChangeNotifier {
   /// Verwijdert het account op de backend en logt daarna uit.
   Future<void> deleteAccount() async {
     await _authService.deleteMe();
-    await logout();
+    // De backend wiste de gsm's al mee met het account.
+    await logout(unregister: false);
   }
 
   /// Wist het token: de app toont opnieuw het welkomscherm.
-  Future<void> logout() async {
+  ///
+  /// Met [unregister] loopt eerst [beforeLogout] (bv. de gsm afmelden voor
+  /// pushmeldingen), zolang het token nog geldig is.
+  Future<void> logout({bool unregister = true}) async {
+    final Future<void> Function()? hook = beforeLogout;
+    beforeLogout = null;
+    if (unregister && hook != null) {
+      try {
+        await hook();
+      } on Exception {
+        // Afmelden mislukt: toch uitloggen.
+      }
+    }
     await tokenStorage.clear();
     _setSignedOut();
   }
 
-  /// De backend weigerde het token (verlopen of account weg): uitloggen.
+  /// Loopt vlak voor het uitloggen, met het token nog geldig; of null.
+  Future<void> Function()? beforeLogout;
+
+  /// De backend weigerde het token (verlopen of account weg): uitloggen,
+  /// zonder nog iets naar de backend te sturen.
   void handleUnauthorized() {
     if (_status == AuthStatus.signedIn) {
-      logout();
+      logout(unregister: false);
     }
   }
 

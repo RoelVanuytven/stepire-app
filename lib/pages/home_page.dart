@@ -9,8 +9,10 @@ import 'package:stepire_app/pages/walks_page.dart';
 import 'package:stepire_app/services/deep_link_service.dart';
 import 'package:stepire_app/services/group_walk_service.dart';
 import 'package:stepire_app/services/offline_services.dart';
+import 'package:stepire_app/services/push_service.dart';
 import 'package:stepire_app/services/walk_queue.dart';
 import 'package:stepire_app/services/walk_service.dart';
+import 'package:stepire_app/viewmodels/auth_view_model.dart';
 import 'package:stepire_app/viewmodels/game_events_view_model.dart';
 import 'package:stepire_app/viewmodels/group_walk_view_model.dart';
 import 'package:stepire_app/viewmodels/walk_queue_view_model.dart';
@@ -39,6 +41,7 @@ class _HomePageState extends State<HomePage> {
   /// Gebeurtenissen tussen de schermen (na een wandeling laadt de kaart opnieuw).
   final GameEventsViewModel _events = GameEventsViewModel();
   WalkQueueViewModel? _queue;
+  PushService? _push;
   final DeepLinkService _deepLinks = DeepLinkService();
   StreamSubscription<String>? _linkSubscription;
 
@@ -77,6 +80,13 @@ class _HomePageState extends State<HomePage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Pushmeldingen: deze gsm aanmelden, en afmelden vlak voor het uitloggen.
+    if (_push == null) {
+      final AuthViewModel auth = AuthScopeWidget.read(context);
+      _push = PushService(apiClient: auth.apiClient);
+      auth.beforeLogout = _push!.stop;
+      unawaited(_push!.start(onMessage: _showPush));
+    }
     // Wandelingen die zonder netwerk bewaard werden, versturen zodra het kan.
     final WalkQueue? queue = OfflineServices.queue;
     if (_queue == null && queue != null) {
@@ -88,6 +98,11 @@ class _HomePageState extends State<HomePage> {
         onSent: _events.notifyWalkSaved,
       )..start();
     }
+  }
+
+  void _showPush(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override

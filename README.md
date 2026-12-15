@@ -164,6 +164,11 @@ WalksPage ── WalksViewModel (lijst, zoeken na 300 ms, sorteren, vier toestan
   de kaart (+50).
 - **Lusplanner**: kies 2, 4 of 6 km; de backend stelt hoogstens 3 lussen voor met de verwachte
   punten. De gekozen lus staat op de kaart en loopt mee tijdens het opnemen.
+- **Pushmeldingen** (Firebase Cloud Messaging): na het inloggen meldt de app de gsm aan
+  (`PushService`, `POST /notifications/devices`), bij uitloggen af. De gegevens van het
+  Firebase-project komen bij het bouwen binnen met `--dart-define` (`FirebaseConfig`, in de CI uit
+  de geheimen van GitHub); zonder staat push uit en blijven de meldingen in de lijst. Een melding
+  die binnenkomt terwijl de app open is, verschijnt onderaan het scherm.
 - **Live in de vaste melding**: tijdens het opnemen toont de melding van Android (ook op het
   vergrendelscherm) je kilometers en de geschatte punten, bv. "2,3 km · ongeveer 184 punten"
   (kanaal `stepire/recording` in `MainActivity.kt`, `LiveNotificationUpdater`).
