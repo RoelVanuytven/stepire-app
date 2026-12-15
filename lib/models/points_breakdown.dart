@@ -1,11 +1,12 @@
 /// Hoe de punten van een wandeling zijn opgebouwd, zoals de server ze
-/// rekende. De vier delen tellen op tot het totaal.
+/// rekende. De delen tellen op tot het totaal.
 class PointsBreakdown {
   const PointsBreakdown({
     required this.basePoints,
     required this.fullStreetPoints,
     required this.discoveryPoints,
     required this.weatherPoints,
+    this.treasurePoints = 0,
   });
 
   /// Leest `breakdown` uit het antwoord van de server.
@@ -16,6 +17,7 @@ class PointsBreakdown {
       fullStreetPoints: read('fullStreetPoints'),
       discoveryPoints: read('discoveryPoints'),
       weatherPoints: read('weatherPoints'),
+      treasurePoints: read('treasurePoints'),
     );
   }
 
@@ -31,7 +33,14 @@ class PointsBreakdown {
   /// Extra door regen of vrieskou (x1,5).
   final int weatherPoints;
 
+  /// De schatkist van vandaag (+50).
+  final int treasurePoints;
+
   /// Alle punten samen.
   int get total =>
-      basePoints + fullStreetPoints + discoveryPoints + weatherPoints;
+      basePoints +
+      fullStreetPoints +
+      discoveryPoints +
+      weatherPoints +
+      treasurePoints;
 }

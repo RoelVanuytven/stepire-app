@@ -21,6 +21,7 @@ class GameMapWidget extends StatelessWidget {
     required this.onMoved,
     required this.onStreetTap,
     this.playerPosition,
+    this.markers = const [],
   });
 
   /// Waarmee het scherm de kaart kan verplaatsen.
@@ -43,6 +44,9 @@ class GameMapWidget extends StatelessWidget {
 
   /// Waar de speler is, of `null` als we dat niet weten.
   final LatLng? playerPosition;
+
+  /// Extra markers boven de straten (bv. de schatkist).
+  final List<Marker> markers;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +72,7 @@ class GameMapWidget extends StatelessWidget {
       ),
       children: [
         StreetLayerWidget(streets: streets, onStreetTap: onStreetTap),
+        if (markers.isNotEmpty) MarkerLayer(markers: markers),
         if (position != null)
           MarkerLayer(
             markers: [

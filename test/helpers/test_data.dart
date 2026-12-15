@@ -21,7 +21,8 @@ const String testPlayerJson =
     '"playerName":"StapGraaf42","email":"stap@example.com",'
     '"color":"#C4552D","empireMeters":12400,"points":3210,'
     '"empireByMunicipality":[{"municipalityId":"balen","empireMeters":6800},'
-    '{"municipalityId":"mol","empireMeters":5600}]}';
+    '{"municipalityId":"mol","empireMeters":5600}],'
+    '"shield":{"active":false,"activeStreakDays":4,"daysToShield":3}}';
 
 /// Het antwoord van de backend na registreren of inloggen.
 const String testSessionJson = '{"token":"het-token","player":$testPlayerJson}';
@@ -101,3 +102,22 @@ const String testOwnGroupJson =
     '"ownerName":"Wandelaar","memberCount":1,"isMember":true,'
     '"isOwner":true,"createdAt":"2026-12-15T08:00:00Z","members":['
     '{"playerName":"Wandelaar","color":"#8A6A88","isOwner":true}]}';
+
+/// Twee meldingen zoals `GET /notifications` ze stuurt: één ongelezen.
+const String testNotificationsJson =
+    '{"unreadCount":1,"items":[{"notificationId":2,"type":"STREET_LOST",'
+    '"text":"Fien heeft de Kerkstraat veroverd. Pak ze terug!",'
+    '"streetId":"balen-olmen-kerkstraat","streetName":"Kerkstraat",'
+    '"otherPlayerName":"Fien","points":null,'
+    '"createdAt":"2026-12-15T08:00:00Z","read":false},'
+    '{"notificationId":1,"type":"TREASURE_FOUND",'
+    '"text":"Schatkist gevonden in de Molenweg: +50 punten!",'
+    '"streetId":"balen-olmen-molenweg","streetName":"Molenweg",'
+    '"otherPlayerName":null,"points":50,'
+    '"createdAt":"2026-12-14T17:30:00Z","read":true}]}';
+
+/// De schatkist van vandaag zoals `GET /treasure` ze stuurt.
+const String testTreasureJson =
+    '{"streetId":"balen-olmen-molenweg","streetName":"Molenweg",'
+    '"position":[5.173,51.172],"expiresAt":"2099-12-31T23:00:00Z",'
+    '"found":false,"points":50}';

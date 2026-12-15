@@ -11,6 +11,7 @@ import 'package:stepire_app/widgets/map_notice_widget.dart';
 import 'package:stepire_app/widgets/municipality_picker_widget.dart';
 import 'package:stepire_app/widgets/player_marker_widget.dart';
 import 'package:stepire_app/widgets/recenter_button_widget.dart';
+import 'package:stepire_app/widgets/treasure_marker_widget.dart';
 
 import '../helpers/fake_location_service.dart';
 import '../helpers/test_app.dart';
@@ -54,6 +55,8 @@ void main() {
     expect(find.text('© OpenStreetMap-bijdragers'), findsOneWidget);
     expect(find.text('Start wandeling'), findsOneWidget);
     expect(backend.requests, contains('GET /weather/bonus'));
+    expect(find.byType(TreasureMarkerWidget), findsOneWidget);
+    expect(find.byTooltip('Meldingen, 1 ongelezen'), findsOneWidget);
     // De speler staat op de kaart: de knoppen naar een gemeente zijn niet nodig.
     expect(find.byType(MunicipalityPickerWidget), findsNothing);
     expect(backend.requests, contains('GET /map/municipalities'));
@@ -176,5 +179,24 @@ void main() {
 
     expect(find.text('De kaart wordt nog klaargezet'), findsOneWidget);
     expect(find.text('Opnieuw proberen'), findsOneWidget);
+  });
+
+  testWidgets('het belletje opent de meldingen en zet ze op gelezen', (
+    tester,
+  ) async {
+    final FakeBackend backend = FakeBackend.happy();
+    await openMap(tester, backend, FakeLocationService(position: olmen));
+
+    await tester.tap(find.byTooltip('Meldingen, 1 ongelezen'));
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.widgetWithText(AppBar, 'Meldingen'), findsOneWidget);
+    expect(
+      find.text('Fien heeft de Kerkstraat veroverd. Pak ze terug!'),
+      findsOneWidget,
+    );
+    expect(backend.requests, contains('POST /notifications/read'));
   });
 }

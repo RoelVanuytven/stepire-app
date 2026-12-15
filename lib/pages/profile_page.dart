@@ -17,6 +17,7 @@ import 'package:stepire_app/widgets/empire_shares_widget.dart';
 import 'package:stepire_app/widgets/loading_widget.dart';
 import 'package:stepire_app/widgets/profile_actions_widget.dart';
 import 'package:stepire_app/widgets/profile_header_widget.dart';
+import 'package:stepire_app/widgets/shield_card_widget.dart';
 
 /// Scherm Profiel: je gegevens, profiel aanpassen, uitloggen en je account
 /// verwijderen (met bevestiging).
@@ -138,6 +139,10 @@ class _ProfilePageState extends State<ProfilePage> {
                   children: [
                     ProfileHeaderWidget(player: player),
                     const SizedBox(height: AppSpacing.lg),
+                    if (player.shield != null) ...[
+                      ShieldCardWidget(shield: player.shield!),
+                      const SizedBox(height: AppSpacing.lg),
+                    ],
                     ListenableBuilder(
                       listenable: _empire!,
                       builder: (context, _) => EmpireSharesWidget(

@@ -2,6 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:stepire_app/widgets/notification_bell_widget.dart';
+import 'package:stepire_app/viewmodels/treasure_view_model.dart';
+import 'package:stepire_app/viewmodels/notifications_view_model.dart';
+import 'package:stepire_app/services/treasure_service.dart';
+import 'package:stepire_app/services/notification_service.dart';
+import 'package:stepire_app/pages/notifications_page.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:stepire_app/widgets/weather_now_chip_widget.dart';
 import 'package:stepire_app/viewmodels/weather_now_view_model.dart';
 import 'package:stepire_app/services/weather_service.dart';
@@ -41,6 +48,8 @@ class _MapPageState extends State<MapPage> {
   final MapController _mapController = MapController();
   MapViewModel? _viewModel;
   WeatherNowViewModel? _weather;
+  TreasureViewModel? _treasure;
+  NotificationsViewModel? _notifications;
   GameEventsViewModel? _events;
 
   @override
@@ -57,6 +66,13 @@ class _MapPageState extends State<MapPage> {
       _weather = WeatherNowViewModel(
         weatherService: WeatherService(apiClient: auth.apiClient),
       );
+      _treasure = TreasureViewModel(
+        treasureService: TreasureService(apiClient: auth.apiClient),
+      );
+      _notifications = NotificationsViewModel(
+        notificationService: NotificationService(apiClient: auth.apiClient),
+      );
+      unawaited(_notifications!.refresh());
       _viewModel!.addListener(_onMapChanged);
       unawaited(_viewModel!.start());
       // Na een wandeling: de straten opnieuw laden, met de nieuwe kleuren.
@@ -71,10 +87,24 @@ class _MapPageState extends State<MapPage> {
     final MapViewModel viewModel = _viewModel!;
     if (viewModel.status != MapStatus.ready) return;
     unawaited(_weather?.update(viewModel.playerPosition ?? viewModel.center));
+    final LatLng? here = viewModel.playerPosition;
+    if (here != null) unawaited(_treasure?.update(here));
   }
 
+  /// Na een wandeling: nieuwe kleuren, misschien een gevonden kist en nieuwe
+  /// meldingen.
   void _onWalkSaved() {
     unawaited(_viewModel?.reloadStreets());
+    unawaited(_treasure?.reload());
+    unawaited(_notifications?.refresh());
+  }
+
+  Future<void> _openNotifications() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationsPage(viewModel: _notifications!),
+      ),
+    );
   }
 
   @override
@@ -83,6 +113,8 @@ class _MapPageState extends State<MapPage> {
     _viewModel?.removeListener(_onMapChanged);
     _viewModel?.dispose();
     _weather?.dispose();
+    _treasure?.dispose();
+    _notifications?.dispose();
     _mapController.dispose();
     super.dispose();
   }
@@ -107,7 +139,14 @@ class _MapPageState extends State<MapPage> {
             builder: (context, _) =>
                 WeatherNowChipWidget(weather: _weather!.weather),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          ListenableBuilder(
+            listenable: _notifications!,
+            builder: (context, _) => NotificationBellWidget(
+              unreadCount: _notifications!.unreadCount,
+              onPressed: _openNotifications,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
@@ -121,7 +160,7 @@ class _MapPageState extends State<MapPage> {
       ),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: viewModel,
+          listenable: Listenable.merge([viewModel, _treasure!]),
           builder: (context, _) => _body(context, viewModel),
         ),
       ),
@@ -150,6 +189,7 @@ class _MapPageState extends State<MapPage> {
         mapController: _mapController,
         playerColorHex: AuthScopeWidget.of(context).player?.color ?? '',
         onShowRanking: _showRanking,
+        treasure: _treasure!.visible,
       ),
     };
   }
