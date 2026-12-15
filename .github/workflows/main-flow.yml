@@ -69,11 +69,8 @@ jobs:
     env:
       API_BASE_URL: https://152-70-59-254.sslip.io
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      # Pushmeldingen: gegevens van het Firebase-project (geheimen van de repo). Zonder staat push uit.
-      FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
-      FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
-      FIREBASE_SENDER_ID: ${{ secrets.FIREBASE_SENDER_ID }}
-      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+      # Pushmeldingen: de inhoud van google-services.json als geheim van de repo. Zonder staat push uit.
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -101,6 +98,27 @@ jobs:
         run: |
           mkdir -p ~/.android
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
+
+      # Haalt de 4 gegevens die de app nodig heeft uit google-services.json; het bestand zelf komt
+      # nergens in de build of in Git.
+      - name: Firebase settings (optional)
+        if: env.GOOGLE_SERVICES_JSON != ''
+        run: |
+          printf '%s' "$GOOGLE_SERVICES_JSON" | python3 -c '
+          import json, os, sys
+          data = json.load(sys.stdin)
+          client = data["client"][0]
+          values = {
+              "FIREBASE_API_KEY": client["api_key"][0]["current_key"],
+              "FIREBASE_APP_ID": client["client_info"]["mobilesdk_app_id"],
+              "FIREBASE_SENDER_ID": data["project_info"]["project_number"],
+              "FIREBASE_PROJECT_ID": data["project_info"]["project_id"],
+          }
+          for key, value in values.items():
+              print(f"::add-mask::{value}")
+              with open(os.environ["GITHUB_ENV"], "a") as env:
+                  env.write(f"{key}={value}\n")
+          '
 
       - name: Build release APK for the online server
         run: |
