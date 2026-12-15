@@ -1,5 +1,6 @@
 import 'package:latlong2/latlong.dart';
 import 'package:stepire_app/models/walk_street.dart';
+import 'package:stepire_app/models/weather_bonus.dart';
 
 /// Een eigen wandeling, zoals `/walks` ze teruggeeft.
 class Walk {
@@ -12,6 +13,7 @@ class Walk {
     required this.distanceMeters,
     required this.points,
     this.note,
+    this.weatherBonus = WeatherBonus.none,
     this.streets = const [],
     this.track = const [],
   });
@@ -30,6 +32,7 @@ class Walk {
       isPending: json['status'] == 'PENDING',
       distanceMeters: (json['distanceMeters'] as num?)?.toInt() ?? 0,
       points: (json['points'] as num?)?.toInt() ?? 0,
+      weatherBonus: WeatherBonus.fromApi(json['weatherBonus'] as String?),
       streets: streets
           .map((item) => WalkStreet.fromJson(item as Map<String, dynamic>))
           .toList(),
@@ -63,6 +66,9 @@ class Walk {
 
   /// Totaal aantal punten.
   final int points;
+
+  /// Regen of vrieskou tijdens de wandeling (x1,5), of geen bonus.
+  final WeatherBonus weatherBonus;
 
   /// De straten met punten, meeste punten eerst.
   final List<WalkStreet> streets;

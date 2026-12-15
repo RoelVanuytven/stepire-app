@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/walk.dart';
+import 'package:stepire_app/models/weather_bonus.dart';
 import 'package:stepire_app/widgets/primary_button_widget.dart';
 import 'package:stepire_app/widgets/street_result_tile_widget.dart';
 import 'package:stepire_app/widgets/walk_stats_widget.dart';
+import 'package:stepire_app/widgets/weather_bonus_chip_widget.dart';
 
 /// Scherm Resultaat: wat de wandeling opleverde, net na het bewaren.
 class WalkResultPage extends StatelessWidget {
@@ -34,6 +36,10 @@ class WalkResultPage extends StatelessWidget {
               style: theme.textTheme.bodyLarge,
               textAlign: TextAlign.center,
             ),
+            if (walk.weatherBonus != WeatherBonus.none) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Center(child: WeatherBonusChipWidget(bonus: walk.weatherBonus)),
+            ],
             const SizedBox(height: AppSpacing.xl),
             WalkStatsWidget(
               duration: walk.duration,
