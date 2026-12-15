@@ -1,4 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:stepire_app/viewmodels/group_walk_view_model.dart';
+import 'package:stepire_app/services/group_walk_service.dart';
+import 'package:stepire_app/services/deep_link_service.dart';
+import 'package:stepire_app/pages/group_walk_page.dart';
 import 'package:stepire_app/widgets/auth_scope_widget.dart';
 import 'package:stepire_app/viewmodels/walk_queue_view_model.dart';
 import 'package:stepire_app/services/walk_service.dart';
@@ -29,6 +35,39 @@ class _HomePageState extends State<HomePage> {
   /// Gebeurtenissen tussen de schermen (na een wandeling laadt de kaart opnieuw).
   final GameEventsViewModel _events = GameEventsViewModel();
   WalkQueueViewModel? _queue;
+  final DeepLinkService _deepLinks = DeepLinkService();
+  StreamSubscription<String>? _linkSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    // QR-code van een groepswandeling gescand met de camera: meteen meedoen.
+    _linkSubscription = _deepLinks.links.listen(_openLink);
+    unawaited(
+      _deepLinks.initialLink().then((link) {
+        if (link != null) _openLink(link);
+      }),
+    );
+  }
+
+  Future<void> _openLink(String link) async {
+    if (!mounted || GroupWalkService.codeFrom(link) == null) return;
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final NavigatorState navigator = Navigator.of(context);
+    final GroupWalkViewModel walk = GroupWalkViewModel(
+      groupWalkService: GroupWalkService(
+        apiClient: AuthScopeWidget.read(context).apiClient,
+      ),
+    );
+    if (!await walk.join(link)) {
+      messenger.showSnackBar(SnackBar(content: Text(walk.errorMessage ?? '')));
+      walk.dispose();
+      return;
+    }
+    await navigator.push<void>(
+      MaterialPageRoute(builder: (_) => GroupWalkPage(viewModel: walk)),
+    );
+  }
 
   @override
   void didChangeDependencies() {
@@ -50,6 +89,8 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     _events.dispose();
     _queue?.dispose();
+    unawaited(_linkSubscription?.cancel());
+    unawaited(_deepLinks.dispose());
     super.dispose();
   }
 

@@ -61,6 +61,12 @@ class FakeBackend {
       if (request.url.path.startsWith('/groups/')) {
         return utf8Response(testGroupJson);
       }
+      if (request.url.path == '/badges') {
+        return utf8Response(testBadgesJson);
+      }
+      if (request.url.path == '/weather/radar') {
+        return utf8Response(testRadarJson);
+      }
       if (request.url.path == '/notifications') {
         return utf8Response(testNotificationsJson);
       }

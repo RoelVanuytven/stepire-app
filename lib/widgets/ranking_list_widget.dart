@@ -10,6 +10,7 @@ class RankingListWidget extends StatelessWidget {
     super.key,
     required this.entries,
     required this.onRefresh,
+    this.onReport,
   });
 
   /// De lijnen van de ranking, de beste eerst.
@@ -17,6 +18,9 @@ class RankingListWidget extends StatelessWidget {
 
   /// Laadt de ranking opnieuw.
   final Future<void> Function() onRefresh;
+
+  /// Een spelersnaam melden (lang drukken op een lijn).
+  final ValueChanged<RankingEntry>? onReport;
 
   /// Met minstens drie spelers staat de top 3 op een podium.
   bool get _hasPodium =>
@@ -39,11 +43,16 @@ class RankingListWidget extends StatelessWidget {
         itemCount: _hasPodium ? entries.length - 2 : entries.length,
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
         itemBuilder: (context, index) {
-          if (!_hasPodium) return RankingTileWidget(entry: entries[index]);
+          if (!_hasPodium) {
+            return RankingTileWidget(entry: entries[index], onReport: onReport);
+          }
           if (index == 0) {
             return RankingPodiumWidget(top: entries.sublist(0, 3));
           }
-          return RankingTileWidget(entry: entries[index + 2]);
+          return RankingTileWidget(
+            entry: entries[index + 2],
+            onReport: onReport,
+          );
         },
       ),
     );

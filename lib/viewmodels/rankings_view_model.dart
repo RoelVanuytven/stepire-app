@@ -11,6 +11,7 @@ import 'package:stepire_app/models/ranking_level.dart';
 import 'package:stepire_app/models/ranking_type.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/services/api_exception.dart';
+import 'package:stepire_app/services/game_service.dart';
 import 'package:stepire_app/services/map_service.dart';
 import 'package:stepire_app/services/ranking_service.dart';
 
@@ -25,8 +26,10 @@ class RankingsViewModel extends ChangeNotifier {
     required RankingService rankingService,
     required MapService mapService,
     Street? street,
+    GameService? gameService,
   }) : _rankingService = rankingService,
        _mapService = mapService,
+       _gameService = gameService,
        street = street,
        level = street == null ? RankingLevel.district : RankingLevel.street;
 
@@ -34,6 +37,7 @@ class RankingsViewModel extends ChangeNotifier {
   static const Duration searchDelay = Duration(milliseconds: 300);
 
   final RankingService _rankingService;
+  final GameService? _gameService;
   final MapService _mapService;
   Timer? _searchTimer;
   int _requestNumber = 0;
@@ -80,6 +84,8 @@ class RankingsViewModel extends ChangeNotifier {
     RankingLevel.street => street?.streetId,
     RankingLevel.district => district?.districtId,
     RankingLevel.municipality => municipality?.municipalityId,
+    RankingLevel.province => municipality?.provinceId,
+    RankingLevel.country => 'be',
   };
 
   /// `true` als er geladen is en niemand in de lijst staat.
@@ -194,6 +200,19 @@ class RankingsViewModel extends ChangeNotifier {
   void _notify() {
     if (!_isDisposed) {
       notifyListeners();
+    }
+  }
+
+  /// Meldknop: meldt de naam van een speler. Geeft een tekst voor de
+  /// speler terug (gelukt of de fout).
+  Future<String> reportPlayer(String playerName) async {
+    final GameService? service = _gameService;
+    if (service == null) return 'Melden kan hier niet.';
+    try {
+      await service.reportPlayer(playerName);
+      return 'Bedankt, we bekijken de naam $playerName.';
+    } on ApiException catch (error) {
+      return error.message;
     }
   }
 

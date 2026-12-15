@@ -7,7 +7,13 @@ enum RankingLevel {
   district('district', 'Deelgemeente'),
 
   /// Een gemeente; de nummer 1 op rijk is Burgemeester.
-  municipality('municipality', 'Gemeente');
+  municipality('municipality', 'Gemeente'),
+
+  /// Een provincie; de nummer 1 op rijk is Gouverneur.
+  province('province', 'Provincie'),
+
+  /// Heel België; de nummer 1 op rijk is Koning.
+  country('country', 'Land');
 
   const RankingLevel(this.apiValue, this.label);
 

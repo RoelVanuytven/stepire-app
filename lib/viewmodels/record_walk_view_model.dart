@@ -14,6 +14,7 @@ import 'package:stepire_app/services/location_service.dart';
 import 'package:stepire_app/services/walk_service.dart';
 import 'package:stepire_app/viewmodels/group_walk_pinger.dart';
 import 'package:stepire_app/viewmodels/record_status.dart';
+import 'package:stepire_app/viewmodels/track_point_filter.dart';
 import 'package:stepire_app/viewmodels/walk_streets_view_model.dart';
 import 'package:stepire_app/viewmodels/weather_now_view_model.dart';
 
@@ -29,10 +30,12 @@ class RecordWalkViewModel extends ChangeNotifier {
     this.streets,
     this.weather,
     this.groupPinger,
+    TrackPointFilter? pointFilter,
     DateTime Function()? now,
   }) : _walkService = walkService,
        _locationService = locationService,
-       _clock = WalkClock(now: now);
+       _clock = WalkClock(now: now),
+       pointFilter = pointFilter ?? TrackPointFilter();
 
   /// Punten die minder nauwkeurig zijn, tellen niet mee in de afstand.
   static const double maxAccuracyMeters = 25;
@@ -54,6 +57,9 @@ class RecordWalkViewModel extends ChangeNotifier {
 
   /// Bij een groepswandeling: geeft om de minuut je plaats door (optioneel).
   final GroupWalkPinger? groupPinger;
+
+  /// Privacyzone en te onnauwkeurige GPS.
+  final TrackPointFilter pointFilter;
   final WalkClock _clock;
   final List<GpsPoint> _points = [];
   StreamSubscription<GpsPoint>? _subscription;
@@ -187,6 +193,7 @@ class RecordWalkViewModel extends ChangeNotifier {
   }
 
   void _addPoint(GpsPoint point) {
+    if (!pointFilter.keep(point)) return;
     _points.add(point);
     if (errorMessage == gpsWarning) errorMessage = null;
     if (point.accuracyMeters > maxAccuracyMeters) return;

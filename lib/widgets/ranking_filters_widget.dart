@@ -31,14 +31,18 @@ class RankingFiltersWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedButton<RankingLevel>(
-          segments: [
+        // Vijf niveaus passen niet naast elkaar op een gsm: keuzechips.
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          children: [
             for (final RankingLevel option in RankingLevel.values)
-              ButtonSegment(value: option, label: Text(option.label)),
+              ChoiceChip(
+                label: Text(option.label),
+                selected: option == level,
+                onSelected: (_) => onLevelChanged(option),
+              ),
           ],
-          selected: {level},
-          showSelectedIcon: false,
-          onSelectionChanged: (choice) => onLevelChanged(choice.first),
         ),
         const SizedBox(height: AppSpacing.sm),
         SegmentedButton<RankingType>(

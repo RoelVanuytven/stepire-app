@@ -7,10 +7,13 @@ import 'package:stepire_app/widgets/player_avatar_widget.dart';
 /// Eén speler in een ranking: plaats, kleur, naam, titel, rijk en punten.
 /// Jouw eigen lijn valt op door een andere achtergrond én het woord "jij".
 class RankingTileWidget extends StatelessWidget {
-  const RankingTileWidget({super.key, required this.entry});
+  const RankingTileWidget({super.key, required this.entry, this.onReport});
 
   /// De lijn van de ranking.
   final RankingEntry entry;
+
+  /// Lang drukken op een andere speler: zijn naam melden (optioneel).
+  final ValueChanged<RankingEntry>? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +26,9 @@ class RankingTileWidget extends StatelessWidget {
     return Card(
       color: entry.isMe ? colors.primaryContainer : null,
       child: ListTile(
+        onLongPress: entry.isMe || onReport == null
+            ? null
+            : () => onReport!(entry),
         leading: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

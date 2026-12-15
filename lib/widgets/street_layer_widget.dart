@@ -58,8 +58,11 @@ class _StreetLayerWidgetState extends State<StreetLayerWidget> {
             strokeWidth: street.hasOwner
                 ? MapConfig.ownedStreetWidth
                 : MapConfig.freeStreetWidth,
-            borderColor: borderColor,
-            borderStrokeWidth: MapConfig.streetBorderWidth,
+            // Een gouden straat krijgt een brede rand in de accentkleur.
+            borderColor: street.isGolden ? colors.secondary : borderColor,
+            borderStrokeWidth: street.isGolden
+                ? MapConfig.streetBorderWidth * 3
+                : MapConfig.streetBorderWidth,
           ),
     ];
     if (widget.onStreetTap == null) {

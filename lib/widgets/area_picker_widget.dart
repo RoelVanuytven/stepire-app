@@ -46,13 +46,23 @@ class AreaPickerWidget extends StatelessWidget {
     if (level == RankingLevel.street) {
       return RankingStreetLabelWidget(street: street);
     }
+    if (level == RankingLevel.country) {
+      return Text(
+        'Heel België',
+        style: Theme.of(context).textTheme.titleMedium,
+      );
+    }
     final Municipality? chosen = municipality;
     return Row(
       children: [
         Expanded(
           child: DropdownMenu<Municipality>(
             key: ValueKey('gemeente-${chosen?.municipalityId}'),
-            label: const Text('Gemeente'),
+            label: Text(
+              level == RankingLevel.province
+                  ? 'Provincie van gemeente'
+                  : 'Gemeente',
+            ),
             expandedInsets: EdgeInsets.zero,
             initialSelection: chosen,
             enabled: municipalities.isNotEmpty,

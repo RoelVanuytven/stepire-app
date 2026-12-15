@@ -2,21 +2,21 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:stepire_app/widgets/map_actions_widget.dart';
+import 'package:stepire_app/viewmodels/radar_view_model.dart';
+import 'package:stepire_app/services/game_service.dart';
 import 'package:stepire_app/widgets/loop_planner_sheet_widget.dart';
 import 'package:stepire_app/viewmodels/loop_planner_view_model.dart';
 import 'package:stepire_app/models/planned_loop.dart';
-import 'package:stepire_app/widgets/notification_bell_widget.dart';
 import 'package:stepire_app/viewmodels/treasure_view_model.dart';
 import 'package:stepire_app/viewmodels/notifications_view_model.dart';
 import 'package:stepire_app/services/treasure_service.dart';
 import 'package:stepire_app/services/notification_service.dart';
 import 'package:stepire_app/pages/notifications_page.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:stepire_app/widgets/weather_now_chip_widget.dart';
 import 'package:stepire_app/viewmodels/weather_now_view_model.dart';
 import 'package:stepire_app/services/weather_service.dart';
 import 'package:stepire_app/pages/record_walk_page.dart';
-import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/pages/rankings_page.dart';
 import 'package:stepire_app/services/geolocator_location_service.dart';
@@ -55,6 +55,7 @@ class _MapPageState extends State<MapPage> {
   TreasureViewModel? _treasure;
   NotificationsViewModel? _notifications;
   LoopPlannerViewModel? _loops;
+  RadarViewModel? _radar;
   GameEventsViewModel? _events;
 
   @override
@@ -81,6 +82,9 @@ class _MapPageState extends State<MapPage> {
         notificationService: NotificationService(apiClient: auth.apiClient),
       );
       unawaited(_notifications!.refresh());
+      _radar = RadarViewModel(
+        gameService: GameService(apiClient: auth.apiClient),
+      );
       _loops = LoopPlannerViewModel(
         mapService: MapService(apiClient: auth.apiClient),
       );
@@ -158,6 +162,7 @@ class _MapPageState extends State<MapPage> {
     _treasure?.dispose();
     _notifications?.dispose();
     _loops?.dispose();
+    _radar?.dispose();
     _mapController.dispose();
     super.dispose();
   }
@@ -177,24 +182,13 @@ class _MapPageState extends State<MapPage> {
       appBar: AppBar(
         title: const Text('Kaart'),
         actions: [
-          ListenableBuilder(
-            listenable: _weather!,
-            builder: (context, _) =>
-                WeatherNowChipWidget(weather: _weather!.weather),
+          MapActionsWidget(
+            weather: _weather!,
+            radar: _radar!,
+            notifications: _notifications!,
+            onPlanLoop: _planLoop,
+            onOpenNotifications: _openNotifications,
           ),
-          IconButton(
-            tooltip: 'Plan een lus',
-            icon: const Icon(Icons.route),
-            onPressed: _planLoop,
-          ),
-          ListenableBuilder(
-            listenable: _notifications!,
-            builder: (context, _) => NotificationBellWidget(
-              unreadCount: _notifications!.unreadCount,
-              onPressed: _openNotifications,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
@@ -205,7 +199,12 @@ class _MapPageState extends State<MapPage> {
       ),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: Listenable.merge([viewModel, _treasure!, _loops!]),
+          listenable: Listenable.merge([
+            viewModel,
+            _treasure!,
+            _loops!,
+            _radar!,
+          ]),
           builder: (context, _) => _body(context, viewModel),
         ),
       ),
@@ -238,6 +237,7 @@ class _MapPageState extends State<MapPage> {
         loop: _loops!.selected,
         onStartLoop: _startWalk,
         onClearLoop: _loops!.clear,
+        radar: _radar!.radar,
       ),
     };
   }

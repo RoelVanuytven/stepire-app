@@ -57,6 +57,14 @@ void main() {
     expect(backend.requests, contains('GET /weather/bonus'));
     expect(find.byType(TreasureMarkerWidget), findsOneWidget);
     expect(find.byTooltip('Meldingen, 1 ongelezen'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Radar aan'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(backend.requests, contains('GET /weather/radar'));
+    expect(
+      find.text('© OpenStreetMap-bijdragers · Radar: LibreWXR'),
+      findsOneWidget,
+    );
     // De speler staat op de kaart: de knoppen naar een gemeente zijn niet nodig.
     expect(find.byType(MunicipalityPickerWidget), findsNothing);
     expect(backend.requests, contains('GET /map/municipalities'));
