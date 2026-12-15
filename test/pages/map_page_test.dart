@@ -237,6 +237,65 @@ void main() {
     );
   });
 
+  testWidgets('op een smalle gsm passen de balk en de lusplanner', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await openMap(
+      tester,
+      FakeBackend.happy(),
+      FakeLocationService(position: olmen),
+    );
+
+    expect(find.byTooltip('Radar aan'), findsOneWidget);
+    final Object? barError = tester.takeException();
+    expect(barError, isNull, reason: 'balk: $barError');
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Plan een lus'));
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Zoek lussen'), findsOneWidget);
+    final Object? error = tester.takeException();
+    expect(error, isNull, reason: error.toString());
+  });
+
+  testWidgets('lusplanner: zelf km typen en zoeken op een puntendoel', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final FakeBackend backend = FakeBackend.happy();
+    await openMap(tester, backend, FakeLocationService(position: olmen));
+    Future<void> settle() async {
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Plan een lus'));
+    await settle();
+    expect(find.textContaining('Een wandeling die terugkomt'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '3,7');
+    await tester.tap(find.widgetWithText(FilledButton, 'Zoek lussen'));
+    await settle();
+    expect(find.text('4,1 km · ±640 punten'), findsOneWidget);
+
+    await tester.tap(find.text('Punten'));
+    await settle();
+    expect(find.text('500 punten'), findsOneWidget);
+    // 410 punten haalt het doel van 500 niet.
+    expect(find.text('3,8 km · ±410 punten · 90 te weinig'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '5000');
+    await tester.tap(find.widgetWithText(FilledButton, 'Zoek lussen'));
+    await settle();
+    expect(find.text('Kies tussen 10 en 3000 punten.'), findsOneWidget);
+  });
+
   testWidgets('lusplanner: lus kiezen en starten met de lus op de kaart', (
     tester,
   ) async {
@@ -246,7 +305,7 @@ void main() {
     final FakeBackend backend = FakeBackend.happy();
     await openMap(tester, backend, FakeLocationService(position: olmen));
 
-    await tester.tap(find.byTooltip('Plan een lus'));
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Plan een lus'));
     for (int i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

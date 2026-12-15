@@ -34,6 +34,7 @@ class MapViewWidget extends StatelessWidget {
     this.onClearLoop,
     this.radar,
     this.onShowStory,
+    this.topRight,
   });
 
   /// De toestand van de kaart.
@@ -65,6 +66,9 @@ class MapViewWidget extends StatelessWidget {
 
   /// Opent het verhaal van een straat (vanuit het paneel van de straat).
   final ValueChanged<Street>? onShowStory;
+
+  /// Knop rechtsboven op de kaart (bv. de radar), of null.
+  final Widget? topRight;
 
   void _goTo(Municipality municipality) {
     // De kaart meldt de verplaatsing zelf aan het viewmodel (onMoved), dat
@@ -158,6 +162,12 @@ class MapViewWidget extends StatelessWidget {
             ),
           ),
         ),
+        if (topRight != null)
+          Positioned(
+            top: AppSpacing.sm,
+            right: AppSpacing.sm,
+            child: topRight!,
+          ),
         if (viewModel.isEmptyHere) Center(child: _emptyNotice()),
         if (loop != null)
           Positioned(

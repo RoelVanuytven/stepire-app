@@ -53,11 +53,20 @@ class MapService {
         .toList();
   }
 
-  /// Hoogstens 3 lussen van ongeveer [km] km rond [start], de beste eerst.
-  Future<List<PlannedLoop>> fetchLoops(LatLng start, {int km = 4}) async {
+  /// Hoogstens 3 lussen rond [start], de beste eerst: van ongeveer [km] km
+  /// (ook met decimalen), of met [minPoints] de kortste lussen die minstens
+  /// zoveel punten opleveren.
+  Future<List<PlannedLoop>> fetchLoops(
+    LatLng start, {
+    double km = 4,
+    int? minPoints,
+  }) async {
+    final String goal = minPoints != null
+        ? 'minPoints=$minPoints'
+        : 'km=${km == km.roundToDouble() ? km.round() : km.toStringAsFixed(1)}';
     final List<dynamic> body = await _apiClient.getList(
       '/map/loops?lat=${start.latitude.toStringAsFixed(5)}'
-      '&lon=${start.longitude.toStringAsFixed(5)}&km=$km',
+      '&lon=${start.longitude.toStringAsFixed(5)}&$goal',
     );
     return body
         .map((item) => PlannedLoop.fromJson(item as Map<String, dynamic>))

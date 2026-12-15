@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:stepire_app/widgets/map_actions_widget.dart';
 import 'package:stepire_app/widgets/map_buttons_widget.dart';
+import 'package:stepire_app/widgets/radar_toggle_widget.dart';
 import 'package:stepire_app/viewmodels/radar_view_model.dart';
 import 'package:stepire_app/services/game_service.dart';
 import 'package:stepire_app/widgets/loop_planner_sheet_widget.dart';
@@ -186,9 +187,7 @@ class _MapPageState extends State<MapPage> {
         actions: [
           MapActionsWidget(
             weather: _weather!,
-            radar: _radar!,
             notifications: _notifications!,
-            onPlanLoop: _planLoop,
             onOpenNotifications: _openNotifications,
           ),
         ],
@@ -244,6 +243,7 @@ class _MapPageState extends State<MapPage> {
         onStartLoop: _startWalk,
         onClearLoop: _loops!.clear,
         radar: _radar!.radar,
+        topRight: RadarToggleWidget(radar: _radar!),
       ),
     };
   }
