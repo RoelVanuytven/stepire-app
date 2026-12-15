@@ -160,3 +160,29 @@ const String testBadgesJson =
 const String testRadarJson =
     '{"tileUrl":"https://r.example/v2/b/256/{z}/{x}/{y}/2/1_0.png",'
     '"time":"2026-12-15T09:00:00Z","attribution":"Radar: LibreWXR (CC-BY-4.0)"}';
+
+/// Een geopend straatverhaal (`GET /map/streets/{id}/story`), jarig vandaag.
+const String testStoryUnlockedJson =
+    '{"streetId":"balen-olmen-kerkstraat","streetName":"Kerkstraat",'
+    '"status":"UNLOCKED","title":"Pieter Coutereel",'
+    '"description":"Vlaams dichter","text":"Pieter Coutereel was een dichter.",'
+    '"wikipediaUrl":"https://nl.wikipedia.org/wiki/Pieter_Coutereel",'
+    '"source":"OPENSTREETMAP",'
+    '"dates":[{"kind":"GEBOORTE","month":12,"day":15,"year":1826,'
+    '"label":"geboren op 15 december 1826"}],'
+    '"birthday":{"title":"Pieter Coutereel","kind":"GEBOORTE","years":200,'
+    '"multiplier":5},'
+    '"suggestUrl":"https://mapcomplete.org/etymology?z=18&lat=51.17&lon=5.17"}';
+
+/// Een verhaal dat nog op slot zit.
+const String testStoryLockedJson =
+    '{"streetId":"balen-olmen-kerkstraat","streetName":"Kerkstraat",'
+    '"status":"LOCKED","title":"Pieter Coutereel","source":"OPENSTREETMAP",'
+    '"dates":[],"birthday":null,'
+    '"suggestUrl":"https://mapcomplete.org/etymology?z=18&lat=51.17&lon=5.17"}';
+
+/// Een straat zonder verhaal.
+const String testStoryNoneJson =
+    '{"streetId":"balen-olmen-kerkstraat","streetName":"Kerkstraat",'
+    '"status":"NONE","dates":[],'
+    '"suggestUrl":"https://mapcomplete.org/etymology?z=18&lat=51.17&lon=5.17"}';

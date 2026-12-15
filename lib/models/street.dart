@@ -1,4 +1,5 @@
 import 'package:latlong2/latlong.dart';
+import 'package:stepire_app/models/street_birthday.dart';
 
 /// Een straat op de spelkaart, zoals `GET /map/streets` ze teruggeeft.
 class Street {
@@ -11,12 +12,15 @@ class Street {
     this.ownerName,
     this.ownerColor,
     this.isGolden = false,
+    this.birthday,
   });
 
   /// API -> app: maakt een [Street] uit JSON. De backend stuurt elk punt als
   /// `[lon, lat]`; de kaart wil `LatLng(lat, lon)`.
   factory Street.fromJson(Map<String, dynamic> json) {
     final List<dynamic> lines = json['lines'] as List<dynamic>? ?? const [];
+    final Map<String, dynamic>? birthday =
+        json['birthday'] as Map<String, dynamic>?;
     return Street(
       streetId: json['streetId'] as String,
       name: json['name'] as String,
@@ -26,6 +30,7 @@ class Street {
       ownerName: json['ownerName'] as String?,
       ownerColor: json['ownerColor'] as String?,
       isGolden: json['golden'] as bool? ?? false,
+      birthday: birthday == null ? null : StreetBirthday.fromJson(birthday),
     );
   }
 
@@ -52,6 +57,18 @@ class Street {
 
   /// Vandaag een gouden straat: x3 punten.
   final bool isGolden;
+
+  /// Vandaag jarig (x3, x5 bij een rond jubileum), of null.
+  final StreetBirthday? birthday;
+
+  /// Het middelste punt van de langste lijn (voor een markering op de kaart).
+  LatLng? get middle {
+    if (lines.isEmpty) return null;
+    final List<LatLng> longest = lines.reduce(
+      (a, b) => a.length >= b.length ? a : b,
+    );
+    return longest.isEmpty ? null : longest[longest.length ~/ 2];
+  }
 
   /// `true` als een speler de straat veroverd heeft.
   bool get hasOwner => ownerName != null;

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:stepire_app/config/app_theme.dart';
 import 'package:stepire_app/models/street.dart';
+import 'package:stepire_app/models/street_birthday.dart';
 import 'package:stepire_app/widgets/street_info_widget.dart';
 
 void main() {
@@ -47,5 +48,36 @@ void main() {
 
     expect(find.text('Ranking van deze straat'), findsNothing);
     expect(find.text('Vrij'), findsOneWidget);
+  });
+
+  testWidgets('jarige straat: chip en knop naar het straatverhaal', (
+    tester,
+  ) async {
+    int stories = 0;
+    await tester.pumpWidget(
+      app(
+        StreetInfoWidget(
+          street: Street(
+            streetId: street.streetId,
+            name: street.name,
+            districtId: street.districtId,
+            lengthMeters: street.lengthMeters,
+            lines: street.lines,
+            birthday: const StreetBirthday(
+              title: 'Sint-Jan',
+              kind: 'FEESTDAG',
+              multiplier: 3,
+            ),
+          ),
+          districtName: 'Olmen',
+          onShowStory: () => stories++,
+        ),
+      ),
+    );
+
+    expect(find.text('Jarig vandaag: x3'), findsOneWidget);
+    expect(find.text('Vandaag feestdag van Sint-Jan'), findsOneWidget);
+    await tester.tap(find.text('Straatverhaal'));
+    expect(stories, 1);
   });
 }

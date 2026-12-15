@@ -8,6 +8,7 @@ import 'package:stepire_app/models/radar_image.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/models/treasure.dart';
 import 'package:stepire_app/viewmodels/map_view_model.dart';
+import 'package:stepire_app/widgets/birthday_marker_widget.dart';
 import 'package:stepire_app/widgets/game_map_widget.dart';
 import 'package:stepire_app/widgets/map_notice_widget.dart';
 import 'package:stepire_app/widgets/map_status_widget.dart';
@@ -32,6 +33,7 @@ class MapViewWidget extends StatelessWidget {
     this.onStartLoop,
     this.onClearLoop,
     this.radar,
+    this.onShowStory,
   });
 
   /// De toestand van de kaart.
@@ -61,6 +63,9 @@ class MapViewWidget extends StatelessWidget {
   /// Het radarbeeld over de kaart, of null.
   final RadarImage? radar;
 
+  /// Opent het verhaal van een straat (vanuit het paneel van de straat).
+  final ValueChanged<Street>? onShowStory;
+
   void _goTo(Municipality municipality) {
     // De kaart meldt de verplaatsing zelf aan het viewmodel (onMoved), dat
     // dan de straten rond het nieuwe midden laadt.
@@ -86,6 +91,7 @@ class MapViewWidget extends StatelessWidget {
       onShowRanking: onShowRanking == null
           ? null
           : () => onShowRanking!(street),
+      onShowStory: onShowStory == null ? null : () => onShowStory!(street),
     );
   }
 
@@ -108,6 +114,17 @@ class MapViewWidget extends StatelessWidget {
           routeLine: loop?.line ?? const [],
           overlayTileUrl: radar?.tileUrl,
           markers: [
+            for (final Street street in viewModel.streets)
+              if (street.birthday != null && street.middle != null)
+                Marker(
+                  point: street.middle!,
+                  width: BirthdayMarkerWidget.size,
+                  height: BirthdayMarkerWidget.size,
+                  child: BirthdayMarkerWidget(
+                    streetName: street.name,
+                    onTap: () => _showStreet(context, street),
+                  ),
+                ),
             if (treasure != null)
               Marker(
                 point: treasure!.position,

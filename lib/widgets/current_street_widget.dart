@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/street.dart';
+import 'package:stepire_app/widgets/birthday_chip_widget.dart';
 
 /// De straat waarin je nu wandelt, met een balk die toont hoeveel procent je
 /// er al gewandeld hebt. Vanaf 90% krijg je 25% extra punten.
@@ -45,6 +46,11 @@ class CurrentStreetWidget extends StatelessWidget {
               ),
             ],
           ),
+          if (current.birthday != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: BirthdayChipWidget(birthday: current.birthday!),
+            ),
           const SizedBox(height: AppSpacing.xs),
           LinearProgressIndicator(
             value: percent / 100,

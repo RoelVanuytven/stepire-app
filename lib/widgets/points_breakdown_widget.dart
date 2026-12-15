@@ -40,6 +40,8 @@ class PointsBreakdownWidget extends StatelessWidget {
               _row(context, 'Groepsbonus', breakdown.groupPoints),
             if (breakdown.goldenPoints > 0)
               _row(context, 'Gouden straat (x3)', breakdown.goldenPoints),
+            if (breakdown.birthdayPoints > 0)
+              _row(context, 'Jarige straat', breakdown.birthdayPoints),
             if (breakdown.treasurePoints > 0)
               _row(context, 'Schatkist', breakdown.treasurePoints),
             const Divider(),

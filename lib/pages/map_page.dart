@@ -19,6 +19,7 @@ import 'package:stepire_app/services/weather_service.dart';
 import 'package:stepire_app/pages/record_walk_page.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/pages/rankings_page.dart';
+import 'package:stepire_app/pages/street_story_page.dart';
 import 'package:stepire_app/services/geolocator_location_service.dart';
 import 'package:stepire_app/services/location_service.dart';
 import 'package:stepire_app/services/map_service.dart';
@@ -233,6 +234,7 @@ class _MapPageState extends State<MapPage> {
         mapController: _mapController,
         playerColorHex: AuthScopeWidget.of(context).player?.color ?? '',
         onShowRanking: _showRanking,
+        onShowStory: (street) => StreetStoryPage.open(context, street),
         treasure: _treasure!.visible,
         loop: _loops!.selected,
         onStartLoop: _startWalk,

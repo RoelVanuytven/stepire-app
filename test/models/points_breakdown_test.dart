@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stepire_app/models/empire_share.dart';
 import 'package:stepire_app/models/municipality.dart';
+import 'package:stepire_app/models/notification_type.dart';
 import 'package:stepire_app/models/player.dart';
+import 'package:stepire_app/models/points_breakdown.dart';
 import 'package:stepire_app/models/walk.dart';
 import 'package:stepire_app/services/share_service.dart';
 
@@ -113,6 +115,35 @@ void main() {
       ShareService.walkText(walk),
       'Ik wandelde 2,3 km met Stepire en verdiende 184 punten. '
       'Ik veroverde de Kerkstraat! Wandel je mee?',
+    );
+  });
+
+  test('jarige straat telt mee in het totaal', () {
+    final PointsBreakdown breakdown = PointsBreakdown.fromJson({
+      'basePoints': 20,
+      'fullStreetPoints': 0,
+      'discoveryPoints': 0,
+      'weatherPoints': 0,
+      'birthdayPoints': 80,
+    });
+
+    expect(breakdown.birthdayPoints, 80);
+    expect(breakdown.goldenPoints, 0);
+    expect(breakdown.total, 100);
+  });
+
+  test('nieuwe soorten meldingen worden herkend', () {
+    expect(
+      NotificationType.fromApi('JUBILEE_TOMORROW'),
+      NotificationType.jubileeTomorrow,
+    );
+    expect(
+      NotificationType.fromApi('STORY_APPROVED'),
+      NotificationType.storyApproved,
+    );
+    expect(
+      NotificationType.fromApi('STORY_REJECTED'),
+      NotificationType.storyRejected,
     );
   });
 }

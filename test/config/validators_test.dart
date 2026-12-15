@@ -58,4 +58,16 @@ void main() {
       expect(AppColors.fromHex('rood'), AppColors.terracotta);
     });
   });
+
+  test('voorstel voor een straatverhaal', () {
+    expect(Validators.namedAfter(''), isNotNull);
+    expect(Validators.namedAfter('ab'), 'Minstens 3 tekens');
+    expect(Validators.namedAfter('Pastoor Peeters'), isNull);
+    expect(Validators.wikidataId(''), isNull);
+    expect(Validators.wikidataId('Q2183476'), isNull);
+    expect(Validators.wikidataId('Q0'), isNotNull);
+    expect(Validators.wikidataId('2183476'), isNotNull);
+    expect(Validators.storyNote('x' * 501), 'Hoogstens 500 tekens');
+    expect(Validators.storyNote(null), isNull);
+  });
 }

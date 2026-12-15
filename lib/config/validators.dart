@@ -64,4 +64,27 @@ class Validators {
   static String? groupDescription(String? value) {
     return (value ?? '').trim().length > 300 ? 'Hoogstens 300 tekens' : null;
   }
+
+  /// Naar wie of wat een straat genoemd is: 3 tot 120 tekens.
+  static String? namedAfter(String? value) {
+    final String text = (value ?? '').trim();
+    if (text.isEmpty) return 'Vul in naar wie of wat de straat genoemd is';
+    if (text.length < 3) return 'Minstens 3 tekens';
+    if (text.length > 120) return 'Hoogstens 120 tekens';
+    return null;
+  }
+
+  /// Wikidata-id: niet verplicht; anders Q met cijfers, bv. Q2183476.
+  static String? wikidataId(String? value) {
+    final String text = (value ?? '').trim();
+    if (text.isEmpty) return null;
+    return RegExp(r'^Q[1-9][0-9]{0,10}$').hasMatch(text)
+        ? null
+        : 'Een Wikidata-id begint met Q, bv. Q2183476';
+  }
+
+  /// Uitleg bij een voorstel: niet verplicht, hoogstens 500 tekens.
+  static String? storyNote(String? value) {
+    return (value ?? '').trim().length > 500 ? 'Hoogstens 500 tekens' : null;
+  }
 }
