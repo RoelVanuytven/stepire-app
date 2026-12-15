@@ -151,10 +151,27 @@ Terracotta `#C4552D` (jouw straten, knoppen), oker `#D9A441` (beloningen), inkt 
 (tekst), perkament `#F2ECE1` (achtergrond), salie `#8FA58C` en pruim `#8A6A88` (tegenstanders).
 De kleuren staan in `lib/config/app_colors.dart`, het thema in `lib/config/app_theme.dart`.
 
+## Testen op je gsm
+
+Na elke merge op `main` bouwt GitHub een APK die met de online backend praat en zet die als los
+bestand op de releasepagina [test-apk](https://github.com/RoelVanuytven/stepire-app/releases/tag/test-apk).
+
+1. Open op je Android-gsm:
+   <https://github.com/RoelVanuytven/stepire-app/releases/download/test-apk/stepire-test.apk>
+2. Open het gedownloade bestand en sta _installeren uit onbekende bronnen_ toe voor je browser.
+3. Start Stepire en maak een account.
+
+Een nieuwere versie installeren: zolang er geen vaste sleutel is (geheim `ANDROID_KEYSTORE_BASE64`),
+eerst de oude app verwijderen.
+
+Met de hand kan hetzelfde: `flutter build apk --release --dart-define=API_BASE_URL=https://152-70-59-254.sslip.io`
+en het bestand `build/app/outputs/flutter-apk/app-release.apk` naar je gsm kopiëren.
+
 ## CI
 
 [`main-flow.yml`](.github/workflows/main-flow.yml) draait bij elke pull request en bij elke push
-naar `main`: analyse, opmaakcontrole, tests en een debug-APK die je bij de run kan downloaden.
+naar `main`: analyse, opmaakcontrole, tests en een debug-APK die je bij de run kan downloaden. Na
+een push naar `main` maakt de job `online-apk` ook de testversie voor de gsm (zie hierboven).
 
 ## Meewerken
 
