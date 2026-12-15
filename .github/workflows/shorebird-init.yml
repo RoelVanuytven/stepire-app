@@ -1,0 +1,40 @@
+# Eenmalig, met de hand te starten (Actions → Shorebird init → Run workflow) zodra het geheim
+# SHOREBIRD_TOKEN bestaat. Maakt de app aan bij Shorebird en toont shorebird.yaml (met app_id) in
+# de log en als artifact; dat bestand gaat daarna via een pull request in de repo.
+name: Shorebird init
+
+on:
+  workflow_dispatch:
+
+jobs:
+  init:
+    name: Create the Shorebird app
+    runs-on: ubuntu-latest
+    env:
+      SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          java-version: 17
+          distribution: temurin
+
+      - name: Set up Shorebird
+        uses: shorebirdtech/setup-shorebird@v1
+
+      - name: shorebird init
+        run: |
+          shorebird init --force
+          echo "----- shorebird.yaml -----"
+          cat shorebird.yaml
+          echo "----- git diff -----"
+          git diff
+
+      - name: Keep shorebird.yaml
+        uses: actions/upload-artifact@v7
+        with:
+          name: shorebird-yaml
+          path: shorebird.yaml

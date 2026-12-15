@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Map waarin ota_update de nieuwe APK bewaart (enkel binnen de app). -->
+<paths>
+    <files-path name="internal_apk_storage" path="ota_update/" />
+</paths>

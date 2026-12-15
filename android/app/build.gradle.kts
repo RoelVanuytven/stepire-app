@@ -10,6 +10,8 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Nodig voor ota_update (bijwerken vanuit de app).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -42,4 +44,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Nieuwere Java-functies op oudere Android-versies (vereist door ota_update).
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

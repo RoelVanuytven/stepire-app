@@ -46,6 +46,17 @@
                 <data android:scheme="stepire" android:host="groepswandeling"/>
             </intent-filter>
         </activity>
+        <!-- Bijwerken vanuit de app (ota_update): de gedownloade APK doorgeven aan het
+             installatiescherm van Android. REQUEST_INSTALL_PACKAGES komt uit het pakket zelf. -->
+        <provider
+            android:name="sk.fourq.otaupdate.OtaUpdateFileProvider"
+            android:authorities="${applicationId}.ota_update_provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/ota_update_filepaths" />
+        </provider>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
