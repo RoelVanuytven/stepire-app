@@ -47,6 +47,15 @@ class FakeBackend {
       if (request.url.path.startsWith('/groups/')) {
         return utf8Response(testGroupJson);
       }
+      if (request.url.path == '/notifications') {
+        return utf8Response(testNotificationsJson);
+      }
+      if (request.url.path == '/notifications/read') {
+        return http.Response('', 204);
+      }
+      if (request.url.path == '/treasure') {
+        return utf8Response(testTreasureJson);
+      }
       return http.Response(testPlayerJson, 200);
     });
   }

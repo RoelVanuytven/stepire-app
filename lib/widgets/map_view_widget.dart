@@ -4,6 +4,7 @@ import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/config/map_config.dart';
 import 'package:stepire_app/models/municipality.dart';
 import 'package:stepire_app/models/street.dart';
+import 'package:stepire_app/models/treasure.dart';
 import 'package:stepire_app/viewmodels/map_view_model.dart';
 import 'package:stepire_app/widgets/game_map_widget.dart';
 import 'package:stepire_app/widgets/map_notice_widget.dart';
@@ -11,6 +12,7 @@ import 'package:stepire_app/widgets/map_status_widget.dart';
 import 'package:stepire_app/widgets/municipality_picker_widget.dart';
 import 'package:stepire_app/widgets/recenter_button_widget.dart';
 import 'package:stepire_app/widgets/street_info_widget.dart';
+import 'package:stepire_app/widgets/treasure_marker_widget.dart';
 
 /// De geopende kaart met alles wat erbovenop ligt: de laadbalk, de knoppen
 /// om naar een gemeente te springen, de knop "naar mijn plaats" en de
@@ -22,6 +24,7 @@ class MapViewWidget extends StatelessWidget {
     required this.mapController,
     required this.playerColorHex,
     this.onShowRanking,
+    this.treasure,
   });
 
   /// De toestand van de kaart.
@@ -36,10 +39,24 @@ class MapViewWidget extends StatelessWidget {
   /// Opent de ranking van een straat (vanuit het paneel van de straat).
   final ValueChanged<Street>? onShowRanking;
 
+  /// De schatkist van vandaag om te tonen, of null.
+  final Treasure? treasure;
+
   void _goTo(Municipality municipality) {
     // De kaart meldt de verplaatsing zelf aan het viewmodel (onMoved), dat
     // dan de straten rond het nieuwe midden laadt.
     mapController.move(municipality.center, MapConfig.initialZoom);
+  }
+
+  void _showTreasure(BuildContext context, Treasure chest) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Schatkist in ${chest.streetName}: wandel er vandaag door voor '
+          '+${chest.points} punten.',
+        ),
+      ),
+    );
   }
 
   void _showStreet(BuildContext context, Street street) {
@@ -69,6 +86,18 @@ class MapViewWidget extends StatelessWidget {
           playerColorHex: playerColorHex,
           onMoved: viewModel.onMapMoved,
           onStreetTap: (street) => _showStreet(context, street),
+          markers: [
+            if (treasure != null)
+              Marker(
+                point: treasure!.position,
+                width: TreasureMarkerWidget.size,
+                height: TreasureMarkerWidget.size,
+                child: TreasureMarkerWidget(
+                  streetName: treasure!.streetName,
+                  onTap: () => _showTreasure(context, treasure!),
+                ),
+              ),
+          ],
         ),
         Align(
           alignment: Alignment.topCenter,

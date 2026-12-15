@@ -30,6 +30,32 @@ void main() {
     expect(walk.breakdown, isNull);
   });
 
+  test('PointsBreakdown telt de schatkist mee', () {
+    final Walk walk = Walk.fromJson(
+      jsonDecode(
+            testWalkJson.replaceFirst(
+              '"weatherPoints":0}',
+              '"weatherPoints":0,"treasurePoints":50}',
+            ),
+          )
+          as Map<String, dynamic>,
+    );
+
+    expect(walk.breakdown?.treasurePoints, 50);
+    expect(walk.breakdown?.total, 234);
+  });
+
+  test('Player bewaart zijn schild', () {
+    final Player player = Player.fromJson(
+      jsonDecode(testPlayerJson) as Map<String, dynamic>,
+    );
+    final Player again = Player.fromJson(player.toJson());
+
+    expect(again.shield?.activeStreakDays, 4);
+    expect(again.shield?.daysToShield, 3);
+    expect(again.shield?.active, isFalse);
+  });
+
   test('Player bewaart zijn rijk per gemeente', () {
     final Player player = Player.fromJson(
       jsonDecode(testPlayerJson) as Map<String, dynamic>,
