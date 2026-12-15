@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   app:
@@ -55,3 +56,64 @@ jobs:
           name: stepire-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 14
+
+  # Na elke merge op main: een APK die met de online backend praat, als los bestand op de
+  # releasepagina "test-apk". Zo kan iedereen de app op een echte gsm testen zonder Flutter.
+  online-apk:
+    name: Test-APK for the online server
+    needs: app
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      API_BASE_URL: https://152-70-59-254.sslip.io
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java 17 (for the Android build)
+        uses: actions/setup-java@v6
+        with:
+          java-version: 17
+          distribution: temurin
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.0
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get
+
+      # Optioneel: een vaste sleutel, zodat een nieuwe versie over de oude installeert.
+      # Zonder dit geheim maakt elke run een nieuwe sleutel en moet je eerst de oude app wissen.
+      - name: Use the fixed signing key (optional)
+        if: env.ANDROID_KEYSTORE_BASE64 != ''
+        run: |
+          mkdir -p ~/.android
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
+
+      - name: Build release APK for the online server
+        run: |
+          flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL"
+          cp build/app/outputs/flutter-apk/app-release.apk stepire-test.apk
+
+      - name: Publish on the release page test-apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Android-testversie van Stepire. Praat met de online backend: $API_BASE_URL"
+            echo ""
+            echo "Gebouwd van commit ${GITHUB_SHA::7} op $(date -u '+%d-%m-%Y %H:%M') UTC."
+            echo ""
+            echo "Installeren: open deze pagina op je Android-gsm, tik op stepire-test.apk en sta"
+            echo "installeren uit onbekende bronnen toe voor je browser."
+          } > notes.md
+          gh release delete test-apk --cleanup-tag --yes || true
+          gh release create test-apk stepire-test.apk --target "$GITHUB_SHA" --prerelease \
+            --title "Testversie voor de gsm" --notes-file notes.md
