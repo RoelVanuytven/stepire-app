@@ -1,4 +1,5 @@
 import 'package:latlong2/latlong.dart';
+import 'package:stepire_app/models/loop_instruction.dart';
 
 /// Een lus van de lusplanner: een wandeling terug naar je vertrekpunt langs
 /// straten die veel punten opleveren.
@@ -11,6 +12,7 @@ class PlannedLoop {
     required this.conquerableStreets,
     required this.streetNames,
     required this.line,
+    this.instructions = const [],
   });
 
   /// Leest één lus van `GET /map/loops`.
@@ -19,6 +21,8 @@ class PlannedLoop {
     final List<dynamic> line = json['line'] as List<dynamic>? ?? const [];
     final List<dynamic> names =
         json['streetNames'] as List<dynamic>? ?? const [];
+    final List<dynamic> steps =
+        json['instructions'] as List<dynamic>? ?? const [];
     return PlannedLoop(
       loopId: read('loopId'),
       lengthMeters: read('lengthMeters'),
@@ -30,6 +34,9 @@ class PlannedLoop {
         final List<dynamic> pair = item as List<dynamic>;
         return LatLng((pair[1] as num).toDouble(), (pair[0] as num).toDouble());
       }).toList(),
+      instructions: steps
+          .map((step) => LoopInstruction.fromJson(step as Map<String, dynamic>))
+          .toList(),
     );
   }
 
@@ -53,4 +60,8 @@ class PlannedLoop {
 
   /// De lus; eerste = laatste punt.
   final List<LatLng> line;
+
+  /// START, de afslagen en FINISH voor de gesproken route (leeg bij een
+  /// server van vóór contract 0.16.0).
+  final List<LoopInstruction> instructions;
 }

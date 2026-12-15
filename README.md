@@ -21,7 +21,7 @@ Onderaan een `NavigationBar` met vijf hoofdschermen; detail- en formulierscherme
 | **Rankings**                   | Rijk of punten per straat, deelgemeente, gemeente, provincie of land (titels Eigenaar, Baron, Burgemeester, Gouverneur, Koning), podium top 3, lang drukken = naam melden, zoeken op spelersnaam; tab _Verenigingen_ |
 | **Groepen**                    | Groepen zoeken, _Mijn groepen_, groep maken                                                                                                                                                                          |
 | **Profiel**                    | Rijk en punten, rijk per gemeente (%), schild, badges, privacyzone, offline gemeenten, naam en kleur aanpassen, uitloggen, account verwijderen                                                                       |
-| Opnemen                        | Wandeling opnemen (ook met vergrendeld scherm), melding als het toestel niet kan meetellen: straten onder je spoor, huidige straat met %, puntenschatting, pauze, weerbonus, groepswandeling                         |
+| Opnemen                        | Wandeling opnemen (ook met vergrendeld scherm), melding als het toestel niet kan meetellen: straten onder je spoor, huidige straat met %, puntenschatting, pauze, weerbonus, groepswandeling, gesproken route        |
 | Resultaat                      | Punten met opbouw (basis, volledig, ontdekken, weer, groep, schatkist), veroverde straten, _Deel je wandeling_                                                                                                       |
 | Wandeling, Wandeling aanpassen | Detail met spoor en straten; naam en notitie aanpassen; verwijderen met bevestiging                                                                                                                                  |
 | Groep, Groep maken/aanpassen   | Leden, aansluiten, verlaten, aanpassen en verwijderen (eigenaar, met bevestiging), _Start groepswandeling_                                                                                                           |
@@ -180,6 +180,13 @@ WalksPage ── WalksViewModel (lijst, zoeken na 300 ms, sorteren, vier toestan
   per provincie en land, het radarbeeld op de kaart, een privacyzone van 200 m rond je huis
   (enkel op de gsm), een spelersnaam melden en een QR-link die de app meteen opent
   (`stepire://groepswandeling/<code>`).
+- **Gesproken route** (gsm in je zak): met een gekozen lus zegt de app de afslagen ("Over 60
+  meter linksaf: Kerkstraat", "Nu linksaf, Kerkstraat"), of je van de lus af bent en wanneer je
+  terug bent aan je vertrekpunt; altijd ook start, pauze, elke kilometer en een straat die je
+  voor 90% gewandeld hebt. Spraakmotor van de gsm (`flutter_tts`, Nederlands, offline), muziek
+  wordt even stiller. Knop aan/uit in de balk boven Start (`VoiceGuideBarWidget`,
+  `VoiceGuideViewModel`, `LoopNavigator`, `VoicePhrases`). De afslagen komen van de backend
+  (`instructions` in `GET /map/loops`, contract 0.16.0).
 
 Alle herbruikbare widgets, kleuren, afstanden en vaste patronen staan in het
 [design system](docs/design-system.md).
