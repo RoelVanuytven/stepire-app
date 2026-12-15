@@ -122,5 +122,31 @@ void main() {
         ),
       );
     });
+    test('fetchStreetsWithCoverage leest X-Map-Complete', () async {
+      final MapService service = serviceWith(
+        (request) async => utf8Response(testStreetsJson, 200, const {
+          'X-Map-Complete': 'false',
+        }),
+      );
+
+      final result = await service.fetchStreetsWithCoverage(
+        const GeoBounds(minLon: 5.1, minLat: 51.1, maxLon: 5.2, maxLat: 51.2),
+      );
+
+      expect(result.streets, hasLength(2));
+      expect(result.complete, isFalse);
+    });
+
+    test('zonder header telt het gebied als volledig', () async {
+      final MapService service = serviceWith(
+        (request) async => utf8Response('[]'),
+      );
+
+      final result = await service.fetchStreetsWithCoverage(
+        const GeoBounds(minLon: 5.1, minLat: 51.1, maxLon: 5.2, maxLat: 51.2),
+      );
+
+      expect(result.complete, isTrue);
+    });
   });
 }

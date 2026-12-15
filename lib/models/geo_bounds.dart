@@ -29,4 +29,9 @@ class GeoBounds {
       maxLat,
     ].map((value) => value.toStringAsFixed(5)).join(',');
   }
+
+  /// Ligt het punt ([lat], [lon]) binnen de rechthoek?
+  bool contains(double lat, double lon) {
+    return lon >= minLon && lon <= maxLon && lat >= minLat && lat <= maxLat;
+  }
 }

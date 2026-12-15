@@ -27,6 +27,7 @@ class RankingsViewModel extends ChangeNotifier {
     required MapService mapService,
     Street? street,
     GameService? gameService,
+    this.homeMunicipalityId,
   }) : _rankingService = rankingService,
        _mapService = mapService,
        _gameService = gameService,
@@ -60,6 +61,10 @@ class RankingsViewModel extends ChangeNotifier {
 
   /// De straat, als het scherm vanuit de kaart geopend werd.
   final Street? street;
+
+  /// De gemeente waar de speler het grootste rijk heeft (of null): die staat
+  /// standaard gekozen, niet de eerste van België op naam.
+  final String? homeMunicipalityId;
 
   /// De lijnen van de ranking.
   List<RankingEntry> entries = const [];
@@ -101,7 +106,11 @@ class RankingsViewModel extends ChangeNotifier {
     errorMessage = null;
     _notify();
     try {
-      municipalities = await _mapService.fetchMunicipalities();
+      // Enkel ingeladen gemeenten: een gemeente in de wachtrij heeft nog
+      // geen straten en dus geen ranking.
+      municipalities = (await _mapService.fetchMunicipalities())
+          .where((municipality) => municipality.loaded)
+          .toList();
     } on ApiException catch (error) {
       errorMessage = error.message;
       isLoading = false;
@@ -178,11 +187,17 @@ class RankingsViewModel extends ChangeNotifier {
     return load();
   }
 
-  /// Kiest de gemeente en deelgemeente van de straat, of anders de eerste.
+  /// Kiest de gemeente en deelgemeente van de straat, anders de gemeente
+  /// van de speler, of anders de eerste.
   void _chooseDefaultArea() {
     if (municipalities.isEmpty) return;
     final String? streetDistrict = street?.districtId;
     municipality = municipalities.first;
+    for (final Municipality candidate in municipalities) {
+      if (candidate.municipalityId == homeMunicipalityId) {
+        municipality = candidate;
+      }
+    }
     for (final Municipality candidate in municipalities) {
       if (candidate.districts.any((d) => d.districtId == streetDistrict)) {
         municipality = candidate;

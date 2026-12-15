@@ -4,6 +4,7 @@ import 'package:stepire_app/config/formatters.dart';
 import 'package:stepire_app/models/municipality.dart';
 import 'package:stepire_app/models/offline_municipality.dart';
 import 'package:stepire_app/viewmodels/offline_view_model.dart';
+import 'package:stepire_app/widgets/search_field_widget.dart';
 
 /// Kaart "Offline" in het profiel: per gemeente downloaden of wissen. Met een
 /// gedownloade gemeente werken de kaart en het opnemen ook zonder netwerk.
@@ -38,7 +39,13 @@ class OfflineCardWidget extends StatelessWidget {
                   style: TextStyle(color: theme.colorScheme.error),
                 ),
               ],
-              for (final Municipality municipality in viewModel.municipalities)
+              const SizedBox(height: AppSpacing.sm),
+              SearchFieldWidget(
+                label: 'Zoek je gemeente',
+                onChanged: viewModel.search,
+              ),
+              for (final Municipality municipality
+                  in viewModel.visibleMunicipalities)
                 _row(context, municipality),
             ],
           ),

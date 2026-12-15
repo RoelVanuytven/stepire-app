@@ -39,18 +39,33 @@ class MapService {
 
   /// De straten die het gebied [bounds] raken.
   Future<List<Street>> fetchStreets(GeoBounds bounds) async {
-    final List<dynamic> body;
+    return (await fetchStreetsWithCoverage(bounds)).streets;
+  }
+
+  /// De straten die het gebied [bounds] raken, en of de kaart daar volledig
+  /// is. `complete` is `false` als de server in dat gebied nog een gemeente
+  /// moet inladen (header `X-Map-Complete`, sinds 0.17.0). Zonder header of
+  /// offline telt het gebied als volledig.
+  Future<({List<Street> streets, bool complete})> fetchStreetsWithCoverage(
+    GeoBounds bounds,
+  ) async {
+    final ({List<dynamic> body, Map<String, String> headers}) answer;
     try {
-      body = await _apiClient.getList('/map/streets?bbox=${bounds.toQuery()}');
+      answer = await _apiClient.getListWithHeaders(
+        '/map/streets?bbox=${bounds.toQuery()}',
+      );
     } on ApiException catch (error) {
       final OfflineMapStore? offline = _offline;
       if (!error.isNetworkError || offline == null) rethrow;
       if ((await offline.downloaded()).isEmpty) rethrow;
-      return offline.streetsIn(bounds);
+      return (streets: await offline.streetsIn(bounds), complete: true);
     }
-    return body
-        .map((item) => Street.fromJson(item as Map<String, dynamic>))
-        .toList();
+    return (
+      streets: answer.body
+          .map((item) => Street.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      complete: answer.headers['x-map-complete'] != 'false',
+    );
   }
 
   /// Hoogstens 3 lussen rond [start], de beste eerst: van ongeveer [km] km

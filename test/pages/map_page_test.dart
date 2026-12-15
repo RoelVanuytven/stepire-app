@@ -169,7 +169,8 @@ void main() {
 
     expect(find.byType(MapNoticeWidget), findsOneWidget);
     expect(find.text('Hier liggen geen straten van het spel'), findsOneWidget);
-    expect(find.textContaining('Balen, Mol'), findsOneWidget);
+    expect(find.textContaining('heel België'), findsOneWidget);
+    expect(find.text('Zoek een gemeente'), findsOneWidget);
     expect(find.widgetWithText(ActionChip, 'Balen'), findsOneWidget);
   });
 

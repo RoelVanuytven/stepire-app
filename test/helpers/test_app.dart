@@ -110,11 +110,15 @@ class FakeBackend {
 
 /// Een geslaagd JSON-antwoord. Met de juiste header, zodat letters met
 /// accenten correct aankomen.
-http.Response utf8Response(String body, [int status = 200]) {
+http.Response utf8Response(
+  String body, [
+  int status = 200,
+  Map<String, String> headers = const {},
+]) {
   return http.Response(
     body,
     status,
-    headers: {'content-type': 'application/json; charset=utf-8'},
+    headers: {'content-type': 'application/json; charset=utf-8', ...headers},
   );
 }
 
