@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/widgets/auth_scope_widget.dart';
+import 'package:stepire_app/viewmodels/group_walk_view_model.dart';
+import 'package:stepire_app/services/group_walk_service.dart';
+import 'package:stepire_app/pages/group_walk_page.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/group.dart';
 import 'package:stepire_app/pages/group_form_page.dart';
@@ -87,6 +91,25 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
 
   Future<void> _join() => _run(ScaffoldMessenger.of(context), _viewModel.join);
 
+  /// Start (of opent de lopende) groepswandeling van deze groep.
+  Future<void> _startGroupWalk(Group group) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final NavigatorState navigator = Navigator.of(context);
+    final GroupWalkViewModel walk = GroupWalkViewModel(
+      groupWalkService: GroupWalkService(
+        apiClient: AuthScopeWidget.read(context).apiClient,
+      ),
+    );
+    if (!await walk.start(group.groupId)) {
+      messenger.showSnackBar(SnackBar(content: Text(walk.errorMessage ?? '')));
+      walk.dispose();
+      return;
+    }
+    await navigator.push<void>(
+      MaterialPageRoute(builder: (_) => GroupWalkPage(viewModel: walk)),
+    );
+  }
+
   /// Voert een actie uit en toont een fout als melding onderaan.
   Future<void> _run(
     ScaffoldMessengerState messenger,
@@ -155,6 +178,14 @@ class _GroupDetailPageState extends State<GroupDetailPage> {
           onJoin: _join,
           onLeave: () => _leave(group),
         ),
+        if (group.isMember) ...[
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton.icon(
+            onPressed: () => _startGroupWalk(group),
+            icon: const Icon(Icons.groups),
+            label: const Text('Start groepswandeling'),
+          ),
+        ],
         const SizedBox(height: AppSpacing.xl),
         GroupMembersWidget(members: group.members),
       ],

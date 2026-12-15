@@ -6,7 +6,9 @@ import 'package:http/testing.dart';
 import 'package:stepire_app/models/gps_point.dart';
 import 'package:stepire_app/models/location_access.dart';
 import 'package:stepire_app/services/api_client.dart';
+import 'package:stepire_app/services/group_walk_service.dart';
 import 'package:stepire_app/services/walk_service.dart';
+import 'package:stepire_app/viewmodels/group_walk_pinger.dart';
 import 'package:stepire_app/viewmodels/record_status.dart';
 import 'package:stepire_app/viewmodels/record_walk_view_model.dart';
 
@@ -202,5 +204,56 @@ void main() {
         expect(vm.status, RecordStatus.saved);
       },
     );
+
+    test('groepswandeling: plaats doorgeven en de id meesturen', () async {
+      final FakeLocationService location = FakeLocationService();
+      now = start;
+      requests = [];
+      isOffline = false;
+      final RecordWalkViewModel vm = RecordWalkViewModel(
+        locationService: location,
+        now: () => now,
+        walkService: WalkService(
+          apiClient: ApiClient(
+            baseUrl: 'http://test',
+            httpClient: MockClient((request) async {
+              requests.add(request);
+              return request.url.path == '/walks'
+                  ? utf8Response(testWalkJson, 201)
+                  : http.Response('', 204);
+            }),
+          ),
+        ),
+        groupPinger: GroupWalkPinger(
+          groupWalkService: GroupWalkService(
+            apiClient: ApiClient(
+              baseUrl: 'http://test',
+              httpClient: MockClient((request) async {
+                requests.add(request);
+                return http.Response('', 204);
+              }),
+            ),
+          ),
+          groupWalkId: 'gw-1',
+          now: () => now,
+        ),
+      );
+      addTearDown(vm.dispose);
+
+      await vm.start();
+      location.emitTrackPoint(point(5.1700, 0));
+      location.emitTrackPoint(point(5.1714, 70));
+      await pumpEventQueue();
+      await vm.stop();
+
+      expect(
+        requests.where((r) => r.url.path == '/group-walks/gw-1/ping'),
+        hasLength(1),
+      );
+      final http.Request saved = requests.lastWhere(
+        (r) => r.url.path == '/walks',
+      );
+      expect(jsonDecode(saved.body)['groupWalkId'], 'gw-1');
+    });
   });
 }

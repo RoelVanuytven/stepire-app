@@ -18,6 +18,7 @@ class Walk {
     this.streets = const [],
     this.track = const [],
     this.breakdown,
+    this.groupSize,
   });
 
   /// API -> app. Het spoor komt binnen als `[lon, lat]`-punten en is leeg in
@@ -38,6 +39,7 @@ class Walk {
       breakdown: json['breakdown'] == null
           ? null
           : PointsBreakdown.fromJson(json['breakdown'] as Map<String, dynamic>),
+      groupSize: (json['groupSize'] as num?)?.toInt(),
       streets: streets
           .map((item) => WalkStreet.fromJson(item as Map<String, dynamic>))
           .toList(),
@@ -83,6 +85,9 @@ class Walk {
 
   /// Hoe de punten zijn opgebouwd, of null (nog niet berekend of ouder).
   final PointsBreakdown? breakdown;
+
+  /// Aantal aanwezigen bij een groepswandeling (jij meegeteld), of null.
+  final int? groupSize;
 
   /// Hoe lang de wandeling duurde.
   Duration get duration => endedAt.difference(startedAt);

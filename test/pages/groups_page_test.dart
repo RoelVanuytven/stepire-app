@@ -124,4 +124,62 @@ void main() {
 
     expect(find.text('Groepen niet geladen'), findsOneWidget);
   });
+
+  testWidgets('Ik wandel mee: code typen en de groepswandeling zien', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final FakeBackend backend = FakeBackend.happy();
+    await openGroups(tester, backend);
+
+    await tester.tap(find.text('Ik wandel mee'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).last, 'abc');
+    await tester.tap(find.text('Meedoen'));
+    await settle(tester);
+    expect(find.text('Een code heeft 6 letters of cijfers.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).last, 'k7q2mx');
+    await tester.tap(find.text('Meedoen'));
+    await settle(tester);
+
+    expect(backend.requests, contains('POST /group-walks/join'));
+    expect(
+      find.widgetWithText(AppBar, 'Wandelclub De Wezelaars'),
+      findsOneWidget,
+    );
+    expect(find.text('K7Q2MX'), findsOneWidget);
+    expect(find.text('Fien'), findsOneWidget);
+    expect(find.text('nog niet aanwezig'), findsOneWidget);
+    expect(find.text('Start mijn wandeling'), findsOneWidget);
+    expect(find.text('Groepswandeling afsluiten'), findsOneWidget);
+  });
+
+  testWidgets('een lid start een groepswandeling vanuit de groep', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final FakeBackend backend = FakeBackend((request) async {
+      if (request.url.path.startsWith('/groups/') &&
+          !request.url.path.endsWith('/walks')) {
+        return utf8Response(
+          testGroupJson.replaceFirst('"isMember":false', '"isMember":true'),
+        );
+      }
+      return FakeBackend.happy().handler(request);
+    });
+    await openGroups(tester, backend);
+
+    await tester.tap(find.text('Chiro zondag'));
+    await settle(tester);
+    await tester.tap(find.text('Start groepswandeling'));
+    await settle(tester);
+
+    expect(backend.requests, contains('POST /groups/g1/walks'));
+    expect(find.text('K7Q2MX'), findsOneWidget);
+  });
 }

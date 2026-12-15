@@ -121,3 +121,19 @@ const String testTreasureJson =
     '{"streetId":"balen-olmen-molenweg","streetName":"Molenweg",'
     '"position":[5.173,51.172],"expiresAt":"2099-12-31T23:00:00Z",'
     '"found":false,"points":50}';
+
+/// Een lopende groepswandeling met twee deelnemers, één al aanwezig.
+const String testGroupWalkJson =
+    '{"groupWalkId":"gw-1","groupId":"g-1","groupName":"Wandelclub De Wezelaars",'
+    '"code":"K7Q2MX","joinLink":"stepire://groepswandeling/K7Q2MX",'
+    '"startedAt":"2026-12-15T09:00:00Z","endedAt":null,"isHost":true,'
+    '"participants":[{"playerName":"StapGraaf42","color":"#C4552D","present":true},'
+    '{"playerName":"Fien","color":"#D9A441","present":false}]}';
+
+/// De ranking van de verenigingen.
+const String testClubRankingJson =
+    '[{"rank":1,"groupId":"g-1","name":"Wandelclub De Wezelaars",'
+    '"memberCount":12,"activeMembers":7,"monthScore":340,"empireMeters":18400,'
+    '"isMine":true},{"rank":2,"groupId":"g-2","name":"Joggers van Balen",'
+    '"memberCount":5,"activeMembers":2,"monthScore":120,"empireMeters":2400,'
+    '"isMine":false}]';

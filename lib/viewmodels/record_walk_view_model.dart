@@ -12,6 +12,7 @@ import 'package:stepire_app/models/walk.dart';
 import 'package:stepire_app/services/api_exception.dart';
 import 'package:stepire_app/services/location_service.dart';
 import 'package:stepire_app/services/walk_service.dart';
+import 'package:stepire_app/viewmodels/group_walk_pinger.dart';
 import 'package:stepire_app/viewmodels/record_status.dart';
 import 'package:stepire_app/viewmodels/walk_streets_view_model.dart';
 import 'package:stepire_app/viewmodels/weather_now_view_model.dart';
@@ -27,6 +28,7 @@ class RecordWalkViewModel extends ChangeNotifier {
     required LocationService locationService,
     this.streets,
     this.weather,
+    this.groupPinger,
     DateTime Function()? now,
   }) : _walkService = walkService,
        _locationService = locationService,
@@ -49,6 +51,9 @@ class RecordWalkViewModel extends ChangeNotifier {
 
   /// Het weer van nu (optioneel).
   final WeatherNowViewModel? weather;
+
+  /// Bij een groepswandeling: geeft om de minuut je plaats door (optioneel).
+  final GroupWalkPinger? groupPinger;
   final WalkClock _clock;
   final List<GpsPoint> _points = [];
   StreamSubscription<GpsPoint>? _subscription;
@@ -171,6 +176,7 @@ class RecordWalkViewModel extends ChangeNotifier {
         startedAt: _clock.startedAt!,
         endedAt: _clock.endedAt!,
         points: List.unmodifiable(_points),
+        groupWalkId: groupPinger?.groupWalkId,
       );
       status = RecordStatus.saved;
     } on ApiException catch (error) {
@@ -190,6 +196,7 @@ class RecordWalkViewModel extends ChangeNotifier {
     }
     streets?.addPoint(next, newSegment: _newSegment);
     unawaited(weather?.update(next));
+    groupPinger?.onPosition(next);
     _newSegment = false;
     track.add(next);
     _notify();

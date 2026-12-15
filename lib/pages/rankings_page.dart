@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/services/map_service.dart';
+import 'package:stepire_app/services/group_walk_service.dart';
 import 'package:stepire_app/services/ranking_service.dart';
+import 'package:stepire_app/viewmodels/club_ranking_view_model.dart';
 import 'package:stepire_app/viewmodels/rankings_view_model.dart';
 import 'package:stepire_app/widgets/area_picker_widget.dart';
 import 'package:stepire_app/widgets/auth_scope_widget.dart';
+import 'package:stepire_app/widgets/club_ranking_widget.dart';
 import 'package:stepire_app/widgets/loading_widget.dart';
 import 'package:stepire_app/widgets/message_widget.dart';
 import 'package:stepire_app/widgets/ranking_filters_widget.dart';
@@ -30,6 +33,7 @@ class RankingsPage extends StatefulWidget {
 
 class _RankingsPageState extends State<RankingsPage> {
   RankingsViewModel? _viewModel;
+  ClubRankingViewModel? _clubs;
 
   @override
   void didChangeDependencies() {
@@ -41,60 +45,42 @@ class _RankingsPageState extends State<RankingsPage> {
         mapService: MapService(apiClient: apiClient),
         street: widget.street,
       )..start();
+      _clubs = ClubRankingViewModel(
+        groupWalkService: GroupWalkService(apiClient: apiClient),
+      )..load();
     }
   }
 
   @override
   void dispose() {
     _viewModel?.dispose();
+    _clubs?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final RankingsViewModel vm = _viewModel!;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Rankings')),
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: vm,
-          builder: (context, _) => Column(
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Rankings'),
+          bottom: const TabBar(
+            tabs: [
+              Tab(text: 'Spelers'),
+              Tab(text: 'Verenigingen'),
+            ],
+          ),
+        ),
+        body: SafeArea(
+          child: TabBarView(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  AppSpacing.sm,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    RankingFiltersWidget(
-                      level: vm.level,
-                      type: vm.type,
-                      onLevelChanged: vm.changeLevel,
-                      onTypeChanged: vm.changeType,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    AreaPickerWidget(
-                      level: vm.level,
-                      municipalities: vm.municipalities,
-                      municipality: vm.municipality,
-                      district: vm.district,
-                      street: vm.street,
-                      onMunicipalityChanged: vm.selectMunicipality,
-                      onDistrictChanged: vm.selectDistrict,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    SearchFieldWidget(
-                      label: 'Zoeken op spelersnaam',
-                      onChanged: vm.search,
-                    ),
-                  ],
-                ),
+              ListenableBuilder(
+                listenable: vm,
+                builder: (context, _) => _players(vm),
               ),
-              Expanded(child: _list(vm)),
+              ClubRankingWidget(viewModel: _clubs!),
             ],
           ),
         ),
@@ -102,7 +88,48 @@ class _RankingsPageState extends State<RankingsPage> {
     );
   }
 
-  /// De vier toestanden: laden, fout, leeg, gevuld (plus: nog geen straat).
+  Widget _players(RankingsViewModel vm) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              RankingFiltersWidget(
+                level: vm.level,
+                type: vm.type,
+                onLevelChanged: vm.changeLevel,
+                onTypeChanged: vm.changeType,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AreaPickerWidget(
+                level: vm.level,
+                municipalities: vm.municipalities,
+                municipality: vm.municipality,
+                district: vm.district,
+                street: vm.street,
+                onMunicipalityChanged: vm.selectMunicipality,
+                onDistrictChanged: vm.selectDistrict,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              SearchFieldWidget(
+                label: 'Zoeken op spelersnaam',
+                onChanged: vm.search,
+              ),
+            ],
+          ),
+        ),
+        Expanded(child: _list(vm)),
+      ],
+    );
+  }
+
   Widget _list(RankingsViewModel vm) {
     if (vm.isLoading && vm.entries.isEmpty) {
       return const LoadingWidget(label: 'Ranking laden…');

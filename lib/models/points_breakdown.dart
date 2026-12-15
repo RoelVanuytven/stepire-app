@@ -7,6 +7,7 @@ class PointsBreakdown {
     required this.discoveryPoints,
     required this.weatherPoints,
     this.treasurePoints = 0,
+    this.groupPoints = 0,
   });
 
   /// Leest `breakdown` uit het antwoord van de server.
@@ -18,6 +19,7 @@ class PointsBreakdown {
       discoveryPoints: read('discoveryPoints'),
       weatherPoints: read('weatherPoints'),
       treasurePoints: read('treasurePoints'),
+      groupPoints: read('groupPoints'),
     );
   }
 
@@ -36,11 +38,15 @@ class PointsBreakdown {
   /// De schatkist van vandaag (+50).
   final int treasurePoints;
 
+  /// Extra van de groepsbonus (x1,2 tot x1,5).
+  final int groupPoints;
+
   /// Alle punten samen.
   int get total =>
       basePoints +
       fullStreetPoints +
       discoveryPoints +
       weatherPoints +
-      treasurePoints;
+      treasurePoints +
+      groupPoints;
 }
