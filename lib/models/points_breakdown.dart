@@ -8,6 +8,7 @@ class PointsBreakdown {
     required this.weatherPoints,
     this.treasurePoints = 0,
     this.groupPoints = 0,
+    this.goldenPoints = 0,
   });
 
   /// Leest `breakdown` uit het antwoord van de server.
@@ -20,6 +21,7 @@ class PointsBreakdown {
       weatherPoints: read('weatherPoints'),
       treasurePoints: read('treasurePoints'),
       groupPoints: read('groupPoints'),
+      goldenPoints: read('goldenPoints'),
     );
   }
 
@@ -41,6 +43,9 @@ class PointsBreakdown {
   /// Extra van de groepsbonus (x1,2 tot x1,5).
   final int groupPoints;
 
+  /// Extra voor een gouden straat (x3).
+  final int goldenPoints;
+
   /// Alle punten samen.
   int get total =>
       basePoints +
@@ -48,5 +53,6 @@ class PointsBreakdown {
       discoveryPoints +
       weatherPoints +
       treasurePoints +
-      groupPoints;
+      groupPoints +
+      goldenPoints;
 }

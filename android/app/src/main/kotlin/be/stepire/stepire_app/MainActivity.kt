@@ -9,12 +9,30 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Hoofdscherm van de app. Daarnaast één kanaal voor de batterijoptimalisatie:
- * staat die aan, dan kan Android de opname stilleggen als het scherm uit is.
+ * Hoofdscherm van de app, met twee kanalen naar Flutter:
+ * - stepire/battery: de batterijoptimalisatie (die kan de opname stilleggen);
+ * - stepire/links: de link van een gescande QR-code (stepire://groepswandeling/CODE).
  */
 class MainActivity : FlutterActivity() {
+    private var links: MethodChannel? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.dataString?.let { links?.invokeMethod("link", it) }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        links = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "stepire/links").apply {
+            setMethodCallHandler { call, result ->
+                if (call.method == "initialLink") {
+                    result.success(intent?.dataString)
+                    intent?.data = null
+                } else {
+                    result.notImplemented()
+                }
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "stepire/battery")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

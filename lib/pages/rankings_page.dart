@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/widgets/confirm_dialog_widget.dart';
+import 'package:stepire_app/services/game_service.dart';
+import 'package:stepire_app/models/ranking_entry.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/services/map_service.dart';
@@ -44,6 +47,7 @@ class _RankingsPageState extends State<RankingsPage> {
         rankingService: RankingService(apiClient: apiClient),
         mapService: MapService(apiClient: apiClient),
         street: widget.street,
+        gameService: GameService(apiClient: apiClient),
       )..start();
       _clubs = ClubRankingViewModel(
         groupWalkService: GroupWalkService(apiClient: apiClient),
@@ -164,6 +168,26 @@ class _RankingsPageState extends State<RankingsPage> {
               message: 'Wandel hier en wees de eerste.',
             );
     }
-    return RankingListWidget(entries: vm.entries, onRefresh: vm.load);
+    return RankingListWidget(
+      entries: vm.entries,
+      onRefresh: vm.load,
+      onReport: (entry) => _report(vm, entry),
+    );
+  }
+
+  /// Meldknop: lang drukken op een andere speler.
+  Future<void> _report(RankingsViewModel vm, RankingEntry entry) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final bool confirmed = await ConfirmDialogWidget.show(
+      context,
+      title: 'Naam melden?',
+      message:
+          'Vind je de naam "${entry.playerName}" ongepast? Dan bekijken we '
+          'ze. De speler ziet niet wie meldde.',
+      confirmLabel: 'Melden',
+    );
+    if (!confirmed) return;
+    final String result = await vm.reportPlayer(entry.playerName);
+    messenger.showSnackBar(SnackBar(content: Text(result)));
   }
 }

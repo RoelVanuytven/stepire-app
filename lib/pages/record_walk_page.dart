@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/viewmodels/track_point_filter.dart';
+import 'package:stepire_app/models/privacy_zone.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:stepire_app/widgets/record_map_widget.dart';
 import 'package:stepire_app/viewmodels/group_walk_pinger.dart';
@@ -41,6 +43,7 @@ class RecordWalkPage extends StatefulWidget {
     this.groupWalk,
     this.groupWalkService,
     this.plannedRoute = const [],
+    this.privacyZone,
   });
 
   /// Om de wandeling te bewaren.
@@ -67,6 +70,9 @@ class RecordWalkPage extends StatefulWidget {
   /// De lus die je koos in de lusplanner, of leeg.
   final List<LatLng> plannedRoute;
 
+  /// Punten in deze zone gaan niet naar de server, of null.
+  final PrivacyZone? privacyZone;
+
   /// Opent het opnamescherm met de diensten van de ingelogde speler. Na het
   /// bewaren worden de kaart, de wandelingen en je profiel bijgewerkt.
   static Future<Walk?> open(
@@ -78,7 +84,9 @@ class RecordWalkPage extends StatefulWidget {
     final AuthViewModel auth = AuthScopeWidget.read(context);
     final GameEventsViewModel? events = GameEventsScopeWidget.maybeOf(context);
     final ApiClient apiClient = auth.apiClient;
-    final Walk? saved = await Navigator.of(context).push<Walk>(
+    final NavigatorState navigator = Navigator.of(context);
+    final PrivacyZone? zone = await OfflineServices.privacy?.load();
+    final Walk? saved = await navigator.push<Walk>(
       MaterialPageRoute(
         builder: (_) => RecordWalkPage(
           walkService: WalkService(
@@ -95,6 +103,7 @@ class RecordWalkPage extends StatefulWidget {
           groupWalk: groupWalk,
           groupWalkService: GroupWalkService(apiClient: apiClient),
           plannedRoute: plannedRoute,
+          privacyZone: zone,
         ),
       ),
     );
@@ -128,6 +137,7 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
             groupWalkService: widget.groupWalkService!,
             groupWalkId: widget.groupWalk!.groupWalkId,
           ),
+    pointFilter: TrackPointFilter(zone: widget.privacyZone),
   );
 
   @override

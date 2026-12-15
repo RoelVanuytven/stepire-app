@@ -10,6 +10,7 @@ class Street {
     required this.lines,
     this.ownerName,
     this.ownerColor,
+    this.isGolden = false,
   });
 
   /// API -> app: maakt een [Street] uit JSON. De backend stuurt elk punt als
@@ -24,6 +25,7 @@ class Street {
       lines: lines.map((line) => _parseLine(line as List<dynamic>)).toList(),
       ownerName: json['ownerName'] as String?,
       ownerColor: json['ownerColor'] as String?,
+      isGolden: json['golden'] as bool? ?? false,
     );
   }
 
@@ -47,6 +49,9 @@ class Street {
 
   /// Kleur van de eigenaar als `#RRGGBB`, of `null`.
   final String? ownerColor;
+
+  /// Vandaag een gouden straat: x3 punten.
+  final bool isGolden;
 
   /// `true` als een speler de straat veroverd heeft.
   bool get hasOwner => ownerName != null;

@@ -1,6 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:stepire_app/widgets/privacy_zone_card_widget.dart';
+import 'package:stepire_app/viewmodels/privacy_zone_view_model.dart';
+import 'package:stepire_app/services/privacy_zone_store.dart';
+import 'package:stepire_app/services/geolocator_location_service.dart';
+import 'package:stepire_app/widgets/badges_card_widget.dart';
+import 'package:stepire_app/viewmodels/badges_view_model.dart';
+import 'package:stepire_app/services/game_service.dart';
 import 'package:stepire_app/widgets/offline_card_widget.dart';
 import 'package:stepire_app/viewmodels/offline_view_model.dart';
 import 'package:stepire_app/services/offline_services.dart';
@@ -39,6 +46,8 @@ class _ProfilePageState extends State<ProfilePage> {
   bool _isDeleting = false;
   EmpireViewModel? _empire;
   OfflineViewModel? _offline;
+  BadgesViewModel? _badges;
+  PrivacyZoneViewModel? _privacy;
 
   @override
   void didChangeDependencies() {
@@ -48,6 +57,16 @@ class _ProfilePageState extends State<ProfilePage> {
       _empire = EmpireViewModel(
         mapService: MapService(apiClient: auth.apiClient),
       )..load();
+      _badges = BadgesViewModel(
+        gameService: GameService(apiClient: auth.apiClient),
+      )..load();
+      final PrivacyZoneStore? privacy = OfflineServices.privacy;
+      if (privacy != null) {
+        _privacy = PrivacyZoneViewModel(
+          store: privacy,
+          locationService: GeolocatorLocationService(),
+        )..load();
+      }
       final OfflineMapStore? store = OfflineServices.map;
       if (store != null) {
         _offline = OfflineViewModel(
@@ -64,6 +83,8 @@ class _ProfilePageState extends State<ProfilePage> {
   void dispose() {
     _empire?.dispose();
     _offline?.dispose();
+    _badges?.dispose();
+    _privacy?.dispose();
     super.dispose();
   }
 
@@ -158,6 +179,12 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
+                    BadgesCardWidget(viewModel: _badges!),
+                    const SizedBox(height: AppSpacing.lg),
+                    if (_privacy != null) ...[
+                      PrivacyZoneCardWidget(viewModel: _privacy!),
+                      const SizedBox(height: AppSpacing.lg),
+                    ],
                     if (_offline != null) ...[
                       OfflineCardWidget(viewModel: _offline!),
                       const SizedBox(height: AppSpacing.lg),

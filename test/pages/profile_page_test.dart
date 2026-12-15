@@ -45,6 +45,8 @@ void main() {
 
     expect(find.text('Jouw rijk per gemeente'), findsOneWidget);
     expect(find.text('Nog 3 actieve dagen tot een schild'), findsOneWidget);
+    expect(find.text('Badges (1 van 2)'), findsOneWidget);
+    expect(find.text('1/3'), findsOneWidget);
     expect(find.text('Balen'), findsOneWidget);
     expect(find.text('6,8 km · 3,4%'), findsOneWidget);
     expect(find.text('5,6 km'), findsOneWidget);

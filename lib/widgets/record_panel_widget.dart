@@ -36,6 +36,15 @@ class RecordPanelWidget extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
+        if (isActive && vm.pointFilter.isTooInaccurate) ...[
+          Text(
+            'Dit toestel kan nu niet meetellen: je GPS is onnauwkeuriger dan '
+            '25 m. Ga in open lucht staan of zet de nauwkeurige locatie aan.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
         if (isActive && vm.streets?.currentStreet != null) ...[
           CurrentStreetWidget(
             street: vm.streets!.currentStreet,

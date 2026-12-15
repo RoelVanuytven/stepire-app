@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:stepire_app/models/ranking_level.dart';
 import 'package:stepire_app/pages/rankings_page.dart';
 import 'package:stepire_app/viewmodels/auth_view_model.dart';
 import 'package:stepire_app/widgets/ranking_podium_widget.dart';
@@ -54,12 +53,7 @@ void main() {
 
     await tester.tap(find.text('Punten'));
     await settle(tester);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(SegmentedButton<RankingLevel>),
-        matching: find.text('Gemeente'),
-      ),
-    );
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Gemeente'));
     await settle(tester);
 
     expect(backend.requests, contains('GET /rankings/municipality/balen'));
@@ -153,6 +147,37 @@ void main() {
     expect(
       backend.requests.where((r) => r == 'GET /groups/rankings'),
       hasLength(2),
+    );
+  });
+
+  testWidgets('provincie en land: rankings op het hoogste niveau', (
+    tester,
+  ) async {
+    final FakeBackend backend = await openRankings(tester, FakeBackend.happy());
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Land'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Heel België'), findsOneWidget);
+    expect(backend.requests, contains('GET /rankings/country/be'));
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Provincie'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(backend.requests, contains('GET /rankings/province/antwerpen'));
+  });
+
+  testWidgets('lang drukken op een speler: naam melden', (tester) async {
+    final FakeBackend backend = await openRankings(tester, FakeBackend.happy());
+
+    await tester.longPress(find.text('StapGraaf42'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Naam melden?'), findsOneWidget);
+    await tester.tap(find.text('Melden'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(backend.requests, contains('POST /players/report'));
+    expect(
+      find.text('Bedankt, we bekijken de naam StapGraaf42.'),
+      findsOneWidget,
     );
   });
 }

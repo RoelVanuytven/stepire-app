@@ -30,6 +30,7 @@ const String testSessionJson = '{"token":"het-token","player":$testPlayerJson}';
 /// Twee gemeenten zoals `GET /map/municipalities` ze stuurt.
 const String testMunicipalitiesJson =
     '[{"municipalityId":"balen","name":"Balen","center":[5.17,51.17],'
+    '"provinceId":"antwerpen",'
     '"totalLengthMeters":200000,'
     '"districts":[{"districtId":"balen-balen","name":"Balen"},'
     '{"districtId":"balen-olmen","name":"Olmen"}]},'
@@ -146,3 +147,16 @@ const String testLoopsJson =
     '{"loopId":2,"lengthMeters":3800,"expectedPoints":410,"newStreets":3,'
     '"conquerableStreets":8,"streetNames":["Dorpsstraat"],'
     '"line":[[5.170,51.170],[5.168,51.172],[5.170,51.170]]}]';
+
+/// Twee badges: één behaald, één niet.
+const String testBadgesJson =
+    '[{"badgeId":"ONTDEKKER","name":"Ontdekker",'
+    '"description":"Wandel in 25 verschillende straten","earned":true,'
+    '"progress":25,"target":25},{"badgeId":"REGENRIDDER","name":"Regenridder",'
+    '"description":"Wandel 3 keer in de regen","earned":false,'
+    '"progress":1,"target":3}]';
+
+/// Het nieuwste radarbeeld.
+const String testRadarJson =
+    '{"tileUrl":"https://r.example/v2/b/256/{z}/{x}/{y}/2/1_0.png",'
+    '"time":"2026-12-15T09:00:00Z","attribution":"Radar: LibreWXR (CC-BY-4.0)"}';

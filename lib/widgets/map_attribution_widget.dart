@@ -4,7 +4,10 @@ import 'package:stepire_app/config/app_spacing.dart';
 /// Bronvermelding linksonder op de kaart. De straten komen uit
 /// OpenStreetMap; de licentie (ODbL) vraagt dat we dat zichtbaar vermelden.
 class MapAttributionWidget extends StatelessWidget {
-  const MapAttributionWidget({super.key});
+  const MapAttributionWidget({super.key, this.extra});
+
+  /// Een tweede bron (bv. het radarbeeld), of null.
+  final String? extra;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +23,9 @@ class MapAttributionWidget extends StatelessWidget {
             vertical: AppSpacing.xs,
           ),
           child: Text(
-            '© OpenStreetMap-bijdragers',
+            extra == null
+                ? '© OpenStreetMap-bijdragers'
+                : '© OpenStreetMap-bijdragers · $extra',
             style: theme.textTheme.bodySmall,
           ),
         ),

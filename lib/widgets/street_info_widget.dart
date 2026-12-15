@@ -67,6 +67,13 @@ class StreetInfoWidget extends StatelessWidget {
             Text(street.name, style: theme.textTheme.titleLarge),
             if (districtName != null)
               Text(districtName!, style: theme.textTheme.bodyMedium),
+            if (street.isGolden) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Chip(
+                avatar: Icon(Icons.star, color: theme.colorScheme.secondary),
+                label: const Text('Gouden straat vandaag: x3 punten'),
+              ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             Row(
               children: [

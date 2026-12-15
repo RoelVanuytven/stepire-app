@@ -4,6 +4,7 @@ import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/config/map_config.dart';
 import 'package:stepire_app/models/municipality.dart';
 import 'package:stepire_app/models/planned_loop.dart';
+import 'package:stepire_app/models/radar_image.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/models/treasure.dart';
 import 'package:stepire_app/viewmodels/map_view_model.dart';
@@ -30,6 +31,7 @@ class MapViewWidget extends StatelessWidget {
     this.loop,
     this.onStartLoop,
     this.onClearLoop,
+    this.radar,
   });
 
   /// De toestand van de kaart.
@@ -55,6 +57,9 @@ class MapViewWidget extends StatelessWidget {
 
   /// Haalt de lus van de kaart.
   final VoidCallback? onClearLoop;
+
+  /// Het radarbeeld over de kaart, of null.
+  final RadarImage? radar;
 
   void _goTo(Municipality municipality) {
     // De kaart meldt de verplaatsing zelf aan het viewmodel (onMoved), dat
@@ -101,6 +106,7 @@ class MapViewWidget extends StatelessWidget {
           onMoved: viewModel.onMapMoved,
           onStreetTap: (street) => _showStreet(context, street),
           routeLine: loop?.line ?? const [],
+          overlayTileUrl: radar?.tileUrl,
           markers: [
             if (treasure != null)
               Marker(

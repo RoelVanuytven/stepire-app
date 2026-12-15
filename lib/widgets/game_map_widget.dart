@@ -23,6 +23,7 @@ class GameMapWidget extends StatelessWidget {
     this.playerPosition,
     this.markers = const [],
     this.routeLine = const [],
+    this.overlayTileUrl,
   });
 
   /// Waarmee het scherm de kaart kan verplaatsen.
@@ -52,6 +53,9 @@ class GameMapWidget extends StatelessWidget {
   /// Een gekozen lus, breed en doorschijnend boven de straten.
   final List<LatLng> routeLine;
 
+  /// Tegels over de kaart (radarbeeld), met `{z}`, `{x}` en `{y}`, of null.
+  final String? overlayTileUrl;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -75,6 +79,15 @@ class GameMapWidget extends StatelessWidget {
         onPositionChanged: (camera, hasGesture) => onMoved(camera.center),
       ),
       children: [
+        if (overlayTileUrl != null)
+          Opacity(
+            opacity: 0.6,
+            child: TileLayer(
+              urlTemplate: overlayTileUrl,
+              userAgentPackageName: 'be.stepire.stepire_app',
+              maxNativeZoom: 7,
+            ),
+          ),
         StreetLayerWidget(streets: streets, onStreetTap: onStreetTap),
         if (routeLine.length >= 2)
           PolylineLayer(
@@ -98,7 +111,9 @@ class GameMapWidget extends StatelessWidget {
               ),
             ],
           ),
-        const MapAttributionWidget(),
+        MapAttributionWidget(
+          extra: overlayTileUrl == null ? null : 'Radar: LibreWXR',
+        ),
       ],
     );
   }
