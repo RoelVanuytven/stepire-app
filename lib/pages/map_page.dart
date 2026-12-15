@@ -22,6 +22,7 @@ import 'package:stepire_app/pages/rankings_page.dart';
 import 'package:stepire_app/services/geolocator_location_service.dart';
 import 'package:stepire_app/services/location_service.dart';
 import 'package:stepire_app/services/map_service.dart';
+import 'package:stepire_app/services/offline_services.dart';
 import 'package:stepire_app/viewmodels/auth_view_model.dart';
 import 'package:stepire_app/viewmodels/game_events_view_model.dart';
 import 'package:stepire_app/viewmodels/map_status.dart';
@@ -64,7 +65,10 @@ class _MapPageState extends State<MapPage> {
       // token mee en logt uit als de backend het weigert.
       final AuthViewModel auth = AuthScopeWidget.read(context);
       _viewModel = MapViewModel(
-        mapService: MapService(apiClient: auth.apiClient),
+        mapService: MapService(
+          apiClient: auth.apiClient,
+          offline: OfflineServices.map,
+        ),
         locationService: widget.locationService ?? GeolocatorLocationService(),
       );
       _weather = WeatherNowViewModel(

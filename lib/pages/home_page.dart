@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/widgets/auth_scope_widget.dart';
+import 'package:stepire_app/viewmodels/walk_queue_view_model.dart';
+import 'package:stepire_app/services/walk_service.dart';
+import 'package:stepire_app/services/walk_queue.dart';
+import 'package:stepire_app/services/offline_services.dart';
 import 'package:stepire_app/pages/groups_page.dart';
 import 'package:stepire_app/pages/map_page.dart';
 import 'package:stepire_app/pages/profile_page.dart';
@@ -23,10 +28,28 @@ class _HomePageState extends State<HomePage> {
 
   /// Gebeurtenissen tussen de schermen (na een wandeling laadt de kaart opnieuw).
   final GameEventsViewModel _events = GameEventsViewModel();
+  WalkQueueViewModel? _queue;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Wandelingen die zonder netwerk bewaard werden, versturen zodra het kan.
+    final WalkQueue? queue = OfflineServices.queue;
+    if (_queue == null && queue != null) {
+      _queue = WalkQueueViewModel(
+        walkService: WalkService(
+          apiClient: AuthScopeWidget.read(context).apiClient,
+          queue: queue,
+        ),
+        onSent: _events.notifyWalkSaved,
+      )..start();
+    }
+  }
 
   @override
   void dispose() {
     _events.dispose();
+    _queue?.dispose();
     super.dispose();
   }
 

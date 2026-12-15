@@ -7,6 +7,7 @@ import 'package:stepire_app/pages/record_walk_page.dart';
 import 'package:stepire_app/pages/walk_detail_page.dart';
 import 'package:stepire_app/services/geolocator_location_service.dart';
 import 'package:stepire_app/services/location_service.dart';
+import 'package:stepire_app/services/offline_services.dart';
 import 'package:stepire_app/services/walk_service.dart';
 import 'package:stepire_app/services/map_service.dart';
 import 'package:stepire_app/services/api_client.dart';
@@ -44,7 +45,10 @@ class _WalksPageState extends State<WalksPage> {
     super.didChangeDependencies();
     if (_viewModel == null) {
       final ApiClient apiClient = AuthScopeWidget.read(context).apiClient;
-      _walkService = WalkService(apiClient: apiClient);
+      _walkService = WalkService(
+        apiClient: apiClient,
+        queue: OfflineServices.queue,
+      );
       _mapService = MapService(apiClient: apiClient);
       // Na elke bewaarde wandeling (ook gestart vanop de kaart): lijst
       // opnieuw laden.
@@ -112,6 +116,23 @@ class _WalksPageState extends State<WalksPage> {
                     WalkSearchBarWidget(onChanged: vm.search),
                     const SizedBox(height: AppSpacing.sm),
                     WalkSortWidget(selected: vm.sort, onChanged: vm.changeSort),
+                    if (vm.queuedCount > 0) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.cloud_upload_outlined),
+                          title: Text(
+                            vm.queuedCount == 1
+                                ? '1 wandeling wacht op netwerk'
+                                : '${vm.queuedCount} wandelingen wachten op '
+                                      'netwerk',
+                          ),
+                          subtitle: const Text(
+                            'Ze wordt vanzelf verstuurd zodra het kan.',
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
