@@ -22,10 +22,13 @@ import 'package:stepire_app/services/offline_services.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/pages/walk_result_page.dart';
 import 'package:stepire_app/services/location_service.dart';
+import 'package:stepire_app/services/recording_notification_service.dart';
 import 'package:stepire_app/services/walk_service.dart';
+import 'package:stepire_app/viewmodels/live_notification_updater.dart';
 import 'package:stepire_app/viewmodels/record_status.dart';
 import 'package:stepire_app/viewmodels/record_walk_view_model.dart';
 import 'package:stepire_app/widgets/auth_scope_widget.dart';
+import 'package:stepire_app/widgets/battery_prompt_widget.dart';
 import 'package:stepire_app/widgets/confirm_dialog_widget.dart';
 import 'package:stepire_app/widgets/record_panel_widget.dart';
 
@@ -140,15 +143,22 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
     pointFilter: TrackPointFilter(zone: widget.privacyZone),
   );
 
+  late final LiveNotificationUpdater _live = LiveNotificationUpdater(
+    viewModel: _viewModel,
+    service: RecordingNotificationService(),
+  );
+
   @override
   void initState() {
     super.initState();
     _viewModel.addListener(_onChanged);
     _viewModel.prepare();
+    _live.start();
   }
 
   @override
   void dispose() {
+    _live.dispose();
     _viewModel.removeListener(_onChanged);
     _viewModel.dispose();
     super.dispose();
@@ -169,19 +179,7 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
   /// Bij de eerste start: vragen of Stepire zonder batterijoptimalisatie
   /// mag werken, zodat de opname blijft lopen met het scherm uit.
   Future<void> _start() async {
-    final BatteryService? battery = widget.batteryService;
-    if (battery != null && await battery.shouldAsk() && mounted) {
-      final bool open = await ConfirmDialogWidget.show(
-        context,
-        title: 'Opname met het scherm uit',
-        message:
-            'Je gsm kan Stepire stilleggen om batterij te sparen. Zet de '
-            'batterijoptimalisatie voor Stepire uit, dan blijft je wandeling '
-            'lopen in je zak.',
-        confirmLabel: 'Naar instellingen',
-      );
-      if (open) await battery.openSettings();
-    }
+    await BatteryPromptWidget.askIfNeeded(context, widget.batteryService);
     if (mounted) await _viewModel.start();
   }
 
