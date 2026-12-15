@@ -137,3 +137,12 @@ const String testClubRankingJson =
     '"isMine":true},{"rank":2,"groupId":"g-2","name":"Joggers van Balen",'
     '"memberCount":5,"activeMembers":2,"monthScore":120,"empireMeters":2400,'
     '"isMine":false}]';
+
+/// Twee lussen van de lusplanner.
+const String testLoopsJson =
+    '[{"loopId":1,"lengthMeters":4120,"expectedPoints":640,"newStreets":9,'
+    '"conquerableStreets":14,"streetNames":["Kerkstraat","Molenweg"],'
+    '"line":[[5.170,51.170],[5.173,51.171],[5.172,51.173],[5.170,51.170]]},'
+    '{"loopId":2,"lengthMeters":3800,"expectedPoints":410,"newStreets":3,'
+    '"conquerableStreets":8,"streetNames":["Dorpsstraat"],'
+    '"line":[[5.170,51.170],[5.168,51.172],[5.170,51.170]]}]';

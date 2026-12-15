@@ -22,6 +22,7 @@ class GameMapWidget extends StatelessWidget {
     required this.onStreetTap,
     this.playerPosition,
     this.markers = const [],
+    this.routeLine = const [],
   });
 
   /// Waarmee het scherm de kaart kan verplaatsen.
@@ -48,6 +49,9 @@ class GameMapWidget extends StatelessWidget {
   /// Extra markers boven de straten (bv. de schatkist).
   final List<Marker> markers;
 
+  /// Een gekozen lus, breed en doorschijnend boven de straten.
+  final List<LatLng> routeLine;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -72,6 +76,16 @@ class GameMapWidget extends StatelessWidget {
       ),
       children: [
         StreetLayerWidget(streets: streets, onStreetTap: onStreetTap),
+        if (routeLine.length >= 2)
+          PolylineLayer(
+            polylines: [
+              Polyline(
+                points: routeLine,
+                color: theme.colorScheme.secondary.withValues(alpha: 0.7),
+                strokeWidth: MapConfig.ownedStreetWidth * 2,
+              ),
+            ],
+          ),
         if (markers.isNotEmpty) MarkerLayer(markers: markers),
         if (position != null)
           MarkerLayer(

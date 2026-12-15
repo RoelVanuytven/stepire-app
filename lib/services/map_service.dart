@@ -1,5 +1,7 @@
+import 'package:latlong2/latlong.dart';
 import 'package:stepire_app/models/geo_bounds.dart';
 import 'package:stepire_app/models/municipality.dart';
+import 'package:stepire_app/models/planned_loop.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/services/api_client.dart';
 
@@ -25,6 +27,17 @@ class MapService {
     );
     return body
         .map((item) => Street.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// Hoogstens 3 lussen van ongeveer [km] km rond [start], de beste eerst.
+  Future<List<PlannedLoop>> fetchLoops(LatLng start, {int km = 4}) async {
+    final List<dynamic> body = await _apiClient.getList(
+      '/map/loops?lat=${start.latitude.toStringAsFixed(5)}'
+      '&lon=${start.longitude.toStringAsFixed(5)}&km=$km',
+    );
+    return body
+        .map((item) => PlannedLoop.fromJson(item as Map<String, dynamic>))
         .toList();
   }
 }

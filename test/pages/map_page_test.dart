@@ -199,4 +199,35 @@ void main() {
     );
     expect(backend.requests, contains('POST /notifications/read'));
   });
+
+  testWidgets('lusplanner: lus kiezen en starten met de lus op de kaart', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final FakeBackend backend = FakeBackend.happy();
+    await openMap(tester, backend, FakeLocationService(position: olmen));
+
+    await tester.tap(find.byTooltip('Plan een lus'));
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Plan een lus'), findsWidgets);
+    expect(find.text('4,1 km · ±640 punten'), findsOneWidget);
+
+    await tester.tap(find.text('4,1 km · ±640 punten'));
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Lus van 4,1 km · ±640 punten'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Start'));
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.widgetWithText(AppBar, 'Wandeling opnemen'), findsOneWidget);
+    expect(find.text('Geplande lus'), findsOneWidget);
+    expect(backend.requests, contains('GET /map/loops'));
+  });
 }

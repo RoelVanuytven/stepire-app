@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:stepire_app/widgets/loop_planner_sheet_widget.dart';
+import 'package:stepire_app/viewmodels/loop_planner_view_model.dart';
+import 'package:stepire_app/models/planned_loop.dart';
 import 'package:stepire_app/widgets/notification_bell_widget.dart';
 import 'package:stepire_app/viewmodels/treasure_view_model.dart';
 import 'package:stepire_app/viewmodels/notifications_view_model.dart';
@@ -50,6 +53,7 @@ class _MapPageState extends State<MapPage> {
   WeatherNowViewModel? _weather;
   TreasureViewModel? _treasure;
   NotificationsViewModel? _notifications;
+  LoopPlannerViewModel? _loops;
   GameEventsViewModel? _events;
 
   @override
@@ -73,6 +77,9 @@ class _MapPageState extends State<MapPage> {
         notificationService: NotificationService(apiClient: auth.apiClient),
       );
       unawaited(_notifications!.refresh());
+      _loops = LoopPlannerViewModel(
+        mapService: MapService(apiClient: auth.apiClient),
+      );
       _viewModel!.addListener(_onMapChanged);
       unawaited(_viewModel!.start());
       // Na een wandeling: de straten opnieuw laden, met de nieuwe kleuren.
@@ -99,6 +106,37 @@ class _MapPageState extends State<MapPage> {
     unawaited(_notifications?.refresh());
   }
 
+  /// Onderblad "Plan een lus" rond je plaats (of het midden van de kaart).
+  Future<void> _planLoop() async {
+    final MapViewModel map = _viewModel!;
+    unawaited(_loops!.plan(map.playerPosition ?? map.center));
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheet) => SafeArea(
+        child: SingleChildScrollView(
+          child: LoopPlannerSheetWidget(
+            viewModel: _loops!,
+            onSelected: (loop) {
+              _loops!.select(loop);
+              Navigator.of(sheet).pop();
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _startWalk() async {
+    final PlannedLoop? loop = _loops?.selected;
+    await RecordWalkPage.open(
+      context,
+      locationService: widget.locationService,
+      plannedRoute: loop?.line ?? const [],
+    );
+    _loops?.clear();
+  }
+
   Future<void> _openNotifications() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -115,6 +153,7 @@ class _MapPageState extends State<MapPage> {
     _weather?.dispose();
     _treasure?.dispose();
     _notifications?.dispose();
+    _loops?.dispose();
     _mapController.dispose();
     super.dispose();
   }
@@ -139,6 +178,11 @@ class _MapPageState extends State<MapPage> {
             builder: (context, _) =>
                 WeatherNowChipWidget(weather: _weather!.weather),
           ),
+          IconButton(
+            tooltip: 'Plan een lus',
+            icon: const Icon(Icons.route),
+            onPressed: _planLoop,
+          ),
           ListenableBuilder(
             listenable: _notifications!,
             builder: (context, _) => NotificationBellWidget(
@@ -151,16 +195,13 @@ class _MapPageState extends State<MapPage> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => RecordWalkPage.open(
-          context,
-          locationService: widget.locationService,
-        ),
+        onPressed: _startWalk,
         icon: const Icon(Icons.directions_walk),
         label: const Text('Start wandeling'),
       ),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: Listenable.merge([viewModel, _treasure!]),
+          listenable: Listenable.merge([viewModel, _treasure!, _loops!]),
           builder: (context, _) => _body(context, viewModel),
         ),
       ),
@@ -190,6 +231,9 @@ class _MapPageState extends State<MapPage> {
         playerColorHex: AuthScopeWidget.of(context).player?.color ?? '',
         onShowRanking: _showRanking,
         treasure: _treasure!.visible,
+        loop: _loops!.selected,
+        onStartLoop: _startWalk,
+        onClearLoop: _loops!.clear,
       ),
     };
   }

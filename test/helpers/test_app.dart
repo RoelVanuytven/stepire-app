@@ -28,6 +28,9 @@ class FakeBackend {
       if (request.url.path == '/map/streets') {
         return utf8Response(testStreetsJson);
       }
+      if (request.url.path == '/map/loops') {
+        return utf8Response(testLoopsJson);
+      }
       if (request.url.path == '/walks') {
         return request.method == 'POST'
             ? utf8Response(testWalkJson, 201)
