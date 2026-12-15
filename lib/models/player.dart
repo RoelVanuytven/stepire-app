@@ -1,3 +1,5 @@
+import 'package:stepire_app/models/municipality_empire.dart';
+
 /// Een speler, zoals `GET /players/me` hem teruggeeft.
 class Player {
   const Player({
@@ -7,6 +9,7 @@ class Player {
     required this.color,
     this.empireMeters = 0,
     this.points = 0,
+    this.empireByMunicipality = const [],
   });
 
   /// API -> app: maakt een [Player] uit JSON.
@@ -18,6 +21,13 @@ class Player {
       color: json['color'] as String,
       empireMeters: (json['empireMeters'] as num?)?.toInt() ?? 0,
       points: (json['points'] as num?)?.toInt() ?? 0,
+      empireByMunicipality:
+          (json['empireByMunicipality'] as List<dynamic>? ?? const [])
+              .map(
+                (item) =>
+                    MunicipalityEmpire.fromJson(item as Map<String, dynamic>),
+              )
+              .toList(),
     );
   }
 
@@ -39,6 +49,9 @@ class Player {
   /// Totaal aantal punten.
   final int points;
 
+  /// Hoeveel meter straat de speler per gemeente bezit.
+  final List<MunicipalityEmpire> empireByMunicipality;
+
   /// App -> opslag: om het profiel op het toestel te bewaren.
   Map<String, dynamic> toJson() {
     return {
@@ -48,6 +61,9 @@ class Player {
       'color': color,
       'empireMeters': empireMeters,
       'points': points,
+      'empireByMunicipality': empireByMunicipality
+          .map((item) => item.toJson())
+          .toList(),
     };
   }
 }

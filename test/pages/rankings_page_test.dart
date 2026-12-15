@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:stepire_app/models/ranking_level.dart';
 import 'package:stepire_app/pages/rankings_page.dart';
 import 'package:stepire_app/viewmodels/auth_view_model.dart';
+import 'package:stepire_app/widgets/ranking_podium_widget.dart';
 import 'package:stepire_app/widgets/ranking_tile_widget.dart';
 
 import '../helpers/test_app.dart';
@@ -105,5 +106,30 @@ void main() {
 
     expect(find.text('Ranking niet geladen'), findsOneWidget);
     expect(find.text('Opnieuw proberen'), findsOneWidget);
+  });
+
+  testWidgets('de top 3 staat op een podium', (tester) async {
+    final FakeBackend backend = FakeBackend((request) async {
+      if (request.url.path.startsWith('/rankings/')) {
+        return utf8Response(
+          '[{"rank":1,"playerName":"Fien","color":"#D9A441",'
+          '"empireMeters":4100,"points":980,"title":"Baron","isMe":false},'
+          '{"rank":2,"playerName":"StapGraaf42","color":"#C4552D",'
+          '"empireMeters":3600,"points":870,"title":null,"isMe":true},'
+          '{"rank":3,"playerName":"Tuur","color":"#5B6C9E",'
+          '"empireMeters":900,"points":310,"title":null,"isMe":false},'
+          '{"rank":4,"playerName":"Mieke_W","color":"#8A6A88",'
+          '"empireMeters":400,"points":120,"title":null,"isMe":false}]',
+        );
+      }
+      return FakeBackend.happy().handler(request);
+    });
+    await openRankings(tester, backend);
+
+    expect(find.byType(RankingPodiumWidget), findsOneWidget);
+    expect(find.text('Fien'), findsOneWidget);
+    expect(find.text('StapGraaf42 (jij)'), findsOneWidget);
+    expect(find.byType(RankingTileWidget), findsOneWidget);
+    expect(find.text('Mieke_W'), findsOneWidget);
   });
 }

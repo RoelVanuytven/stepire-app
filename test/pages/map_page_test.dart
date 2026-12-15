@@ -52,6 +52,8 @@ void main() {
     expect(find.byType(PlayerMarkerWidget), findsOneWidget);
     expect(find.byType(RecenterButtonWidget), findsOneWidget);
     expect(find.text('© OpenStreetMap-bijdragers'), findsOneWidget);
+    expect(find.text('Start wandeling'), findsOneWidget);
+    expect(backend.requests, contains('GET /weather/bonus'));
     // De speler staat op de kaart: de knoppen naar een gemeente zijn niet nodig.
     expect(find.byType(MunicipalityPickerWidget), findsNothing);
     expect(backend.requests, contains('GET /map/municipalities'));

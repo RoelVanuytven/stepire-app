@@ -1,4 +1,5 @@
 import 'package:latlong2/latlong.dart';
+import 'package:stepire_app/models/points_breakdown.dart';
 import 'package:stepire_app/models/walk_street.dart';
 import 'package:stepire_app/models/weather_bonus.dart';
 
@@ -16,6 +17,7 @@ class Walk {
     this.weatherBonus = WeatherBonus.none,
     this.streets = const [],
     this.track = const [],
+    this.breakdown,
   });
 
   /// API -> app. Het spoor komt binnen als `[lon, lat]`-punten en is leeg in
@@ -33,6 +35,9 @@ class Walk {
       distanceMeters: (json['distanceMeters'] as num?)?.toInt() ?? 0,
       points: (json['points'] as num?)?.toInt() ?? 0,
       weatherBonus: WeatherBonus.fromApi(json['weatherBonus'] as String?),
+      breakdown: json['breakdown'] == null
+          ? null
+          : PointsBreakdown.fromJson(json['breakdown'] as Map<String, dynamic>),
       streets: streets
           .map((item) => WalkStreet.fromJson(item as Map<String, dynamic>))
           .toList(),
@@ -75,6 +80,9 @@ class Walk {
 
   /// Het spoor (leeg in de lijst).
   final List<LatLng> track;
+
+  /// Hoe de punten zijn opgebouwd, of null (nog niet berekend of ouder).
+  final PointsBreakdown? breakdown;
 
   /// Hoe lang de wandeling duurde.
   Duration get duration => endedAt.difference(startedAt);

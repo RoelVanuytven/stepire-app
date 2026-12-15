@@ -20,8 +20,18 @@ class StreetResultTileWidget extends StatelessWidget {
             : theme.colorScheme.outline,
       ),
       title: Text(street.name),
-      subtitle: street.conquered ? const Text('Veroverd!') : null,
+      subtitle: _subtitle(),
       trailing: Text('+${street.points}', style: theme.textTheme.titleMedium),
     );
+  }
+
+  /// "Veroverd! · 100% gewandeld", "35% gewandeld" of niets.
+  Widget? _subtitle() {
+    final int? percent = street.coveragePercent;
+    final List<String> parts = [
+      if (street.conquered) 'Veroverd!',
+      if (percent != null) '$percent% gewandeld',
+    ];
+    return parts.isEmpty ? null : Text(parts.join(' · '));
   }
 }

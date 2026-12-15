@@ -9,6 +9,7 @@ class Municipality {
     required this.name,
     required this.center,
     this.districts = const [],
+    this.totalLengthMeters = 0,
   });
 
   /// API -> app: maakt een [Municipality] uit JSON. Het midden komt binnen
@@ -24,6 +25,7 @@ class Municipality {
         (center[1] as num).toDouble(),
         (center[0] as num).toDouble(),
       ),
+      totalLengthMeters: (json['totalLengthMeters'] as num?)?.toInt() ?? 0,
       districts: districts
           .map((item) => District.fromJson(item as Map<String, dynamic>))
           .toList(),
@@ -41,4 +43,7 @@ class Municipality {
 
   /// De deelgemeenten, op naam.
   final List<District> districts;
+
+  /// Samen hoeveel meter straat de gemeente telt (0 als onbekend).
+  final int totalLengthMeters;
 }
