@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:stepire_app/models/street.dart';
+import 'package:stepire_app/pages/rankings_page.dart';
 import 'package:stepire_app/services/geolocator_location_service.dart';
 import 'package:stepire_app/services/location_service.dart';
 import 'package:stepire_app/services/map_service.dart';
@@ -65,6 +67,13 @@ class _MapPageState extends State<MapPage> {
     super.dispose();
   }
 
+  /// Opent de ranking van een straat (met een terugknop naar de kaart).
+  void _showRanking(Street street) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => RankingsPage(street: street)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final MapViewModel viewModel = _viewModel!;
@@ -101,6 +110,7 @@ class _MapPageState extends State<MapPage> {
         viewModel: viewModel,
         mapController: _mapController,
         playerColorHex: AuthScopeWidget.of(context).player?.color ?? '',
+        onShowRanking: _showRanking,
       ),
     };
   }

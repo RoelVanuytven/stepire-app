@@ -5,12 +5,14 @@ import 'package:stepire_app/widgets/player_avatar_widget.dart';
 import 'package:stepire_app/widgets/stat_widget.dart';
 
 /// Wat de speler ziet na een tik op een straat: de naam, de deelgemeente, de
-/// lengte en wie de eigenaar is. Toon het met [StreetInfoWidget.show].
+/// lengte, wie de eigenaar is en een knop naar de ranking van de straat. Toon
+/// het met [StreetInfoWidget.show].
 class StreetInfoWidget extends StatelessWidget {
   const StreetInfoWidget({
     super.key,
     required this.street,
     required this.districtName,
+    this.onShowRanking,
   });
 
   /// De straat.
@@ -19,17 +21,29 @@ class StreetInfoWidget extends StatelessWidget {
   /// Naam van de deelgemeente, of `null` als we die niet kennen.
   final String? districtName;
 
+  /// Opent de ranking van de straat; `null` = geen knop.
+  final VoidCallback? onShowRanking;
+
   /// Toont de straat in een paneel onderaan het scherm.
   static Future<void> show(
     BuildContext context, {
     required Street street,
     String? districtName,
+    VoidCallback? onShowRanking,
   }) {
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (_) =>
-          StreetInfoWidget(street: street, districtName: districtName),
+      builder: (sheetContext) => StreetInfoWidget(
+        street: street,
+        districtName: districtName,
+        onShowRanking: onShowRanking == null
+            ? null
+            : () {
+                Navigator.of(sheetContext).pop();
+                onShowRanking();
+              },
+      ),
     );
   }
 
@@ -89,6 +103,14 @@ class StreetInfoWidget extends StatelessWidget {
                 ),
               ],
             ),
+            if (onShowRanking != null) ...[
+              const SizedBox(height: AppSpacing.lg),
+              OutlinedButton.icon(
+                onPressed: onShowRanking,
+                icon: const Icon(Icons.emoji_events_outlined),
+                label: const Text('Ranking van deze straat'),
+              ),
+            ],
           ],
         ),
       ),

@@ -36,6 +36,9 @@ class FakeBackend {
       if (request.url.path.startsWith('/walks/')) {
         return utf8Response(testWalkJson);
       }
+      if (request.url.path.startsWith('/rankings/')) {
+        return utf8Response(testRankingJson);
+      }
       return http.Response(testPlayerJson, 200);
     });
   }

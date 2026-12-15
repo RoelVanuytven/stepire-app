@@ -58,3 +58,11 @@ const String testPendingWalkJson =
 
 /// De lijst met wandelingen (zonder spoor).
 const String testWalksJson = '[$testWalkJson,$testPendingWalkJson]';
+
+/// Een ranking zoals `GET /rankings/{level}/{areaId}` ze stuurt: de Baron en
+/// de ingelogde speler.
+const String testRankingJson =
+    '[{"rank":1,"playerName":"StapGraaf42","color":"#C4552D",'
+    '"empireMeters":12400,"points":3210,"title":"Baron","isMe":false},'
+    '{"rank":2,"playerName":"Wandelaar","color":"#8A6A88",'
+    '"empireMeters":340,"points":120,"title":null,"isMe":true}]';

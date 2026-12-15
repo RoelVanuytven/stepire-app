@@ -21,6 +21,7 @@ class MapViewWidget extends StatelessWidget {
     required this.viewModel,
     required this.mapController,
     required this.playerColorHex,
+    this.onShowRanking,
   });
 
   /// De toestand van de kaart.
@@ -31,6 +32,9 @@ class MapViewWidget extends StatelessWidget {
 
   /// Kleur van de speler als `#RRGGBB`.
   final String playerColorHex;
+
+  /// Opent de ranking van een straat (vanuit het paneel van de straat).
+  final ValueChanged<Street>? onShowRanking;
 
   void _goTo(Municipality municipality) {
     // De kaart meldt de verplaatsing zelf aan het viewmodel (onMoved), dat
@@ -43,6 +47,9 @@ class MapViewWidget extends StatelessWidget {
       context,
       street: street,
       districtName: viewModel.districtName(street.districtId),
+      onShowRanking: onShowRanking == null
+          ? null
+          : () => onShowRanking!(street),
     );
   }
 
