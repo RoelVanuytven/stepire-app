@@ -50,4 +50,18 @@ class Validators {
     if ((value ?? '').isEmpty) return 'Herhaal je wachtwoord';
     return value == original ? null : 'De wachtwoorden zijn niet gelijk';
   }
+
+  /// Groepsnaam: 3 tot 40 tekens.
+  static String? groupName(String? value) {
+    final String name = value?.trim() ?? '';
+    if (name.isEmpty) return 'Geef de groep een naam';
+    if (name.length < 3) return 'Minstens 3 tekens';
+    if (name.length > 40) return 'Hoogstens 40 tekens';
+    return null;
+  }
+
+  /// Uitleg bij een groep: niet verplicht, hoogstens 300 tekens.
+  static String? groupDescription(String? value) {
+    return (value ?? '').trim().length > 300 ? 'Hoogstens 300 tekens' : null;
+  }
 }

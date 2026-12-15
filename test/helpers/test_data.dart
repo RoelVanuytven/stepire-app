@@ -66,3 +66,27 @@ const String testRankingJson =
     '"empireMeters":12400,"points":3210,"title":"Baron","isMe":false},'
     '{"rank":2,"playerName":"Wandelaar","color":"#8A6A88",'
     '"empireMeters":340,"points":120,"title":null,"isMe":true}]';
+
+/// Een groep in de lijst (zonder leden), zoals `GET /groups` ze stuurt.
+const String testGroupListItemJson =
+    '{"groupId":"g1","name":"Chiro zondag","description":"Elke zondag",'
+    '"ownerName":"StapGraaf42","memberCount":12,"isMember":false,'
+    '"isOwner":false,"createdAt":"2026-12-15T08:00:00Z"}';
+
+/// De groepenlijst.
+const String testGroupsJson = '[$testGroupListItemJson]';
+
+/// Eén groep met haar leden, zoals `GET /groups/{groupId}` ze stuurt.
+const String testGroupJson =
+    '{"groupId":"g1","name":"Chiro zondag","description":"Elke zondag",'
+    '"ownerName":"StapGraaf42","memberCount":2,"isMember":false,'
+    '"isOwner":false,"createdAt":"2026-12-15T08:00:00Z","members":['
+    '{"playerName":"StapGraaf42","color":"#C4552D","isOwner":true},'
+    '{"playerName":"Wandelaar","color":"#8A6A88","isOwner":false}]}';
+
+/// Dezelfde groep, nu met de ingelogde speler als eigenaar.
+const String testOwnGroupJson =
+    '{"groupId":"g2","name":"Mijn ploeg","description":null,'
+    '"ownerName":"Wandelaar","memberCount":1,"isMember":true,'
+    '"isOwner":true,"createdAt":"2026-12-15T08:00:00Z","members":['
+    '{"playerName":"Wandelaar","color":"#8A6A88","isOwner":true}]}';
