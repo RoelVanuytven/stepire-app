@@ -46,6 +46,9 @@ De app praat enkel met de API-gateway van
 | | POST | `/group-walks/{id}/ping` | Tijdens het opnemen, om de minuut |
 | | POST | `/group-walks/{id}/end` | Groepswandeling afsluiten |
 | | GET | `/groups/rankings?type=` | Rankings → Verenigingen |
+| `GameService` | GET | `/badges` | Profiel → Badges |
+| | GET | `/weather/radar` | Kaart → Radar |
+| | POST | `/players/report` | Rankings → lang drukken op een speler (naam melden) |
 
-Samen alle 33 endpoints van de gateway. In tests vervangt `FakeBackend`
+Samen alle 36 endpoints van de gateway. In tests vervangt `FakeBackend`
 (`test/helpers/test_app.dart`) de server: geen netwerk nodig.
