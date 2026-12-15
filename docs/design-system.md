@@ -78,6 +78,12 @@ gebeurt; hoe iets eruitziet, zit in de widget.
 | `LoadingWidget`            | Laadindicator met tekst                                      |
 | `MessageWidget`            | Fout, lege lijst of "komt nog"                               |
 | `BackendStatusWidget`      | Is de server bereikbaar?                                     |
+| `SearchFieldWidget`        | Zoekveld met wisknop, met eigen label (wandelingen, rankings, groepen) |
+| `RankingFiltersWidget`     | Niveau (straat, deelgemeente, gemeente) en rijk of punten    |
+| `AreaPickerWidget`         | Gemeente en deelgemeente kiezen voor een ranking             |
+| `RankingStreetLabelWidget` | De straat van een ranking, of uitleg hoe je er een kiest     |
+| `RankingTileWidget`        | Eén speler in een ranking: plaats, kleur, naam, titel        |
+| `RankingListWidget`        | De gevulde ranking, trek om te verversen                     |
 | `ComingSoonWidget`         | Scherm dat nog gebouwd wordt                                 |
 | `GameMapWidget`            | De spelkaart: effen achtergrond, straten, speler             |
 | `StreetLayerWidget`        | Tekent de straten in de kleur van hun eigenaar               |
@@ -87,7 +93,7 @@ gebeurt; hoe iets eruitziet, zit in de widget.
 | `MapNoticeWidget`          | Kaartje met een melding boven op de kaart                    |
 | `MunicipalityPickerWidget` | Knoppen om naar een gemeente te springen                     |
 | `RecenterButtonWidget`     | Knop "naar mijn plaats"                                      |
-| `StreetInfoWidget`         | Paneel met naam, lengte en eigenaar van een straat           |
+| `StreetInfoWidget`         | Paneel met naam, lengte, eigenaar en knop naar de ranking    |
 | `LocationPermissionWidget` | Uitleg waarom de app de locatie vraagt                       |
 | `MapAttributionWidget`     | Bronvermelding OpenStreetMap                                 |
 | `AuthGateWidget`           | Kiest tussen welkomscherm en app                             |
