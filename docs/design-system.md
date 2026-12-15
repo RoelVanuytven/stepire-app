@@ -84,6 +84,12 @@ gebeurt; hoe iets eruitziet, zit in de widget.
 | `RankingStreetLabelWidget` | De straat van een ranking, of uitleg hoe je er een kiest     |
 | `RankingTileWidget`        | Eén speler in een ranking: plaats, kleur, naam, titel        |
 | `RankingListWidget`        | De gevulde ranking, trek om te verversen                     |
+| `GroupFilterWidget`        | Alle groepen of enkel mijn groepen                           |
+| `GroupTileWidget`          | Eén groep in de lijst: naam, eigenaar, leden, lid of niet    |
+| `GroupListWidget`          | De gevulde groepenlijst, trek om te verversen                |
+| `GroupHeaderWidget`        | Kaart met naam, uitleg, eigenaar en aantal leden             |
+| `GroupMembersWidget`       | De leden met hun kleur, eigenaar eerst                       |
+| `GroupMembershipButtonWidget` | Aansluiten of verlaten (de eigenaar ziet uitleg)          |
 | `ComingSoonWidget`         | Scherm dat nog gebouwd wordt                                 |
 | `GameMapWidget`            | De spelkaart: effen achtergrond, straten, speler             |
 | `StreetLayerWidget`        | Tekent de straten in de kleur van hun eigenaar               |
