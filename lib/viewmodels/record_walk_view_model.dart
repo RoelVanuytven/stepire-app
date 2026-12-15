@@ -7,11 +7,14 @@ import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:stepire_app/models/gps_point.dart';
 import 'package:stepire_app/models/location_access.dart';
+import 'package:stepire_app/models/walk_clock.dart';
 import 'package:stepire_app/models/walk.dart';
 import 'package:stepire_app/services/api_exception.dart';
 import 'package:stepire_app/services/location_service.dart';
 import 'package:stepire_app/services/walk_service.dart';
 import 'package:stepire_app/viewmodels/record_status.dart';
+import 'package:stepire_app/viewmodels/walk_streets_view_model.dart';
+import 'package:stepire_app/viewmodels/weather_now_view_model.dart';
 
 /// Neemt een wandeling op: start, meet de plaats, toont tijd en afstand, en
 /// stuurt alles naar de server bij Stoppen.
@@ -22,10 +25,12 @@ class RecordWalkViewModel extends ChangeNotifier {
   RecordWalkViewModel({
     required WalkService walkService,
     required LocationService locationService,
+    this.streets,
+    this.weather,
     DateTime Function()? now,
   }) : _walkService = walkService,
        _locationService = locationService,
-       _now = now ?? DateTime.now;
+       _clock = WalkClock(now: now);
 
   /// Punten die minder nauwkeurig zijn, tellen niet mee in de afstand.
   static const double maxAccuracyMeters = 25;
@@ -38,12 +43,17 @@ class RecordWalkViewModel extends ChangeNotifier {
 
   final WalkService _walkService;
   final LocationService _locationService;
-  final DateTime Function() _now;
+
+  /// Straten onder het spoor, huidige straat en puntenschatting (optioneel).
+  final WalkStreetsViewModel? streets;
+
+  /// Het weer van nu (optioneel).
+  final WeatherNowViewModel? weather;
+  final WalkClock _clock;
   final List<GpsPoint> _points = [];
   StreamSubscription<GpsPoint>? _subscription;
   Timer? _ticker;
-  DateTime? _startedAt;
-  DateTime? _endedAt;
+  bool _newSegment = false;
   bool _isDisposed = false;
 
   /// Waar de opname staat.
@@ -62,11 +72,7 @@ class RecordWalkViewModel extends ChangeNotifier {
   Walk? savedWalk;
 
   /// Hoe lang de opname al loopt.
-  Duration get elapsed {
-    final DateTime? start = _startedAt;
-    if (start == null) return Duration.zero;
-    return (_endedAt ?? _now()).difference(start);
-  }
+  Duration get elapsed => _clock.elapsed;
 
   /// Waar de speler nu is, of `null` voor het eerste punt.
   LatLng? get position => track.isEmpty ? null : track.last;
@@ -84,15 +90,56 @@ class RecordWalkViewModel extends ChangeNotifier {
       access = await _locationService.requestAccess();
     }
     if (access != LocationAccess.granted) {
-      _fail(_accessMessage(access));
+      _fail(access.recordMessage);
       return;
     }
     _points.clear();
     track.clear();
     distanceMeters = 0;
     errorMessage = null;
-    _startedAt = _now();
-    _endedAt = null;
+    _clock.start();
+    _newSegment = true;
+    _startMeasuring();
+  }
+
+  /// Waar je stond bij het openen van het scherm (voor de kaart), of null.
+  LatLng? startPosition;
+
+  /// Geschatte punten tot nu (straten + weerbonus), of null zonder straten.
+  int? get estimatedPoints =>
+      streets?.estimatedPoints(weather?.weather?.bonus.multiplier ?? 1);
+
+  /// Vóór de start: als je locatie al mag, de kaart op je plaats zetten en
+  /// de straten en het weer daar laden. Vraagt niets aan de speler.
+  Future<void> prepare() async {
+    if (await _locationService.checkAccess() != LocationAccess.granted) return;
+    final LatLng? here = await _locationService.currentPosition();
+    if (here == null || _isDisposed) return;
+    startPosition = here;
+    unawaited(streets?.loadAround(here));
+    unawaited(weather?.update(here));
+    _notify();
+  }
+
+  /// Pauzeert de opname: geen GPS-punten en de tijd staat stil.
+  void pause() {
+    if (status != RecordStatus.recording) return;
+    _stopMeasuring();
+    _clock.pause();
+    status = RecordStatus.paused;
+    _notify();
+  }
+
+  /// Gaat verder na een pauze. Het stuk tussen pauze en hervatten telt niet
+  /// mee voor de afstand.
+  void resume() {
+    if (status != RecordStatus.paused) return;
+    _clock.resume();
+    _newSegment = true;
+    _startMeasuring();
+  }
+
+  void _startMeasuring() {
     status = RecordStatus.recording;
     _subscription = _locationService.trackPoints().listen(
       _addPoint,
@@ -105,7 +152,7 @@ class RecordWalkViewModel extends ChangeNotifier {
   /// Stopt de opname en stuurt de wandeling naar de server.
   Future<void> stop() async {
     _stopMeasuring();
-    _endedAt = _now();
+    _clock.stop();
     if (_points.length < 2) {
       _fail('Te kort: wandel minstens een paar meter voor je stopt.');
       return;
@@ -115,14 +162,14 @@ class RecordWalkViewModel extends ChangeNotifier {
 
   /// Stuurt de wandeling (opnieuw) naar de server, bv. na een netwerkfout.
   Future<void> save() async {
-    _endedAt ??= _now();
+    _clock.stop();
     status = RecordStatus.saving;
     errorMessage = null;
     _notify();
     try {
       savedWalk = await _walkService.createWalk(
-        startedAt: _startedAt!,
-        endedAt: _endedAt!,
+        startedAt: _clock.startedAt!,
+        endedAt: _clock.endedAt!,
         points: List.unmodifiable(_points),
       );
       status = RecordStatus.saved;
@@ -138,9 +185,12 @@ class RecordWalkViewModel extends ChangeNotifier {
     if (errorMessage == gpsWarning) errorMessage = null;
     if (point.accuracyMeters > maxAccuracyMeters) return;
     final LatLng next = LatLng(point.lat, point.lon);
-    if (track.isNotEmpty) {
+    if (track.isNotEmpty && !_newSegment) {
       distanceMeters += _distance.as(LengthUnit.Meter, track.last, next);
     }
+    streets?.addPoint(next, newSegment: _newSegment);
+    unawaited(weather?.update(next));
+    _newSegment = false;
     track.add(next);
     _notify();
   }
@@ -167,16 +217,6 @@ class RecordWalkViewModel extends ChangeNotifier {
     _notify();
   }
 
-  String _accessMessage(LocationAccess access) {
-    return switch (access) {
-      LocationAccess.serviceOff =>
-        'Zet de locatie van je gsm aan om een wandeling op te nemen.',
-      LocationAccess.deniedForever =>
-        'Geef Stepire toegang tot je locatie in de instellingen van je gsm.',
-      _ => 'Zonder je locatie kan Stepire je wandeling niet opnemen.',
-    };
-  }
-
   void _notify() {
     if (!_isDisposed) {
       notifyListeners();
@@ -186,6 +226,8 @@ class RecordWalkViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    streets?.dispose();
+    weather?.dispose();
     _ticker?.cancel();
     unawaited(_subscription?.cancel());
     super.dispose();

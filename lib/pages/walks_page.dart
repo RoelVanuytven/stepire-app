@@ -6,6 +6,9 @@ import 'package:stepire_app/pages/walk_detail_page.dart';
 import 'package:stepire_app/services/geolocator_location_service.dart';
 import 'package:stepire_app/services/location_service.dart';
 import 'package:stepire_app/services/walk_service.dart';
+import 'package:stepire_app/services/weather_service.dart';
+import 'package:stepire_app/services/map_service.dart';
+import 'package:stepire_app/services/api_client.dart';
 import 'package:stepire_app/viewmodels/walks_view_model.dart';
 import 'package:stepire_app/widgets/auth_scope_widget.dart';
 import 'package:stepire_app/widgets/game_events_scope_widget.dart';
@@ -29,6 +32,8 @@ class WalksPage extends StatefulWidget {
 
 class _WalksPageState extends State<WalksPage> {
   late WalkService _walkService;
+  late MapService _mapService;
+  late WeatherService _weatherService;
   late LocationService _locationService;
   WalksViewModel? _viewModel;
 
@@ -36,9 +41,10 @@ class _WalksPageState extends State<WalksPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_viewModel == null) {
-      _walkService = WalkService(
-        apiClient: AuthScopeWidget.read(context).apiClient,
-      );
+      final ApiClient apiClient = AuthScopeWidget.read(context).apiClient;
+      _walkService = WalkService(apiClient: apiClient);
+      _mapService = MapService(apiClient: apiClient);
+      _weatherService = WeatherService(apiClient: apiClient);
       _locationService = widget.locationService ?? GeolocatorLocationService();
       _viewModel = WalksViewModel(walkService: _walkService)..load();
     }
@@ -56,6 +62,8 @@ class _WalksPageState extends State<WalksPage> {
         builder: (_) => RecordWalkPage(
           walkService: _walkService,
           locationService: _locationService,
+          mapService: _mapService,
+          weatherService: _weatherService,
         ),
       ),
     );
@@ -67,8 +75,11 @@ class _WalksPageState extends State<WalksPage> {
   Future<void> _open(Walk walk) async {
     await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) =>
-            WalkDetailPage(walkId: walk.walkId, walkService: _walkService),
+        builder: (_) => WalkDetailPage(
+          walkId: walk.walkId,
+          walkService: _walkService,
+          mapService: _mapService,
+        ),
       ),
     );
     if (mounted) await _viewModel!.load();

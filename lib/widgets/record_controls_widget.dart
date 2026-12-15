@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/viewmodels/record_status.dart';
 import 'package:stepire_app/widgets/primary_button_widget.dart';
 
@@ -12,6 +13,8 @@ class RecordControlsWidget extends StatelessWidget {
     required this.onStart,
     required this.onStop,
     required this.onRetrySave,
+    this.onPause,
+    this.onResume,
   });
 
   /// Waar de opname staat.
@@ -29,9 +32,29 @@ class RecordControlsWidget extends StatelessWidget {
   /// Opnieuw versturen na een fout.
   final VoidCallback onRetrySave;
 
+  /// Pauzeren tijdens het opnemen (zonder: geen pauzeknop).
+  final VoidCallback? onPause;
+
+  /// Verdergaan na een pauze.
+  final VoidCallback? onResume;
+
   @override
   Widget build(BuildContext context) {
     return switch (status) {
+      RecordStatus.recording when onPause != null => _withSecond(
+        OutlinedButton.icon(
+          onPressed: onPause,
+          icon: const Icon(Icons.pause),
+          label: const Text('Pauze'),
+        ),
+      ),
+      RecordStatus.paused => _withSecond(
+        OutlinedButton.icon(
+          onPressed: onResume,
+          icon: const Icon(Icons.play_arrow),
+          label: const Text('Hervatten'),
+        ),
+      ),
       RecordStatus.recording => PrimaryButtonWidget(
         label: 'Stoppen en bewaren',
         icon: Icons.stop,
@@ -53,5 +76,25 @@ class RecordControlsWidget extends StatelessWidget {
         onPressed: onStart,
       ),
     };
+  }
+
+  /// [second] naast de knop "Stoppen en bewaren".
+  Widget _withSecond(Widget second) {
+    return Row(
+      children: [
+        Expanded(
+          child: SizedBox(height: AppSpacing.minTapTarget, child: second),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          flex: 2,
+          child: PrimaryButtonWidget(
+            label: 'Stoppen en bewaren',
+            icon: Icons.stop,
+            onPressed: onStop,
+          ),
+        ),
+      ],
+    );
   }
 }

@@ -18,4 +18,13 @@ enum LocationAccess {
 
   /// `true` als de toestemming enkel nog in de instellingen te geven is.
   bool get isDeniedForever => this == LocationAccess.deniedForever;
+
+  /// Waarom er zonder toestemming geen wandeling opgenomen kan worden.
+  String get recordMessage => switch (this) {
+    LocationAccess.serviceOff =>
+      'Zet de locatie van je gsm aan om een wandeling op te nemen.',
+    LocationAccess.deniedForever =>
+      'Geef Stepire toegang tot je locatie in de instellingen van je gsm.',
+    _ => 'Zonder je locatie kan Stepire je wandeling niet opnemen.',
+  };
 }

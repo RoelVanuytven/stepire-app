@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:stepire_app/models/walk.dart';
 import 'package:stepire_app/pages/edit_walk_page.dart';
 import 'package:stepire_app/services/api_exception.dart';
+import 'package:stepire_app/services/map_service.dart';
 import 'package:stepire_app/services/walk_service.dart';
 import 'package:stepire_app/viewmodels/walk_detail_view_model.dart';
+import 'package:stepire_app/viewmodels/walk_streets_view_model.dart';
 import 'package:stepire_app/widgets/confirm_dialog_widget.dart';
 import 'package:stepire_app/widgets/loading_widget.dart';
 import 'package:stepire_app/widgets/message_widget.dart';
@@ -16,6 +18,7 @@ class WalkDetailPage extends StatefulWidget {
     super.key,
     required this.walkId,
     required this.walkService,
+    this.mapService,
   });
 
   /// De wandeling.
@@ -24,6 +27,9 @@ class WalkDetailPage extends StatefulWidget {
   /// Om de wandeling op te halen, aan te passen en te verwijderen.
   final WalkService walkService;
 
+  /// Voor de straten onder het spoor. Zonder: enkel het spoor.
+  final MapService? mapService;
+
   @override
   State<WalkDetailPage> createState() => _WalkDetailPageState();
 }
@@ -31,6 +37,9 @@ class WalkDetailPage extends StatefulWidget {
 class _WalkDetailPageState extends State<WalkDetailPage> {
   late final WalkDetailViewModel _viewModel = WalkDetailViewModel(
     walkService: widget.walkService,
+    streets: widget.mapService == null
+        ? null
+        : WalkStreetsViewModel(mapService: widget.mapService!),
     walkId: widget.walkId,
   )..load();
 
@@ -121,6 +130,12 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
         isError: true,
       );
     }
-    return WalkDetailsWidget(walk: walk);
+    final WalkStreetsViewModel? streets = _viewModel.streets;
+    if (streets == null) return WalkDetailsWidget(walk: walk);
+    return ListenableBuilder(
+      listenable: streets,
+      builder: (context, _) =>
+          WalkDetailsWidget(walk: walk, streets: streets.streets),
+    );
   }
 }
