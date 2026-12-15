@@ -2,18 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:stepire_app/config/map_config.dart';
+import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/widgets/map_attribution_widget.dart';
 import 'package:stepire_app/widgets/player_marker_widget.dart';
+import 'package:stepire_app/widgets/street_layer_widget.dart';
 
 /// Kaart met het spoor van één wandeling, op dezelfde effen achtergrond als
-/// de spelkaart. Tijdens het opnemen volgt de kaart de speler ([follow]);
-/// bij een bewaarde wandeling past het hele spoor in beeld.
+/// de spelkaart, met de straten eronder in de kleur van hun eigenaar
+/// ([streets]). Tijdens het opnemen volgt de kaart de speler ([follow]);
+/// bij een bewaarde wandeling past het hele spoor in beeld. Zonder spoor
+/// staat de kaart op [center] (je plaats vóór de start).
 class TrackMapWidget extends StatefulWidget {
   const TrackMapWidget({
     super.key,
     required this.track,
     this.playerColorHex,
     this.follow = false,
+    this.streets = const [],
+    this.center,
   });
 
   /// Het spoor.
@@ -24,6 +30,12 @@ class TrackMapWidget extends StatefulWidget {
 
   /// `true` om de kaart mee te laten schuiven met het laatste punt.
   final bool follow;
+
+  /// De straten onder het spoor.
+  final List<Street> streets;
+
+  /// Waar de kaart staat zolang er geen spoor is.
+  final LatLng? center;
 
   @override
   State<TrackMapWidget> createState() => _TrackMapWidgetState();
@@ -36,8 +48,13 @@ class _TrackMapWidgetState extends State<TrackMapWidget> {
   @override
   void didUpdateWidget(TrackMapWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.follow && _isReady && widget.track.isNotEmpty) {
+    if (!_isReady) return;
+    if (widget.follow && widget.track.isNotEmpty) {
       _controller.move(widget.track.last, _controller.camera.zoom);
+    } else if (widget.track.isEmpty &&
+        widget.center != null &&
+        widget.center != oldWidget.center) {
+      _controller.move(widget.center!, _controller.camera.zoom);
     }
   }
 
@@ -51,7 +68,7 @@ class _TrackMapWidgetState extends State<TrackMapWidget> {
     final bool canFit = !widget.follow && widget.track.length >= 2;
     return MapOptions(
       initialCenter: widget.track.isEmpty
-          ? MapConfig.fallbackCenter
+          ? (widget.center ?? MapConfig.fallbackCenter)
           : widget.track.last,
       initialZoom: MapConfig.initialZoom + 1,
       initialCameraFit: canFit
@@ -81,15 +98,18 @@ class _TrackMapWidgetState extends State<TrackMapWidget> {
       mapController: _controller,
       options: _options(theme),
       children: [
+        if (widget.streets.isNotEmpty)
+          StreetLayerWidget(streets: widget.streets),
         if (widget.track.length >= 2)
           PolylineLayer(
             polylines: [
               Polyline(
                 points: widget.track,
-                color: theme.colorScheme.primary,
-                strokeWidth: MapConfig.ownedStreetWidth,
+                color: theme.colorScheme.onSurface,
+                strokeWidth: MapConfig.freeStreetWidth,
                 borderColor: theme.colorScheme.surface,
                 borderStrokeWidth: MapConfig.streetBorderWidth,
+                pattern: StrokePattern.dashed(segments: const [12, 6]),
               ),
             ],
           ),

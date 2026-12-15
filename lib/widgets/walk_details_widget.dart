@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/config/formatters.dart';
+import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/models/walk.dart';
 import 'package:stepire_app/models/weather_bonus.dart';
 import 'package:stepire_app/widgets/street_result_tile_widget.dart';
@@ -11,13 +12,20 @@ import 'package:stepire_app/widgets/weather_bonus_chip_widget.dart';
 /// Alles over één wandeling: het spoor op de kaart, tijd, afstand, punten,
 /// de notitie en de straten.
 class WalkDetailsWidget extends StatelessWidget {
-  const WalkDetailsWidget({super.key, required this.walk});
+  const WalkDetailsWidget({
+    super.key,
+    required this.walk,
+    this.streets = const [],
+  });
 
   /// Hoogte van de kaart bovenaan.
   static const double mapHeight = 240;
 
   /// De wandeling.
   final Walk walk;
+
+  /// De straten onder het spoor.
+  final List<Street> streets;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +36,7 @@ class WalkDetailsWidget extends StatelessWidget {
       children: [
         SizedBox(
           height: mapHeight,
-          child: TrackMapWidget(track: walk.track),
+          child: TrackMapWidget(track: walk.track, streets: streets),
         ),
         Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),

@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/widgets/weather_now_chip_widget.dart';
+import 'package:stepire_app/widgets/current_street_widget.dart';
+import 'package:stepire_app/viewmodels/weather_now_view_model.dart';
+import 'package:stepire_app/viewmodels/walk_streets_view_model.dart';
+import 'package:stepire_app/services/weather_service.dart';
+import 'package:stepire_app/services/map_service.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/pages/walk_result_page.dart';
 import 'package:stepire_app/services/location_service.dart';
@@ -19,6 +25,8 @@ class RecordWalkPage extends StatefulWidget {
     super.key,
     required this.walkService,
     required this.locationService,
+    this.mapService,
+    this.weatherService,
   });
 
   /// Om de wandeling te bewaren.
@@ -26,6 +34,12 @@ class RecordWalkPage extends StatefulWidget {
 
   /// Om de plaats te meten.
   final LocationService locationService;
+
+  /// Voor de straten onder je spoor en de puntenschatting (optioneel).
+  final MapService? mapService;
+
+  /// Voor de weerbonus van nu (optioneel).
+  final WeatherService? weatherService;
 
   @override
   State<RecordWalkPage> createState() => _RecordWalkPageState();
@@ -35,12 +49,19 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
   late final RecordWalkViewModel _viewModel = RecordWalkViewModel(
     walkService: widget.walkService,
     locationService: widget.locationService,
+    streets: widget.mapService == null
+        ? null
+        : WalkStreetsViewModel(mapService: widget.mapService!),
+    weather: widget.weatherService == null
+        ? null
+        : WeatherNowViewModel(weatherService: widget.weatherService!),
   );
 
   @override
   void initState() {
     super.initState();
     _viewModel.addListener(_onChanged);
+    _viewModel.prepare();
   }
 
   @override
@@ -78,10 +99,14 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
 
   @override
   Widget build(BuildContext context) {
+    final RecordWalkViewModel vm = _viewModel;
     return ListenableBuilder(
-      listenable: _viewModel,
+      listenable: Listenable.merge([
+        vm,
+        if (vm.streets != null) vm.streets!,
+        if (vm.weather != null) vm.weather!,
+      ]),
       builder: (context, _) {
-        final RecordWalkViewModel vm = _viewModel;
         return PopScope(
           canPop: !vm.hasUnsavedWalk,
           onPopInvokedWithResult: (didPop, _) {
@@ -92,42 +117,10 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
             body: SafeArea(
               child: Column(
                 children: [
-                  Expanded(
-                    child: TrackMapWidget(
-                      track: vm.track,
-                      follow: true,
-                      playerColorHex: AuthScopeWidget.of(context).player?.color,
-                    ),
-                  ),
+                  Expanded(child: _map(vm)),
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Column(
-                      children: [
-                        if (vm.errorMessage != null) ...[
-                          Text(
-                            vm.errorMessage!,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                        ],
-                        WalkStatsWidget(
-                          duration: vm.elapsed,
-                          distanceMeters: vm.distanceMeters,
-                          isLive: true,
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        RecordControlsWidget(
-                          status: vm.status,
-                          canRetrySave: vm.pointCount >= 2,
-                          onStart: vm.start,
-                          onStop: vm.stop,
-                          onRetrySave: vm.save,
-                        ),
-                      ],
-                    ),
+                    child: _panel(vm),
                   ),
                 ],
               ),
@@ -135,6 +128,72 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
           ),
         );
       },
+    );
+  }
+
+  Widget _map(RecordWalkViewModel vm) {
+    return Stack(
+      children: [
+        TrackMapWidget(
+          track: vm.track,
+          follow: true,
+          center: vm.startPosition,
+          streets: vm.streets?.streets ?? const [],
+          playerColorHex: AuthScopeWidget.of(context).player?.color,
+        ),
+        Positioned(
+          top: AppSpacing.sm,
+          left: AppSpacing.sm,
+          child: WeatherNowChipWidget(weather: vm.weather?.weather),
+        ),
+      ],
+    );
+  }
+
+  Widget _panel(RecordWalkViewModel vm) {
+    final bool isActive =
+        vm.status == RecordStatus.recording || vm.status == RecordStatus.paused;
+    return Column(
+      children: [
+        if (vm.errorMessage != null) ...[
+          Text(
+            vm.errorMessage!,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        if (isActive && vm.streets?.currentStreet != null) ...[
+          CurrentStreetWidget(
+            street: vm.streets!.currentStreet,
+            percent: vm.streets!.currentCoveragePercent,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        WalkStatsWidget(
+          duration: vm.elapsed,
+          distanceMeters: vm.distanceMeters,
+          points: isActive ? vm.estimatedPoints : null,
+          isLive: true,
+        ),
+        if (vm.status == RecordStatus.paused) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'Gepauzeerd: je spoor en tijd staan stil.',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        RecordControlsWidget(
+          status: vm.status,
+          canRetrySave: vm.pointCount >= 2,
+          onStart: vm.start,
+          onStop: vm.stop,
+          onRetrySave: vm.save,
+          onPause: vm.pause,
+          onResume: vm.resume,
+        ),
+      ],
     );
   }
 }

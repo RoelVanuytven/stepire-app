@@ -8,19 +8,16 @@ import 'package:stepire_app/models/street.dart';
 /// haar eigenaar. Een straat zonder eigenaar is dun en grijs; een veroverde
 /// straat is dikker en gekleurd, zodat kleur niet het enige verschil is.
 ///
-/// Een tik op een straat geeft die straat door aan [onStreetTap].
+/// Een tik op een straat geeft die straat door aan [onStreetTap]. Zonder
+/// [onStreetTap] (bv. onder het spoor van een wandeling) reageert de laag niet.
 class StreetLayerWidget extends StatefulWidget {
-  const StreetLayerWidget({
-    super.key,
-    required this.streets,
-    required this.onStreetTap,
-  });
+  const StreetLayerWidget({super.key, required this.streets, this.onStreetTap});
 
   /// De straten om te tekenen.
   final List<Street> streets;
 
   /// Wat er gebeurt als de speler op een straat tikt.
-  final ValueChanged<Street> onStreetTap;
+  final ValueChanged<Street>? onStreetTap;
 
   @override
   State<StreetLayerWidget> createState() => _StreetLayerWidgetState();
@@ -39,7 +36,7 @@ class _StreetLayerWidgetState extends State<StreetLayerWidget> {
   void _onTap() {
     final LayerHitResult<Street>? hit = _hitNotifier.value;
     if (hit != null && hit.hitValues.isNotEmpty) {
-      widget.onStreetTap(hit.hitValues.first);
+      widget.onStreetTap?.call(hit.hitValues.first);
     }
   }
 
@@ -49,27 +46,31 @@ class _StreetLayerWidgetState extends State<StreetLayerWidget> {
     final Color freeColor = colors.outline;
     final Color borderColor = colors.surface;
 
+    final List<Polyline<Street>> polylines = [
+      for (final Street street in widget.streets)
+        for (final line in street.lines)
+          Polyline<Street>(
+            points: line,
+            hitValue: street,
+            color: street.ownerColor == null
+                ? freeColor
+                : AppColors.fromHex(street.ownerColor!),
+            strokeWidth: street.hasOwner
+                ? MapConfig.ownedStreetWidth
+                : MapConfig.freeStreetWidth,
+            borderColor: borderColor,
+            borderStrokeWidth: MapConfig.streetBorderWidth,
+          ),
+    ];
+    if (widget.onStreetTap == null) {
+      return PolylineLayer<Street>(polylines: polylines);
+    }
     return GestureDetector(
       behavior: HitTestBehavior.deferToChild,
       onTap: _onTap,
       child: PolylineLayer<Street>(
         hitNotifier: _hitNotifier,
-        polylines: [
-          for (final Street street in widget.streets)
-            for (final line in street.lines)
-              Polyline<Street>(
-                points: line,
-                hitValue: street,
-                color: street.ownerColor == null
-                    ? freeColor
-                    : AppColors.fromHex(street.ownerColor!),
-                strokeWidth: street.hasOwner
-                    ? MapConfig.ownedStreetWidth
-                    : MapConfig.freeStreetWidth,
-                borderColor: borderColor,
-                borderStrokeWidth: MapConfig.streetBorderWidth,
-              ),
-        ],
+        polylines: polylines,
       ),
     );
   }

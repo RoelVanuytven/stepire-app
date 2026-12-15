@@ -171,5 +171,36 @@ void main() {
         expect(requests, hasLength(2));
       },
     );
+
+    test(
+      'pauzeren zet GPS en tijd stil; hervatten telt de sprong niet',
+      () async {
+        final FakeLocationService location = FakeLocationService();
+        final RecordWalkViewModel vm = viewModelWith(location);
+
+        await vm.start();
+        location.emitTrackPoint(point(5.1700, 0));
+        location.emitTrackPoint(point(5.1714, 60));
+        await pumpEventQueue();
+        now = start.add(const Duration(seconds: 60));
+        vm.pause();
+        expect(vm.status, RecordStatus.paused);
+        expect(location.isTracking, isFalse);
+        now = start.add(const Duration(minutes: 10));
+        expect(vm.elapsed, const Duration(seconds: 60));
+
+        vm.resume();
+        expect(vm.status, RecordStatus.recording);
+        location.emitTrackPoint(point(5.1800, 600));
+        location.emitTrackPoint(point(5.1814, 660));
+        await pumpEventQueue();
+        now = start.add(const Duration(minutes: 11));
+
+        expect(vm.distanceMeters, closeTo(194, 4));
+        expect(vm.elapsed, const Duration(seconds: 120));
+        await vm.stop();
+        expect(vm.status, RecordStatus.saved);
+      },
+    );
   });
 }

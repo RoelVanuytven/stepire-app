@@ -49,8 +49,8 @@ class WalkStatsWidget extends StatelessWidget {
           Expanded(
             child: StatWidget(
               icon: Icons.emoji_events_outlined,
-              value: '$shownPoints',
-              label: 'punten',
+              value: isLive ? '±$shownPoints' : '$shownPoints',
+              label: isLive ? 'punten (schatting)' : 'punten',
             ),
           ),
       ],
