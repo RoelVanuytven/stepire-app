@@ -1,0 +1,13 @@
+# Configuratie voor gitleaks (workflow Security). Standaardregels + uitzonderingen voor vaste
+# testwaarden: die zijn bewust geen echte geheimen.
+title = "Stepire app"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Testwaarden en voorbeeldbestanden"
+paths = [
+  '''(^|/)test/''',
+  '''\.env\.example$''',
+]
