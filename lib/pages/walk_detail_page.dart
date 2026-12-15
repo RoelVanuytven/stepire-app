@@ -3,6 +3,7 @@ import 'package:stepire_app/models/walk.dart';
 import 'package:stepire_app/pages/edit_walk_page.dart';
 import 'package:stepire_app/services/api_exception.dart';
 import 'package:stepire_app/services/map_service.dart';
+import 'package:stepire_app/services/share_service.dart';
 import 'package:stepire_app/services/walk_service.dart';
 import 'package:stepire_app/viewmodels/walk_detail_view_model.dart';
 import 'package:stepire_app/viewmodels/walk_streets_view_model.dart';
@@ -97,6 +98,11 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
             title: Text(walk?.name ?? 'Wandeling'),
             actions: [
               if (walk != null) ...[
+                IconButton(
+                  tooltip: 'Delen',
+                  icon: const Icon(Icons.share_outlined),
+                  onPressed: () => ShareService().shareWalk(walk),
+                ),
                 IconButton(
                   tooltip: 'Aanpassen',
                   icon: const Icon(Icons.edit_outlined),

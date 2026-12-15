@@ -11,6 +11,10 @@ import '../helpers/test_data.dart';
 
 /// Start het profielscherm met een ingelogde speler.
 Future<(FakeBackend, AuthViewModel)> pumpProfile(WidgetTester tester) async {
+  // Hoog scherm: het hele profiel past erop, zonder scrollen.
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   final FakeBackend backend = FakeBackend.happy();
   backend.storage.token = 'het-token';
   backend.storage.player = testPlayer;
@@ -34,13 +38,25 @@ void main() {
     expect(find.text('3210'), findsOneWidget);
   });
 
+  testWidgets('toont je rijk per gemeente en werkt het profiel bij', (
+    tester,
+  ) async {
+    final (FakeBackend backend, _) = await pumpProfile(tester);
+
+    expect(find.text('Jouw rijk per gemeente'), findsOneWidget);
+    expect(find.text('Balen'), findsOneWidget);
+    expect(find.text('6,8 km · 3,4%'), findsOneWidget);
+    expect(find.text('5,6 km'), findsOneWidget);
+    expect(backend.requests, contains('GET /map/municipalities'));
+    expect(backend.requests, contains('GET /players/me'));
+  });
+
   testWidgets(
     'account verwijderen vraagt eerst bevestiging; annuleren doet niets',
     (tester) async {
       final (FakeBackend backend, AuthViewModel viewModel) = await pumpProfile(
         tester,
       );
-
       await tester.tap(find.text('Account verwijderen'));
       await tester.pumpAndSettle();
       expect(find.text('Account verwijderen?'), findsOneWidget);
@@ -59,7 +75,6 @@ void main() {
     final (FakeBackend backend, AuthViewModel viewModel) = await pumpProfile(
       tester,
     );
-
     await tester.tap(find.text('Account verwijderen'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Verwijderen'));
@@ -77,7 +92,6 @@ void main() {
     final (FakeBackend backend, AuthViewModel viewModel) = await pumpProfile(
       tester,
     );
-
     await tester.tap(find.text('Uitloggen'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Uitloggen'));
@@ -92,7 +106,6 @@ void main() {
     tester,
   ) async {
     final (FakeBackend backend, _) = await pumpProfile(tester);
-
     await tester.tap(find.text('Profiel aanpassen'));
     await tester.pumpAndSettle();
     expect(find.byType(EditProfilePage), findsOneWidget);

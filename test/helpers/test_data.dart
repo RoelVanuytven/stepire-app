@@ -1,3 +1,4 @@
+import 'package:stepire_app/models/municipality_empire.dart';
 import 'package:stepire_app/models/player.dart';
 
 /// Vaste voorbeeldgegevens voor de tests.
@@ -8,13 +9,19 @@ const Player testPlayer = Player(
   color: '#C4552D',
   empireMeters: 12400,
   points: 3210,
+  empireByMunicipality: [
+    MunicipalityEmpire(municipalityId: 'balen', empireMeters: 6800),
+    MunicipalityEmpire(municipalityId: 'mol', empireMeters: 5600),
+  ],
 );
 
 /// Het profiel zoals de backend het als JSON stuurt.
 const String testPlayerJson =
     '{"playerId":"11111111-2222-3333-4444-555555555555",'
     '"playerName":"StapGraaf42","email":"stap@example.com",'
-    '"color":"#C4552D","empireMeters":12400,"points":3210}';
+    '"color":"#C4552D","empireMeters":12400,"points":3210,'
+    '"empireByMunicipality":[{"municipalityId":"balen","empireMeters":6800},'
+    '{"municipalityId":"mol","empireMeters":5600}]}';
 
 /// Het antwoord van de backend na registreren of inloggen.
 const String testSessionJson = '{"token":"het-token","player":$testPlayerJson}';
@@ -22,6 +29,7 @@ const String testSessionJson = '{"token":"het-token","player":$testPlayerJson}';
 /// Twee gemeenten zoals `GET /map/municipalities` ze stuurt.
 const String testMunicipalitiesJson =
     '[{"municipalityId":"balen","name":"Balen","center":[5.17,51.17],'
+    '"totalLengthMeters":200000,'
     '"districts":[{"districtId":"balen-balen","name":"Balen"},'
     '{"districtId":"balen-olmen","name":"Olmen"}]},'
     '{"municipalityId":"mol","name":"Mol","center":[5.11,51.19],'
@@ -45,8 +53,11 @@ const String testWalkJson =
     '"startedAt":"2026-12-14T17:00:00Z","endedAt":"2026-12-14T17:42:00Z",'
     '"status":"SCORED","distanceMeters":2300,"points":184,"weatherBonus":"NONE",'
     '"streets":[{"streetId":"balen-olmen-kerkstraat","name":"Kerkstraat",'
-    '"points":50,"conquered":true},{"streetId":"balen-olmen-molenweg",'
-    '"name":"Molenweg","points":34,"conquered":false}],'
+    '"points":50,"conquered":true,"coveragePercent":100},'
+    '{"streetId":"balen-olmen-molenweg",'
+    '"name":"Molenweg","points":34,"conquered":false,"coveragePercent":35}],'
+    '"breakdown":{"basePoints":80,"fullStreetPoints":12,"discoveryPoints":92,'
+    '"weatherPoints":0},'
     '"track":[[5.170,51.170],[5.171,51.171],[5.172,51.171]]}';
 
 /// Een wandeling waarvan de punten nog berekend worden.

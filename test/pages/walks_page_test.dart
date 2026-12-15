@@ -139,8 +139,9 @@ void main() {
       expect(find.widgetWithText(AppBar, 'Resultaat'), findsOneWidget);
       expect(find.text('+184 punten'), findsOneWidget);
       expect(find.text('Je veroverde 1 straat!'), findsOneWidget);
-      expect(find.text('Veroverd!'), findsOneWidget);
+      expect(find.text('Veroverd! · 100% gewandeld'), findsOneWidget);
 
+      await tester.scrollUntilVisible(find.text('Klaar'), 200);
       await tester.tap(find.text('Klaar'));
       await settle(tester);
 

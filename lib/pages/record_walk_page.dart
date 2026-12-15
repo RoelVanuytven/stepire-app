@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/widgets/game_events_scope_widget.dart';
+import 'package:stepire_app/viewmodels/game_events_view_model.dart';
+import 'package:stepire_app/viewmodels/auth_view_model.dart';
+import 'package:stepire_app/services/geolocator_location_service.dart';
+import 'package:stepire_app/services/api_exception.dart';
+import 'package:stepire_app/services/battery_service.dart';
+import 'package:stepire_app/services/api_client.dart';
+import 'package:stepire_app/models/walk.dart';
 import 'package:stepire_app/widgets/weather_now_chip_widget.dart';
-import 'package:stepire_app/widgets/current_street_widget.dart';
 import 'package:stepire_app/viewmodels/weather_now_view_model.dart';
 import 'package:stepire_app/viewmodels/walk_streets_view_model.dart';
 import 'package:stepire_app/services/weather_service.dart';
@@ -13,9 +20,8 @@ import 'package:stepire_app/viewmodels/record_status.dart';
 import 'package:stepire_app/viewmodels/record_walk_view_model.dart';
 import 'package:stepire_app/widgets/auth_scope_widget.dart';
 import 'package:stepire_app/widgets/confirm_dialog_widget.dart';
-import 'package:stepire_app/widgets/record_controls_widget.dart';
+import 'package:stepire_app/widgets/record_panel_widget.dart';
 import 'package:stepire_app/widgets/track_map_widget.dart';
-import 'package:stepire_app/widgets/walk_stats_widget.dart';
 
 /// Scherm Wandeling opnemen: kaart met je spoor, tijd en afstand, en de knop
 /// Start/Stoppen. Na het bewaren komt het resultaat in de plaats van dit
@@ -27,6 +33,7 @@ class RecordWalkPage extends StatefulWidget {
     required this.locationService,
     this.mapService,
     this.weatherService,
+    this.batteryService,
   });
 
   /// Om de wandeling te bewaren.
@@ -40,6 +47,39 @@ class RecordWalkPage extends StatefulWidget {
 
   /// Voor de weerbonus van nu (optioneel).
   final WeatherService? weatherService;
+
+  /// Om te vragen de batterijoptimalisatie uit te zetten (optioneel).
+  final BatteryService? batteryService;
+
+  /// Opent het opnamescherm met de diensten van de ingelogde speler. Na het
+  /// bewaren worden de kaart, de wandelingen en je profiel bijgewerkt.
+  static Future<Walk?> open(
+    BuildContext context, {
+    LocationService? locationService,
+  }) async {
+    final AuthViewModel auth = AuthScopeWidget.read(context);
+    final GameEventsViewModel? events = GameEventsScopeWidget.maybeOf(context);
+    final ApiClient apiClient = auth.apiClient;
+    final Walk? saved = await Navigator.of(context).push<Walk>(
+      MaterialPageRoute(
+        builder: (_) => RecordWalkPage(
+          walkService: WalkService(apiClient: apiClient),
+          locationService: locationService ?? GeolocatorLocationService(),
+          mapService: MapService(apiClient: apiClient),
+          weatherService: WeatherService(apiClient: apiClient),
+          batteryService: BatteryService(),
+        ),
+      ),
+    );
+    if (saved == null) return null;
+    events?.notifyWalkSaved();
+    try {
+      await auth.refreshProfile();
+    } on ApiException {
+      // Geen verbinding: het profiel wordt later bijgewerkt.
+    }
+    return saved;
+  }
 
   @override
   State<RecordWalkPage> createState() => _RecordWalkPageState();
@@ -83,6 +123,25 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
   }
 
   /// Terug tijdens een opname: eerst vragen of de wandeling weg mag.
+  /// Bij de eerste start: vragen of Stepire zonder batterijoptimalisatie
+  /// mag werken, zodat de opname blijft lopen met het scherm uit.
+  Future<void> _start() async {
+    final BatteryService? battery = widget.batteryService;
+    if (battery != null && await battery.shouldAsk() && mounted) {
+      final bool open = await ConfirmDialogWidget.show(
+        context,
+        title: 'Opname met het scherm uit',
+        message:
+            'Je gsm kan Stepire stilleggen om batterij te sparen. Zet de '
+            'batterijoptimalisatie voor Stepire uit, dan blijft je wandeling '
+            'lopen in je zak.',
+        confirmLabel: 'Naar instellingen',
+      );
+      if (open) await battery.openSettings();
+    }
+    if (mounted) await _viewModel.start();
+  }
+
   Future<void> _confirmLeave() async {
     final NavigatorState navigator = Navigator.of(context);
     final bool leave = await ConfirmDialogWidget.show(
@@ -120,7 +179,7 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
                   Expanded(child: _map(vm)),
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: _panel(vm),
+                    child: RecordPanelWidget(viewModel: vm, onStart: _start),
                   ),
                 ],
               ),
@@ -145,53 +204,6 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
           top: AppSpacing.sm,
           left: AppSpacing.sm,
           child: WeatherNowChipWidget(weather: vm.weather?.weather),
-        ),
-      ],
-    );
-  }
-
-  Widget _panel(RecordWalkViewModel vm) {
-    final bool isActive =
-        vm.status == RecordStatus.recording || vm.status == RecordStatus.paused;
-    return Column(
-      children: [
-        if (vm.errorMessage != null) ...[
-          Text(
-            vm.errorMessage!,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        if (isActive && vm.streets?.currentStreet != null) ...[
-          CurrentStreetWidget(
-            street: vm.streets!.currentStreet,
-            percent: vm.streets!.currentCoveragePercent,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
-        WalkStatsWidget(
-          duration: vm.elapsed,
-          distanceMeters: vm.distanceMeters,
-          points: isActive ? vm.estimatedPoints : null,
-          isLive: true,
-        ),
-        if (vm.status == RecordStatus.paused) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Gepauzeerd: je spoor en tijd staan stil.',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ],
-        const SizedBox(height: AppSpacing.lg),
-        RecordControlsWidget(
-          status: vm.status,
-          canRetrySave: vm.pointCount >= 2,
-          onStart: vm.start,
-          onStop: vm.stop,
-          onRetrySave: vm.save,
-          onPause: vm.pause,
-          onResume: vm.resume,
         ),
       ],
     );

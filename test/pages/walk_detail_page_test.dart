@@ -74,7 +74,8 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Avondwandeling'), findsOneWidget);
     expect(find.text('2,3 km'), findsOneWidget);
     expect(find.text('42 min'), findsOneWidget);
-    expect(find.text('184'), findsOneWidget);
+    expect(find.text('184'), findsWidgets);
+    expect(find.text('Zo verdiende je je punten'), findsOneWidget);
     expect(find.text('Mooi weer'), findsOneWidget);
     expect(find.text('Kerkstraat'), findsOneWidget);
     expect(find.text('Molenweg'), findsOneWidget);

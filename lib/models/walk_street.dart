@@ -5,6 +5,7 @@ class WalkStreet {
     required this.name,
     required this.points,
     required this.conquered,
+    this.coveragePercent,
   });
 
   /// API -> app.
@@ -14,6 +15,7 @@ class WalkStreet {
       name: json['name'] as String,
       points: (json['points'] as num?)?.toInt() ?? 0,
       conquered: json['conquered'] as bool? ?? false,
+      coveragePercent: (json['coveragePercent'] as num?)?.toInt(),
     );
   }
 
@@ -28,4 +30,8 @@ class WalkStreet {
 
   /// `true` als de speler door deze wandeling eigenaar werd.
   final bool conquered;
+
+  /// Hoeveel procent van de straat je deze wandeling wandelde, of null bij
+  /// oudere wandelingen.
+  final int? coveragePercent;
 }

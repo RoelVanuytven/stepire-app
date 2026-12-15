@@ -4,6 +4,7 @@ import 'package:stepire_app/config/formatters.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/models/walk.dart';
 import 'package:stepire_app/models/weather_bonus.dart';
+import 'package:stepire_app/widgets/points_breakdown_widget.dart';
 import 'package:stepire_app/widgets/street_result_tile_widget.dart';
 import 'package:stepire_app/widgets/track_map_widget.dart';
 import 'package:stepire_app/widgets/walk_stats_widget.dart';
@@ -56,6 +57,10 @@ class WalkDetailsWidget extends StatelessWidget {
               if (walk.weatherBonus != WeatherBonus.none) ...[
                 const SizedBox(height: AppSpacing.sm),
                 WeatherBonusChipWidget(bonus: walk.weatherBonus),
+              ],
+              if (walk.breakdown != null && !walk.isPending) ...[
+                const SizedBox(height: AppSpacing.lg),
+                PointsBreakdownWidget(breakdown: walk.breakdown!),
               ],
               if (walk.isPending) ...[
                 const SizedBox(height: AppSpacing.lg),

@@ -1,14 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:stepire_app/config/api_config.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/player.dart';
 import 'package:stepire_app/pages/edit_profile_page.dart';
 import 'package:stepire_app/services/api_exception.dart';
+import 'package:stepire_app/services/map_service.dart';
 import 'package:stepire_app/services/status_service.dart';
 import 'package:stepire_app/viewmodels/auth_view_model.dart';
+import 'package:stepire_app/viewmodels/empire_view_model.dart';
 import 'package:stepire_app/widgets/auth_scope_widget.dart';
 import 'package:stepire_app/widgets/backend_status_widget.dart';
 import 'package:stepire_app/widgets/confirm_dialog_widget.dart';
+import 'package:stepire_app/widgets/empire_shares_widget.dart';
 import 'package:stepire_app/widgets/loading_widget.dart';
 import 'package:stepire_app/widgets/profile_actions_widget.dart';
 import 'package:stepire_app/widgets/profile_header_widget.dart';
@@ -27,6 +32,34 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   bool _isDeleting = false;
+  EmpireViewModel? _empire;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_empire == null) {
+      final AuthViewModel auth = AuthScopeWidget.read(context);
+      _empire = EmpireViewModel(
+        mapService: MapService(apiClient: auth.apiClient),
+      )..load();
+      // Het bewaarde profiel kan oud zijn: stil bijwerken.
+      unawaited(_refreshSilently(auth));
+    }
+  }
+
+  @override
+  void dispose() {
+    _empire?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refreshSilently(AuthViewModel auth) async {
+    try {
+      await auth.refreshProfile();
+    } on ApiException {
+      // Geen verbinding: het bewaarde profiel blijft staan.
+    }
+  }
 
   Future<void> _refresh() async {
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
@@ -104,6 +137,16 @@ class _ProfilePageState extends State<ProfilePage> {
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   children: [
                     ProfileHeaderWidget(player: player),
+                    const SizedBox(height: AppSpacing.lg),
+                    ListenableBuilder(
+                      listenable: _empire!,
+                      builder: (context, _) => EmpireSharesWidget(
+                        shares: _empire!.sharesFor(player.empireByMunicipality),
+                        isLoading: _empire!.isLoading,
+                        errorMessage: _empire!.errorMessage,
+                        onRetry: _empire!.load,
+                      ),
+                    ),
                     const SizedBox(height: AppSpacing.lg),
                     ProfileActionsWidget(
                       onEdit: () => _openEdit(player),

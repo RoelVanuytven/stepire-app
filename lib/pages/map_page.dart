@@ -2,6 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:stepire_app/widgets/weather_now_chip_widget.dart';
+import 'package:stepire_app/viewmodels/weather_now_view_model.dart';
+import 'package:stepire_app/services/weather_service.dart';
+import 'package:stepire_app/pages/record_walk_page.dart';
+import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/pages/rankings_page.dart';
 import 'package:stepire_app/services/geolocator_location_service.dart';
@@ -35,6 +40,7 @@ class MapPage extends StatefulWidget {
 class _MapPageState extends State<MapPage> {
   final MapController _mapController = MapController();
   MapViewModel? _viewModel;
+  WeatherNowViewModel? _weather;
   GameEventsViewModel? _events;
 
   @override
@@ -48,11 +54,23 @@ class _MapPageState extends State<MapPage> {
         mapService: MapService(apiClient: auth.apiClient),
         locationService: widget.locationService ?? GeolocatorLocationService(),
       );
+      _weather = WeatherNowViewModel(
+        weatherService: WeatherService(apiClient: auth.apiClient),
+      );
+      _viewModel!.addListener(_onMapChanged);
       unawaited(_viewModel!.start());
       // Na een wandeling: de straten opnieuw laden, met de nieuwe kleuren.
       _events = GameEventsScopeWidget.maybeOf(context)
         ?..addListener(_onWalkSaved);
     }
+  }
+
+  /// Zodra de kaart weet waar je bent: het weer daar ophalen (hoogstens om
+  /// de 10 minuten, dat regelt het viewmodel).
+  void _onMapChanged() {
+    final MapViewModel viewModel = _viewModel!;
+    if (viewModel.status != MapStatus.ready) return;
+    unawaited(_weather?.update(viewModel.playerPosition ?? viewModel.center));
   }
 
   void _onWalkSaved() {
@@ -62,7 +80,9 @@ class _MapPageState extends State<MapPage> {
   @override
   void dispose() {
     _events?.removeListener(_onWalkSaved);
+    _viewModel?.removeListener(_onMapChanged);
     _viewModel?.dispose();
+    _weather?.dispose();
     _mapController.dispose();
     super.dispose();
   }
@@ -79,7 +99,26 @@ class _MapPageState extends State<MapPage> {
     final MapViewModel viewModel = _viewModel!;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kaart')),
+      appBar: AppBar(
+        title: const Text('Kaart'),
+        actions: [
+          ListenableBuilder(
+            listenable: _weather!,
+            builder: (context, _) =>
+                WeatherNowChipWidget(weather: _weather!.weather),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => RecordWalkPage.open(
+          context,
+          locationService: widget.locationService,
+        ),
+        icon: const Icon(Icons.directions_walk),
+        label: const Text('Start wandeling'),
+      ),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: viewModel,

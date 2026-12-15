@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/walk.dart';
 import 'package:stepire_app/models/weather_bonus.dart';
+import 'package:stepire_app/services/share_service.dart';
+import 'package:stepire_app/widgets/points_breakdown_widget.dart';
 import 'package:stepire_app/widgets/primary_button_widget.dart';
 import 'package:stepire_app/widgets/street_result_tile_widget.dart';
 import 'package:stepire_app/widgets/walk_stats_widget.dart';
@@ -9,10 +11,13 @@ import 'package:stepire_app/widgets/weather_bonus_chip_widget.dart';
 
 /// Scherm Resultaat: wat de wandeling opleverde, net na het bewaren.
 class WalkResultPage extends StatelessWidget {
-  const WalkResultPage({super.key, required this.walk});
+  const WalkResultPage({super.key, required this.walk, this.shareService});
 
   /// De bewaarde wandeling.
   final Walk walk;
+
+  /// Om de wandeling te delen (in tests een nagemaakte).
+  final ShareService? shareService;
 
   @override
   Widget build(BuildContext context) {
@@ -46,10 +51,20 @@ class WalkResultPage extends StatelessWidget {
               distanceMeters: walk.distanceMeters,
               points: walk.isPending ? null : walk.points,
             ),
+            if (walk.breakdown != null && !walk.isPending) ...[
+              const SizedBox(height: AppSpacing.lg),
+              PointsBreakdownWidget(breakdown: walk.breakdown!),
+            ],
             const SizedBox(height: AppSpacing.lg),
             for (final street in walk.streets)
               StreetResultTileWidget(street: street),
             const SizedBox(height: AppSpacing.xl),
+            OutlinedButton.icon(
+              onPressed: () => (shareService ?? ShareService()).shareWalk(walk),
+              icon: const Icon(Icons.share),
+              label: const Text('Deel je wandeling'),
+            ),
+            const SizedBox(height: AppSpacing.md),
             PrimaryButtonWidget(
               label: 'Klaar',
               onPressed: () => Navigator.of(context).pop(),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/walk.dart';
@@ -6,11 +8,11 @@ import 'package:stepire_app/pages/walk_detail_page.dart';
 import 'package:stepire_app/services/geolocator_location_service.dart';
 import 'package:stepire_app/services/location_service.dart';
 import 'package:stepire_app/services/walk_service.dart';
-import 'package:stepire_app/services/weather_service.dart';
 import 'package:stepire_app/services/map_service.dart';
 import 'package:stepire_app/services/api_client.dart';
 import 'package:stepire_app/viewmodels/walks_view_model.dart';
 import 'package:stepire_app/widgets/auth_scope_widget.dart';
+import 'package:stepire_app/viewmodels/game_events_view_model.dart';
 import 'package:stepire_app/widgets/game_events_scope_widget.dart';
 import 'package:stepire_app/widgets/loading_widget.dart';
 import 'package:stepire_app/widgets/message_widget.dart';
@@ -33,7 +35,7 @@ class WalksPage extends StatefulWidget {
 class _WalksPageState extends State<WalksPage> {
   late WalkService _walkService;
   late MapService _mapService;
-  late WeatherService _weatherService;
+  GameEventsViewModel? _events;
   late LocationService _locationService;
   WalksViewModel? _viewModel;
 
@@ -44,7 +46,10 @@ class _WalksPageState extends State<WalksPage> {
       final ApiClient apiClient = AuthScopeWidget.read(context).apiClient;
       _walkService = WalkService(apiClient: apiClient);
       _mapService = MapService(apiClient: apiClient);
-      _weatherService = WeatherService(apiClient: apiClient);
+      // Na elke bewaarde wandeling (ook gestart vanop de kaart): lijst
+      // opnieuw laden.
+      _events = GameEventsScopeWidget.maybeOf(context)
+        ?..addListener(_onWalkSaved);
       _locationService = widget.locationService ?? GeolocatorLocationService();
       _viewModel = WalksViewModel(walkService: _walkService)..load();
     }
@@ -52,24 +57,17 @@ class _WalksPageState extends State<WalksPage> {
 
   @override
   void dispose() {
+    _events?.removeListener(_onWalkSaved);
     _viewModel?.dispose();
     super.dispose();
   }
 
+  void _onWalkSaved() {
+    unawaited(_viewModel?.load());
+  }
+
   Future<void> _record() async {
-    final Walk? saved = await Navigator.of(context).push<Walk>(
-      MaterialPageRoute(
-        builder: (_) => RecordWalkPage(
-          walkService: _walkService,
-          locationService: _locationService,
-          mapService: _mapService,
-          weatherService: _weatherService,
-        ),
-      ),
-    );
-    if (saved == null || !mounted) return;
-    GameEventsScopeWidget.maybeOf(context)?.notifyWalkSaved();
-    await _viewModel!.load();
+    await RecordWalkPage.open(context, locationService: _locationService);
   }
 
   Future<void> _open(Walk walk) async {
