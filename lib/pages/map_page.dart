@@ -144,6 +144,7 @@ class _MapPageState extends State<MapPage> {
       context,
       locationService: widget.locationService,
       plannedRoute: loop?.line ?? const [],
+      plannedLoop: loop,
     );
     _loops?.clear();
   }

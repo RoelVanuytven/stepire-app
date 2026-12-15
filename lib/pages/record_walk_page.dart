@@ -31,6 +31,8 @@ import 'package:stepire_app/widgets/auth_scope_widget.dart';
 import 'package:stepire_app/widgets/battery_prompt_widget.dart';
 import 'package:stepire_app/widgets/confirm_dialog_widget.dart';
 import 'package:stepire_app/widgets/record_panel_widget.dart';
+import 'package:stepire_app/widgets/voice_guide_bar_widget.dart';
+import 'package:stepire_app/models/planned_loop.dart';
 
 /// Scherm Wandeling opnemen: kaart met je spoor, tijd en afstand, en de knop
 /// Start/Stoppen. Na het bewaren komt het resultaat in de plaats van dit
@@ -46,6 +48,7 @@ class RecordWalkPage extends StatefulWidget {
     this.groupWalk,
     this.groupWalkService,
     this.plannedRoute = const [],
+    this.plannedLoop,
     this.privacyZone,
   });
 
@@ -73,6 +76,9 @@ class RecordWalkPage extends StatefulWidget {
   /// De lus die je koos in de lusplanner, of leeg.
   final List<LatLng> plannedRoute;
 
+  /// Dezelfde lus met de afslagen voor de gesproken route, of null.
+  final PlannedLoop? plannedLoop;
+
   /// Punten in deze zone gaan niet naar de server, of null.
   final PrivacyZone? privacyZone;
 
@@ -83,6 +89,7 @@ class RecordWalkPage extends StatefulWidget {
     LocationService? locationService,
     GroupWalk? groupWalk,
     List<LatLng> plannedRoute = const [],
+    PlannedLoop? plannedLoop,
   }) async {
     final AuthViewModel auth = AuthScopeWidget.read(context);
     final GameEventsViewModel? events = GameEventsScopeWidget.maybeOf(context);
@@ -106,6 +113,7 @@ class RecordWalkPage extends StatefulWidget {
           groupWalk: groupWalk,
           groupWalkService: GroupWalkService(apiClient: apiClient),
           plannedRoute: plannedRoute,
+          plannedLoop: plannedLoop,
           privacyZone: zone,
         ),
       ),
@@ -231,6 +239,7 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
                       plannedRoute: widget.plannedRoute,
                     ),
                   ),
+                  VoiceGuideBarWidget(viewModel: vm, loop: widget.plannedLoop),
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     child: RecordPanelWidget(viewModel: vm, onStart: _start),
