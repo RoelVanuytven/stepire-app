@@ -156,6 +156,46 @@ void main() {
     expect(storage.player, isNull);
   });
 
+  test('logout meldt eerst de gsm af, met het token nog geldig', () async {
+    final InMemoryTokenStorage storage = InMemoryTokenStorage(
+      token: 'het-token',
+      player: testPlayer,
+    );
+    final AuthViewModel viewModel = viewModelWith(
+      (request) async => http.Response(testPlayerJson, 200),
+      storage,
+    );
+    await viewModel.restoreSession();
+    final List<String?> tokens = [];
+    viewModel.beforeLogout = () async => tokens.add(storage.token);
+
+    await viewModel.logout();
+    await viewModel.logout();
+
+    expect(tokens, ['het-token']);
+    expect(storage.token, isNull);
+  });
+
+  test('een geweigerd token logt uit zonder de gsm af te melden', () async {
+    final InMemoryTokenStorage storage = InMemoryTokenStorage(
+      token: 'het-token',
+      player: testPlayer,
+    );
+    final AuthViewModel viewModel = viewModelWith(
+      (request) async => http.Response(testPlayerJson, 200),
+      storage,
+    );
+    await viewModel.restoreSession();
+    int calls = 0;
+    viewModel.beforeLogout = () async => calls++;
+
+    viewModel.handleUnauthorized();
+    await pumpEventQueue();
+
+    expect(calls, 0);
+    expect(viewModel.status, AuthStatus.signedOut);
+  });
+
   test('deleteAccount verwijdert op de backend en logt uit', () async {
     final List<String> calls = [];
     final InMemoryTokenStorage storage = InMemoryTokenStorage(

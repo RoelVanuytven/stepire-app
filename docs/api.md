@@ -34,6 +34,8 @@ De app praat enkel met de API-gateway van
 | `WeatherService` | GET | `/weather/bonus?lat=&lon=` | Kaart en Opnemen (weer van nu) |
 | `NotificationService` | GET | `/notifications` | Meldingen |
 | | POST | `/notifications/read` | Meldingen (alles gelezen) |
+| `PushService` | POST | `/notifications/devices` | Na het inloggen (gsm aanmelden voor push) |
+| | DELETE | `/notifications/devices/{token}` | Vlak voor het uitloggen |
 | `TreasureService` | GET | `/treasure?lat=&lon=` | Kaart (schatkist van vandaag) |
 | `GroupService` | GET | `/groups?q=&mine=` | Groepen (zoeken, mijn groepen) |
 | | POST | `/groups` | Groep maken |
@@ -52,5 +54,5 @@ De app praat enkel met de API-gateway van
 | | GET | `/weather/radar` | Kaart → Radar |
 | | POST | `/players/report` | Rankings → lang drukken op een speler (naam melden) |
 
-Samen alle 38 endpoints van de gateway. In tests vervangt `FakeBackend`
+Samen alle 40 endpoints van de gateway. In tests vervangt `FakeBackend`
 (`test/helpers/test_app.dart`) de server: geen netwerk nodig.

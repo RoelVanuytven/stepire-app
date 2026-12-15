@@ -69,6 +69,11 @@ jobs:
     env:
       API_BASE_URL: https://152-70-59-254.sslip.io
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      # Pushmeldingen: gegevens van het Firebase-project (geheimen van de repo). Zonder staat push uit.
+      FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+      FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+      FIREBASE_SENDER_ID: ${{ secrets.FIREBASE_SENDER_ID }}
+      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -99,7 +104,11 @@ jobs:
 
       - name: Build release APK for the online server
         run: |
-          flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL"
+          flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
+            --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID" \
+            --dart-define=FIREBASE_SENDER_ID="$FIREBASE_SENDER_ID" \
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
           cp build/app/outputs/flutter-apk/app-release.apk stepire-test.apk
 
       - name: Publish on the release page test-apk
