@@ -44,3 +44,6 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 node_modules/
+
+# CI: waarden voor --dart-define-from-file (bevat Firebase-gegevens), nooit in Git
+defines.json

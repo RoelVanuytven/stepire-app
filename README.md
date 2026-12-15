@@ -220,6 +220,27 @@ bestand op de releasepagina [test-apk](https://github.com/RoelVanuytven/stepire-
 Een nieuwere versie installeren: zolang er geen vaste sleutel is (geheim `ANDROID_KEYSTORE_BASE64`),
 eerst de oude app verwijderen.
 
+### Updates naar de gsm
+
+De app werkt zichzelf bij, ook als de speler daar niet aan denkt:
+
+| Wat veranderde                                        | Hoe het op de gsm komt                                                                                                                                                                                                                                                            | Geheimen nodig                                       |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Enkel Dart-code (bijna alles)                         | **Shorebird-patch**: de CI maakt een patch, de app haalt die bij het starten op en gebruikt ze vanaf de volgende start. Niemand moet iets doen                                                                                                                                    | `SHOREBIRD_TOKEN` + `shorebird.yaml` + vaste sleutel |
+| Native code, plugins, rechten, assets, Flutter-versie | **Nieuwe APK** + `version.json` op de releasepagina. De app ziet bij het starten en bij het terugkeren dat er een nieuwere build is en toont het scherm _Nieuwe versie nodig_ (niet over te slaan): downloaden met %, nakijken met SHA-256, dan het installatiescherm van Android | vaste sleutel                                        |
+
+- De CI beslist zelf: een patch tenzij Shorebird weigert (code 70 = native code of assets
+  veranderd), dan een nieuwe APK. Buildnummer = nummer van de CI-run.
+- `version.json`: `build`, `minBuild` (oudere builds moeten bijwerken), `name`, `apkUrl`, `sha256`,
+  `shorebird`. Enkel gepubliceerd met de vaste sleutel, anders kan de nieuwe APK niet over de oude.
+- Code: `UpdateConfig`, `AppUpdateService` (+ `OtaApkInstallService` met het pakket `ota_update`),
+  `AppUpdateViewModel`, `UpdateGateWidget`, `UpdatePage`. Een lokale build (`APP_BUILD` = 0) kijkt
+  niet.
+- De eerste keer vraagt Android of Stepire apps mag installeren (_Toestaan van deze bron_).
+- Shorebird eenmalig instellen: geheim `SHOREBIRD_TOKEN` (API-sleutel van console.shorebird.dev),
+  dan de workflow _Shorebird init_ starten en `shorebird.yaml` (+ asset in `pubspec.yaml`) via een
+  pull request toevoegen.
+
 Met de hand kan hetzelfde: `flutter build apk --release --dart-define=API_BASE_URL=https://152-70-59-254.sslip.io`
 en het bestand `build/app/outputs/flutter-apk/app-release.apk` naar je gsm kopiëren.
 
