@@ -1,27 +1,28 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:stepire_app/viewmodels/group_walk_view_model.dart';
-import 'package:stepire_app/services/group_walk_service.dart';
-import 'package:stepire_app/services/deep_link_service.dart';
 import 'package:stepire_app/pages/group_walk_page.dart';
-import 'package:stepire_app/widgets/auth_scope_widget.dart';
-import 'package:stepire_app/viewmodels/walk_queue_view_model.dart';
-import 'package:stepire_app/services/walk_service.dart';
-import 'package:stepire_app/services/walk_queue.dart';
-import 'package:stepire_app/services/offline_services.dart';
 import 'package:stepire_app/pages/groups_page.dart';
 import 'package:stepire_app/pages/map_page.dart';
 import 'package:stepire_app/pages/profile_page.dart';
 import 'package:stepire_app/pages/rankings_page.dart';
 import 'package:stepire_app/pages/walks_page.dart';
+import 'package:stepire_app/services/deep_link_service.dart';
+import 'package:stepire_app/services/group_walk_service.dart';
+import 'package:stepire_app/services/offline_services.dart';
+import 'package:stepire_app/services/walk_queue.dart';
+import 'package:stepire_app/services/walk_service.dart';
 import 'package:stepire_app/viewmodels/game_events_view_model.dart';
+import 'package:stepire_app/viewmodels/group_walk_view_model.dart';
+import 'package:stepire_app/viewmodels/walk_queue_view_model.dart';
+import 'package:stepire_app/widgets/auth_scope_widget.dart';
 import 'package:stepire_app/widgets/game_events_scope_widget.dart';
 
 /// De schil van de app: de navigatiebalk onderaan met de vijf hoofdschermen.
 ///
 /// [IndexedStack] houdt elk scherm in leven, zodat je bij het wisselen niet
-/// telkens opnieuw moet laden of je scrollpositie verliest.
+/// telkens opnieuw moet laden of je scrollpositie verliest. Daardoor wordt het
+/// Profiel maar één keer opgebouwd: het profiel laadt daarom opnieuw bij het
+/// openen van het tabblad Profiel en na elke bewaarde wandeling.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -30,6 +31,9 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  /// Plaats van Profiel in de navigatiebalk.
+  static const int _profileIndex = 4;
+
   int _selectedIndex = 0;
 
   /// Gebeurtenissen tussen de schermen (na een wandeling laadt de kaart opnieuw).
@@ -41,6 +45,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    _events.addListener(_refreshProfile);
     // QR-code van een groepswandeling gescand met de camera: meteen meedoen.
     _linkSubscription = _deepLinks.links.listen(_openLink);
     unawaited(
@@ -87,6 +92,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    _events.removeListener(_refreshProfile);
     _events.dispose();
     _queue?.dispose();
     unawaited(_linkSubscription?.cancel());
@@ -103,9 +109,16 @@ class _HomePageState extends State<HomePage> {
   ];
 
   void _onDestinationSelected(int index) {
+    if (index == _profileIndex) _refreshProfile();
     setState(() {
       _selectedIndex = index;
     });
+  }
+
+  /// Rijk en punten stil opnieuw ophalen (na een wandeling of bij het openen
+  /// van Profiel). Een fout laat het laatst bekende profiel staan.
+  void _refreshProfile() {
+    unawaited(AuthScopeWidget.read(context).refreshProfileQuietly());
   }
 
   @override

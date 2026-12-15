@@ -115,6 +115,19 @@ class AuthViewModel extends ChangeNotifier {
     _setSignedIn(player);
   }
 
+  /// Haalt het profiel stil opnieuw op: zonder netwerk of bij een fout blijft
+  /// het laatst bekende profiel staan. Gebruikt bij het openen van het
+  /// tabblad Profiel en na een bewaarde wandeling, zodat rijk en punten
+  /// nooit op een oude stand (bv. 0) blijven hangen.
+  Future<void> refreshProfileQuietly() async {
+    if (_status != AuthStatus.signedIn) return;
+    try {
+      await refreshProfile();
+    } on ApiException {
+      // Geen verbinding of server bezet: het bewaarde profiel blijft staan.
+    }
+  }
+
   /// Past spelersnaam en/of kleur aan.
   Future<void> updateProfile({String? playerName, String? color}) async {
     final Player player = await _authService.updateMe(
