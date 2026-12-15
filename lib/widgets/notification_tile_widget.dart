@@ -21,6 +21,12 @@ class NotificationTileWidget extends StatelessWidget {
       NotificationType.shieldEarned => (Icons.shield, colors.secondary),
       NotificationType.shieldUsed => (Icons.shield_outlined, colors.secondary),
       NotificationType.treasureFound => (Icons.redeem, colors.secondary),
+      NotificationType.jubileeTomorrow => (Icons.cake, colors.secondary),
+      NotificationType.storyApproved => (Icons.menu_book, colors.primary),
+      NotificationType.storyRejected => (
+        Icons.menu_book_outlined,
+        colors.outline,
+      ),
       NotificationType.other => (Icons.notifications_none, colors.outline),
     };
     return ListTile(

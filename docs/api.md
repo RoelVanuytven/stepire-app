@@ -23,6 +23,8 @@ De app praat enkel met de API-gateway van
 | | GET | `/map/streets?bbox=` | Kaart (per vak van ±1 km, in ringen) |
 | | GET | `/map/loops?lat=&lon=&km=` | Kaart → Lusplanner |
 | | GET | `/map/municipalities/{id}/streets` | Profiel → Offline (Download mijn gemeente) |
+| `StoryService` | GET | `/map/streets/{id}/story` | Kaart → straat → Straatverhaal |
+| | POST | `/map/streets/{id}/story-suggestions` | Straatverhaal → Stel het voor |
 | `WalkService` | POST | `/walks` | Opnemen → Stoppen (zonder netwerk: wachtrij) |
 | | GET | `/walks?q=&sort=` | Wandelingen (zoeken, sorteren) |
 | | GET | `/walks/{id}` | Wandeling (detail met spoor) |
@@ -50,5 +52,5 @@ De app praat enkel met de API-gateway van
 | | GET | `/weather/radar` | Kaart → Radar |
 | | POST | `/players/report` | Rankings → lang drukken op een speler (naam melden) |
 
-Samen alle 36 endpoints van de gateway. In tests vervangt `FakeBackend`
+Samen alle 38 endpoints van de gateway. In tests vervangt `FakeBackend`
 (`test/helpers/test_app.dart`) de server: geen netwerk nodig.

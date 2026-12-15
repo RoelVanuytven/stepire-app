@@ -9,6 +9,7 @@ class PointsBreakdown {
     this.treasurePoints = 0,
     this.groupPoints = 0,
     this.goldenPoints = 0,
+    this.birthdayPoints = 0,
   });
 
   /// Leest `breakdown` uit het antwoord van de server.
@@ -22,6 +23,7 @@ class PointsBreakdown {
       treasurePoints: read('treasurePoints'),
       groupPoints: read('groupPoints'),
       goldenPoints: read('goldenPoints'),
+      birthdayPoints: read('birthdayPoints'),
     );
   }
 
@@ -46,6 +48,9 @@ class PointsBreakdown {
   /// Extra voor een gouden straat (x3).
   final int goldenPoints;
 
+  /// Extra voor een jarige straat (x3, x5 bij een rond jubileum).
+  final int birthdayPoints;
+
   /// Alle punten samen.
   int get total =>
       basePoints +
@@ -54,5 +59,6 @@ class PointsBreakdown {
       weatherPoints +
       treasurePoints +
       groupPoints +
-      goldenPoints;
+      goldenPoints +
+      birthdayPoints;
 }

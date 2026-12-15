@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/street.dart';
+import 'package:stepire_app/widgets/birthday_chip_widget.dart';
 import 'package:stepire_app/widgets/player_avatar_widget.dart';
 import 'package:stepire_app/widgets/stat_widget.dart';
 
@@ -13,6 +14,7 @@ class StreetInfoWidget extends StatelessWidget {
     required this.street,
     required this.districtName,
     this.onShowRanking,
+    this.onShowStory,
   });
 
   /// De straat.
@@ -24,12 +26,16 @@ class StreetInfoWidget extends StatelessWidget {
   /// Opent de ranking van de straat; `null` = geen knop.
   final VoidCallback? onShowRanking;
 
+  /// Opent het straatverhaal; `null` = geen knop.
+  final VoidCallback? onShowStory;
+
   /// Toont de straat in een paneel onderaan het scherm.
   static Future<void> show(
     BuildContext context, {
     required Street street,
     String? districtName,
     VoidCallback? onShowRanking,
+    VoidCallback? onShowStory,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -42,6 +48,12 @@ class StreetInfoWidget extends StatelessWidget {
             : () {
                 Navigator.of(sheetContext).pop();
                 onShowRanking();
+              },
+        onShowStory: onShowStory == null
+            ? null
+            : () {
+                Navigator.of(sheetContext).pop();
+                onShowStory();
               },
       ),
     );
@@ -72,6 +84,14 @@ class StreetInfoWidget extends StatelessWidget {
               Chip(
                 avatar: Icon(Icons.star, color: theme.colorScheme.secondary),
                 label: const Text('Gouden straat vandaag: x3 punten'),
+              ),
+            ],
+            if (street.birthday != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              BirthdayChipWidget(birthday: street.birthday!),
+              Text(
+                street.birthday!.description,
+                style: theme.textTheme.bodyMedium,
               ),
             ],
             const SizedBox(height: AppSpacing.lg),
@@ -110,6 +130,14 @@ class StreetInfoWidget extends StatelessWidget {
                 ),
               ],
             ),
+            if (onShowStory != null) ...[
+              const SizedBox(height: AppSpacing.lg),
+              OutlinedButton.icon(
+                onPressed: onShowStory,
+                icon: const Icon(Icons.menu_book_outlined),
+                label: const Text('Straatverhaal'),
+              ),
+            ],
             if (onShowRanking != null) ...[
               const SizedBox(height: AppSpacing.lg),
               OutlinedButton.icon(

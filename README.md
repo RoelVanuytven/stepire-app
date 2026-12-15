@@ -12,7 +12,7 @@ Groepsproject voor _Advanced Programming Topics & Mobile Development_ (Thomas Mo
 ## Schermen
 
 Onderaan een `NavigationBar` met vijf hoofdschermen; detail- en formulierschermen openen met een
-`AppBar` en terugknop. Samen 18 schermen.
+`AppBar` en terugknop. Samen 20 schermen.
 
 | Scherm                         | Wat                                                                                                                                                                                                                  |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,7 +26,9 @@ Onderaan een `NavigationBar` met vijf hoofdschermen; detail- en formulierscherme
 | Wandeling, Wandeling aanpassen | Detail met spoor en straten; naam en notitie aanpassen; verwijderen met bevestiging                                                                                                                                  |
 | Groep, Groep maken/aanpassen   | Leden, aansluiten, verlaten, aanpassen en verwijderen (eigenaar, met bevestiging), _Start groepswandeling_                                                                                                           |
 | Groepswandeling                | QR-code en code van 6 tekens, wie wandelt mee en wie is aanwezig                                                                                                                                                     |
-| Meldingen                      | Straat verloren, schild verdiend of gebruikt, schatkist gevonden                                                                                                                                                     |
+| Meldingen                      | Straat verloren, schild verdiend of gebruikt, schatkist gevonden, jubileum morgen, voorstel goed- of afgekeurd                                                                                                       |
+| Straatverhaal                  | Naar wie of wat de straat genoemd is (OpenStreetMap, Wikidata, Wikipedia), jarige dagen (x3, x5 bij een rond jubileum); op slot tot je de straat wandelde; zonder verhaal: _Stel het voor_ of MapComplete            |
+| Verhaal voorstellen            | Formulier: genoemd naar (verplicht), Wikidata-id en uitleg; een beheerder keurt goed (badge Geschiedschrijver)                                                                                                       |
 | Welkom, Registreren, Inloggen  | Eerste schermen; registreren met validatie en de 13+-vraag                                                                                                                                                           |
 
 ## Snel starten
@@ -162,7 +164,11 @@ WalksPage ── WalksViewModel (lijst, zoeken na 300 ms, sorteren, vier toestan
   de kaart (+50).
 - **Lusplanner**: kies 2, 4 of 6 km; de backend stelt hoogstens 3 lussen voor met de verwachte
   punten. De gekozen lus staat op de kaart en loopt mee tijdens het opnemen.
-- **Could-items**: 9 badges met vordering, gouden straten (x3, elke dag andere), rankings
+- **Straatverhalen en jarige straten**: knop _Straatverhaal_ bij een straat op de kaart; een
+  taart op de kaart bij een straat die vandaag jarig is (x3, bij 100, 150, 200 … jaar x5, ook
+  tijdens het opnemen); links naar Wikipedia en MapComplete openen in de browser (`LinkService`,
+  url_launcher).
+- **Could-items**: 10 badges met vordering, gouden straten (x3, elke dag andere), rankings
   per provincie en land, het radarbeeld op de kaart, een privacyzone van 200 m rond je huis
   (enkel op de gsm), een spelersnaam melden en een QR-link die de app meteen opent
   (`stepire://groepswandeling/<code>`).

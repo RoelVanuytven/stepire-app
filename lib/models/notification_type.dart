@@ -15,6 +15,15 @@ enum NotificationType {
   /// Schatkist gevonden.
   treasureFound('TREASURE_FOUND'),
 
+  /// Morgen een rond jubileum in je gemeente (x5).
+  jubileeTomorrow('JUBILEE_TOMORROW'),
+
+  /// Je voorstel voor een straatverhaal is goedgekeurd.
+  storyApproved('STORY_APPROVED'),
+
+  /// Je voorstel voor een straatverhaal is afgekeurd.
+  storyRejected('STORY_REJECTED'),
+
   /// Een soort die deze versie van de app nog niet kent.
   other('');
 
