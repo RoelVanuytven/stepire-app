@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/ranking_entry.dart';
+import 'package:stepire_app/models/ranking_type.dart';
 import 'package:stepire_app/widgets/ranking_podium_widget.dart';
 import 'package:stepire_app/widgets/ranking_tile_widget.dart';
 
@@ -10,6 +11,7 @@ class RankingListWidget extends StatelessWidget {
     super.key,
     required this.entries,
     required this.onRefresh,
+    this.type = RankingType.empire,
     this.onReport,
   });
 
@@ -18,6 +20,9 @@ class RankingListWidget extends StatelessWidget {
 
   /// Laadt de ranking opnieuw.
   final Future<void> Function() onRefresh;
+
+  /// Waarop de ranking sorteert: dat toont het podium en elke lijn eerst.
+  final RankingType type;
 
   /// Een spelersnaam melden (lang drukken op een lijn).
   final ValueChanged<RankingEntry>? onReport;
@@ -44,13 +49,18 @@ class RankingListWidget extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
         itemBuilder: (context, index) {
           if (!_hasPodium) {
-            return RankingTileWidget(entry: entries[index], onReport: onReport);
+            return RankingTileWidget(
+              entry: entries[index],
+              type: type,
+              onReport: onReport,
+            );
           }
           if (index == 0) {
-            return RankingPodiumWidget(top: entries.sublist(0, 3));
+            return RankingPodiumWidget(top: entries.sublist(0, 3), type: type);
           }
           return RankingTileWidget(
             entry: entries[index + 2],
+            type: type,
             onReport: onReport,
           );
         },

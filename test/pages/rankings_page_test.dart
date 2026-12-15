@@ -127,6 +127,10 @@ void main() {
     expect(find.byType(RankingPodiumWidget), findsOneWidget);
     expect(find.text('Fien'), findsOneWidget);
     expect(find.text('StapGraaf42 (jij)'), findsOneWidget);
+    // Op rijk staat het rijk onder de naam, de punten kleiner eronder.
+    expect(find.text('4,1 km rijk'), findsOneWidget);
+    expect(find.text('980 punten'), findsOneWidget);
+    expect(find.text('400 m rijk · 120 punten'), findsOneWidget);
     expect(find.byType(RankingTileWidget), findsOneWidget);
     expect(find.text('Mieke_W'), findsOneWidget);
   });

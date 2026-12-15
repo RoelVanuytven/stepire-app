@@ -1,23 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/ranking_entry.dart';
+import 'package:stepire_app/models/ranking_type.dart';
 import 'package:stepire_app/widgets/player_avatar_widget.dart';
 
 /// Podium voor de top 3 van een ranking: nummer 1 in het midden en het
-/// hoogst, nummer 2 links, nummer 3 rechts.
+/// hoogst, nummer 2 links, nummer 3 rechts. Onder elke naam staat eerst de
+/// waarde waarop gesorteerd wordt (rijk of punten), kleiner de andere.
 class RankingPodiumWidget extends StatelessWidget {
-  const RankingPodiumWidget({super.key, required this.top});
+  const RankingPodiumWidget({
+    super.key,
+    required this.top,
+    this.type = RankingType.empire,
+  });
 
   /// De eerste drie van de ranking, in volgorde.
   final List<RankingEntry> top;
+
+  /// Waarop de ranking sorteert.
+  final RankingType type;
 
   @override
   Widget build(BuildContext context) {
     assert(top.length == 3, 'Een podium heeft drie spelers.');
     return Semantics(
       label:
-          'Podium: 1 ${top[0].playerName}, 2 ${top[1].playerName}, '
-          '3 ${top[2].playerName}',
+          'Podium op ${type.label.toLowerCase()}: '
+          '1 ${top[0].playerName}, ${top[0].labelsFor(type).first}; '
+          '2 ${top[1].playerName}, ${top[1].labelsFor(type).first}; '
+          '3 ${top[2].playerName}, ${top[2].labelsFor(type).first}',
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Row(
@@ -38,6 +49,7 @@ class RankingPodiumWidget extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
     final bool isFirst = entry.rank == 1;
+    final List<String> labels = entry.labelsFor(type);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -55,9 +67,17 @@ class RankingPodiumWidget extends StatelessWidget {
         Text(
           entry.isMe ? '${entry.playerName} (jij)' : entry.playerName,
           style: theme.textTheme.titleSmall,
+          textAlign: TextAlign.center,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        Text('${entry.points} punten', style: theme.textTheme.bodySmall),
+        Text(labels.first, style: theme.textTheme.labelLarge),
+        Text(
+          labels.last,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
         const SizedBox(height: AppSpacing.xs),
         Container(
           height: height,
