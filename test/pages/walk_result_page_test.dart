@@ -42,4 +42,31 @@ void main() {
 
     expect(shared.single, contains('184 punten'));
   });
+
+  testWidgets('een wandeling in de wachtrij: uitleg, niet delen', (
+    tester,
+  ) async {
+    final Walk walk = Walk.queued(
+      startedAt: DateTime(2026, 12, 15, 9),
+      endedAt: DateTime(2026, 12, 15, 9, 40),
+      distanceMeters: 2300,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: WalkResultPage(walk: walk),
+      ),
+    );
+
+    expect(find.text('Wandeling bewaard'), findsOneWidget);
+    expect(
+      find.text(
+        'Zonder netwerk bewaard op je gsm. Je wandeling wordt vanzelf '
+        'verstuurd zodra je weer netwerk hebt.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Deel je wandeling'), findsNothing);
+  });
 }

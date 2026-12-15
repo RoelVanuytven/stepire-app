@@ -19,7 +19,27 @@ class Walk {
     this.track = const [],
     this.breakdown,
     this.groupSize,
+    this.isQueued = false,
   });
+
+  /// Een wandeling die zonder netwerk in de wachtrij op de gsm staat.
+  factory Walk.queued({
+    required DateTime startedAt,
+    required DateTime endedAt,
+    required int distanceMeters,
+    String? name,
+  }) {
+    return Walk(
+      walkId: 'wachtrij-${startedAt.toUtc().toIso8601String()}',
+      name: name == null || name.trim().isEmpty ? 'Wandeling (wachtrij)' : name,
+      startedAt: startedAt,
+      endedAt: endedAt,
+      isPending: true,
+      isQueued: true,
+      distanceMeters: distanceMeters,
+      points: 0,
+    );
+  }
 
   /// API -> app. Het spoor komt binnen als `[lon, lat]`-punten en is leeg in
   /// de lijst (enkel bij één wandeling).
@@ -88,6 +108,9 @@ class Walk {
 
   /// Aantal aanwezigen bij een groepswandeling (jij meegeteld), of null.
   final int? groupSize;
+
+  /// Zonder netwerk bewaard: staat nog in de wachtrij op de gsm.
+  final bool isQueued;
 
   /// Hoe lang de wandeling duurde.
   Duration get duration => endedAt.difference(startedAt);

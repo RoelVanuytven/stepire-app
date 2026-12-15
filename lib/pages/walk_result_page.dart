@@ -59,12 +59,15 @@ class WalkResultPage extends StatelessWidget {
             for (final street in walk.streets)
               StreetResultTileWidget(street: street),
             const SizedBox(height: AppSpacing.xl),
-            OutlinedButton.icon(
-              onPressed: () => (shareService ?? ShareService()).shareWalk(walk),
-              icon: const Icon(Icons.share),
-              label: const Text('Deel je wandeling'),
-            ),
-            const SizedBox(height: AppSpacing.md),
+            if (!walk.isQueued) ...[
+              OutlinedButton.icon(
+                onPressed: () =>
+                    (shareService ?? ShareService()).shareWalk(walk),
+                icon: const Icon(Icons.share),
+                label: const Text('Deel je wandeling'),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
             PrimaryButtonWidget(
               label: 'Klaar',
               onPressed: () => Navigator.of(context).pop(),
@@ -76,6 +79,10 @@ class WalkResultPage extends StatelessWidget {
   }
 
   String _summary(int conquered) {
+    if (walk.isQueued) {
+      return 'Zonder netwerk bewaard op je gsm. Je wandeling wordt vanzelf '
+          'verstuurd zodra je weer netwerk hebt.';
+    }
     if (walk.isPending) {
       return 'De server berekent je punten zo dadelijk. Je ziet ze straks bij '
           'je wandelingen.';

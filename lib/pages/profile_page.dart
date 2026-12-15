@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:stepire_app/widgets/offline_card_widget.dart';
+import 'package:stepire_app/viewmodels/offline_view_model.dart';
+import 'package:stepire_app/services/offline_services.dart';
+import 'package:stepire_app/services/offline_map_store.dart';
 import 'package:stepire_app/config/api_config.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/player.dart';
@@ -34,6 +38,7 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   bool _isDeleting = false;
   EmpireViewModel? _empire;
+  OfflineViewModel? _offline;
 
   @override
   void didChangeDependencies() {
@@ -43,6 +48,13 @@ class _ProfilePageState extends State<ProfilePage> {
       _empire = EmpireViewModel(
         mapService: MapService(apiClient: auth.apiClient),
       )..load();
+      final OfflineMapStore? store = OfflineServices.map;
+      if (store != null) {
+        _offline = OfflineViewModel(
+          mapService: MapService(apiClient: auth.apiClient, offline: store),
+          store: store,
+        )..load();
+      }
       // Het bewaarde profiel kan oud zijn: stil bijwerken.
       unawaited(_refreshSilently(auth));
     }
@@ -51,6 +63,7 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void dispose() {
     _empire?.dispose();
+    _offline?.dispose();
     super.dispose();
   }
 
@@ -153,6 +166,10 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
+                    if (_offline != null) ...[
+                      OfflineCardWidget(viewModel: _offline!),
+                      const SizedBox(height: AppSpacing.lg),
+                    ],
                     ProfileActionsWidget(
                       onEdit: () => _openEdit(player),
                       onLogout: _logout,

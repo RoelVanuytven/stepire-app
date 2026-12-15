@@ -29,6 +29,9 @@ class WalksViewModel extends ChangeNotifier {
   /// De wandelingen zoals de backend ze gaf.
   List<Walk> walks = const [];
 
+  /// Wandelingen in de wachtrij op de gsm (zonder netwerk bewaard).
+  int queuedCount = 0;
+
   /// `true` terwijl de lijst geladen wordt.
   bool isLoading = true;
 
@@ -65,6 +68,7 @@ class WalksViewModel extends ChangeNotifier {
       if (request != _requestNumber) return;
       errorMessage = error.message;
     }
+    queuedCount = await _walkService.queuedCount();
     isLoading = false;
     _notify();
   }

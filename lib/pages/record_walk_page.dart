@@ -16,6 +16,7 @@ import 'package:stepire_app/viewmodels/weather_now_view_model.dart';
 import 'package:stepire_app/viewmodels/walk_streets_view_model.dart';
 import 'package:stepire_app/services/weather_service.dart';
 import 'package:stepire_app/services/map_service.dart';
+import 'package:stepire_app/services/offline_services.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/pages/walk_result_page.dart';
 import 'package:stepire_app/services/location_service.dart';
@@ -80,9 +81,15 @@ class RecordWalkPage extends StatefulWidget {
     final Walk? saved = await Navigator.of(context).push<Walk>(
       MaterialPageRoute(
         builder: (_) => RecordWalkPage(
-          walkService: WalkService(apiClient: apiClient),
+          walkService: WalkService(
+            apiClient: apiClient,
+            queue: OfflineServices.queue,
+          ),
           locationService: locationService ?? GeolocatorLocationService(),
-          mapService: MapService(apiClient: apiClient),
+          mapService: MapService(
+            apiClient: apiClient,
+            offline: OfflineServices.map,
+          ),
           weatherService: WeatherService(apiClient: apiClient),
           batteryService: BatteryService(),
           groupWalk: groupWalk,

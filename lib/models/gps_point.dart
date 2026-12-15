@@ -7,6 +7,16 @@ class GpsPoint {
     required this.accuracyMeters,
   });
 
+  /// Leest een punt terug (wachtrij op de gsm).
+  factory GpsPoint.fromJson(Map<String, dynamic> json) {
+    return GpsPoint(
+      lat: (json['lat'] as num).toDouble(),
+      lon: (json['lon'] as num).toDouble(),
+      time: DateTime.parse(json['time'] as String),
+      accuracyMeters: (json['accuracyMeters'] as num?)?.toDouble() ?? 0,
+    );
+  }
+
   /// Breedtegraad.
   final double lat;
 
