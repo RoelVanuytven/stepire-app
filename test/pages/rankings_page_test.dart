@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:stepire_app/models/ranking_level.dart';
 import 'package:stepire_app/pages/rankings_page.dart';
 import 'package:stepire_app/viewmodels/auth_view_model.dart';
 import 'package:stepire_app/widgets/ranking_podium_widget.dart';
