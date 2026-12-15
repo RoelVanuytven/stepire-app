@@ -26,6 +26,15 @@ class Formatters {
     return '${(meters / 1000).toStringAsFixed(1).replaceAll('.', ',')} km';
   }
 
+  /// `4` of `3,7`: een getal met hoogstens één decimaal, met een komma.
+  static String decimal(num value) {
+    final String text = value.toStringAsFixed(1);
+    final String trimmed = text.endsWith('.0')
+        ? text.substring(0, text.length - 2)
+        : text;
+    return trimmed.replaceAll('.', ',');
+  }
+
   /// `0:42` (minuten:seconden) of `1:05:09` (uren:minuten:seconden).
   static String clock(Duration duration) {
     final String minutes = duration.inMinutes.remainder(60).toString();

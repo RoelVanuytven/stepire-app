@@ -21,7 +21,7 @@ De app praat enkel met de API-gateway van
 | | DELETE | `/players/me` | Profiel → Account verwijderen |
 | `MapService` | GET | `/map/municipalities` | Kaart, Profiel (rijk per gemeente) |
 | | GET | `/map/streets?bbox=` | Kaart (per vak van ±1 km, in ringen) |
-| | GET | `/map/loops?lat=&lon=&km=` | Kaart → Lusplanner |
+| | GET | `/map/loops?lat=&lon=&km=` of `&minPoints=` | Kaart → Plan een lus (afstand of punten) |
 | | GET | `/map/municipalities/{id}/streets` | Profiel → Offline (Download mijn gemeente) |
 | `StoryService` | GET | `/map/streets/{id}/story` | Kaart → straat → Straatverhaal |
 | | POST | `/map/streets/{id}/story-suggestions` | Straatverhaal → Stel het voor |
