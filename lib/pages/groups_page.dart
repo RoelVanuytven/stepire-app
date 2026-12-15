@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/widgets/join_group_walk_dialog_widget.dart';
+import 'package:stepire_app/viewmodels/group_walk_view_model.dart';
+import 'package:stepire_app/services/group_walk_service.dart';
+import 'package:stepire_app/pages/group_walk_page.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/group.dart';
 import 'package:stepire_app/pages/group_detail_page.dart';
@@ -52,6 +56,29 @@ class _GroupsPageState extends State<GroupsPage> {
     await _open(created);
   }
 
+  /// "Ik wandel mee": code typen, meedoen en het scherm van de
+  /// groepswandeling openen.
+  Future<void> _joinWalk() async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final NavigatorState navigator = Navigator.of(context);
+    final String? code = await JoinGroupWalkDialogWidget.show(context);
+    if (code == null || !mounted) return;
+    final GroupWalkViewModel walk = GroupWalkViewModel(
+      groupWalkService: GroupWalkService(
+        apiClient: AuthScopeWidget.read(context).apiClient,
+      ),
+    );
+    if (!await walk.join(code)) {
+      messenger.showSnackBar(SnackBar(content: Text(walk.errorMessage ?? '')));
+      walk.dispose();
+      return;
+    }
+    await navigator.push<void>(
+      MaterialPageRoute(builder: (_) => GroupWalkPage(viewModel: walk)),
+    );
+    if (mounted) await _viewModel!.load();
+  }
+
   Future<void> _open(Group group) async {
     await Navigator.of(context).push<bool>(
       MaterialPageRoute(
@@ -68,7 +95,16 @@ class _GroupsPageState extends State<GroupsPage> {
   Widget build(BuildContext context) {
     final GroupsViewModel vm = _viewModel!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Groepen')),
+      appBar: AppBar(
+        title: const Text('Groepen'),
+        actions: [
+          TextButton.icon(
+            onPressed: _joinWalk,
+            icon: const Icon(Icons.qr_code_2),
+            label: const Text('Ik wandel mee'),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: null,
         onPressed: _create,

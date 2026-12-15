@@ -3,7 +3,7 @@ import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/points_breakdown.dart';
 
 /// De opbouw van je punten: wandelen, volle straten, nieuwe straten en de
-/// weerbonus en de schatkist. Delen zonder punten worden niet getoond
+/// weerbonus, de groepsbonus en de schatkist. Delen zonder punten worden niet getoond
 /// (behalve wandelen).
 class PointsBreakdownWidget extends StatelessWidget {
   const PointsBreakdownWidget({super.key, required this.breakdown});
@@ -36,6 +36,8 @@ class PointsBreakdownWidget extends StatelessWidget {
               _row(context, 'Nieuwe straten (x2)', breakdown.discoveryPoints),
             if (breakdown.weatherPoints > 0)
               _row(context, 'Weerbonus (x1,5)', breakdown.weatherPoints),
+            if (breakdown.groupPoints > 0)
+              _row(context, 'Groepsbonus', breakdown.groupPoints),
             if (breakdown.treasurePoints > 0)
               _row(context, 'Schatkist', breakdown.treasurePoints),
             const Divider(),

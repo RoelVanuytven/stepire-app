@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/viewmodels/group_walk_pinger.dart';
+import 'package:stepire_app/services/group_walk_service.dart';
+import 'package:stepire_app/models/group_walk.dart';
 import 'package:stepire_app/widgets/game_events_scope_widget.dart';
 import 'package:stepire_app/viewmodels/game_events_view_model.dart';
 import 'package:stepire_app/viewmodels/auth_view_model.dart';
@@ -34,6 +37,8 @@ class RecordWalkPage extends StatefulWidget {
     this.mapService,
     this.weatherService,
     this.batteryService,
+    this.groupWalk,
+    this.groupWalkService,
   });
 
   /// Om de wandeling te bewaren.
@@ -51,11 +56,18 @@ class RecordWalkPage extends StatefulWidget {
   /// Om te vragen de batterijoptimalisatie uit te zetten (optioneel).
   final BatteryService? batteryService;
 
+  /// De groepswandeling waaraan je deelneemt, of null.
+  final GroupWalk? groupWalk;
+
+  /// Om je plaats om de minuut door te geven bij een groepswandeling.
+  final GroupWalkService? groupWalkService;
+
   /// Opent het opnamescherm met de diensten van de ingelogde speler. Na het
   /// bewaren worden de kaart, de wandelingen en je profiel bijgewerkt.
   static Future<Walk?> open(
     BuildContext context, {
     LocationService? locationService,
+    GroupWalk? groupWalk,
   }) async {
     final AuthViewModel auth = AuthScopeWidget.read(context);
     final GameEventsViewModel? events = GameEventsScopeWidget.maybeOf(context);
@@ -68,6 +80,8 @@ class RecordWalkPage extends StatefulWidget {
           mapService: MapService(apiClient: apiClient),
           weatherService: WeatherService(apiClient: apiClient),
           batteryService: BatteryService(),
+          groupWalk: groupWalk,
+          groupWalkService: GroupWalkService(apiClient: apiClient),
         ),
       ),
     );
@@ -95,6 +109,12 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
     weather: widget.weatherService == null
         ? null
         : WeatherNowViewModel(weatherService: widget.weatherService!),
+    groupPinger: widget.groupWalk == null || widget.groupWalkService == null
+        ? null
+        : GroupWalkPinger(
+            groupWalkService: widget.groupWalkService!,
+            groupWalkId: widget.groupWalk!.groupWalkId,
+          ),
   );
 
   @override
@@ -172,7 +192,13 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
             if (!didPop) _confirmLeave();
           },
           child: Scaffold(
-            appBar: AppBar(title: const Text('Wandeling opnemen')),
+            appBar: AppBar(
+              title: Text(
+                widget.groupWalk == null
+                    ? 'Wandeling opnemen'
+                    : 'Groepswandeling',
+              ),
+            ),
             body: SafeArea(
               child: Column(
                 children: [
@@ -203,7 +229,18 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
         Positioned(
           top: AppSpacing.sm,
           left: AppSpacing.sm,
-          child: WeatherNowChipWidget(weather: vm.weather?.weather),
+          right: AppSpacing.sm,
+          child: Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              WeatherNowChipWidget(weather: vm.weather?.weather),
+              if (widget.groupWalk != null)
+                Chip(
+                  avatar: const Icon(Icons.groups),
+                  label: Text('Met ${widget.groupWalk!.groupName}'),
+                ),
+            ],
+          ),
         ),
       ],
     );

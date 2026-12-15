@@ -17,12 +17,14 @@ class WalkService {
     required DateTime endedAt,
     required List<GpsPoint> points,
     String? name,
+    String? groupWalkId,
   }) async {
     final Map<String, dynamic> body = await _apiClient.postJson('/walks', {
       if (name != null && name.trim().isNotEmpty) 'name': name.trim(),
       'startedAt': startedAt.toUtc().toIso8601String(),
       'endedAt': endedAt.toUtc().toIso8601String(),
       'points': points.map((point) => point.toJson()).toList(),
+      'groupWalkId': ?groupWalkId,
     });
     return Walk.fromJson(body);
   }

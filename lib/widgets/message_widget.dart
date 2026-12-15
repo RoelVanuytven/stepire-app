@@ -39,8 +39,9 @@ class MessageWidget extends StatelessWidget {
         ? theme.colorScheme.error
         : theme.colorScheme.primary;
 
+    // Scrollbaar: in een kleine ruimte (bv. onder filters) loopt niets over.
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,

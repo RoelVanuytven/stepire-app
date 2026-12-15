@@ -22,6 +22,10 @@ void main() {
     WidgetTester tester,
     FakeBackend backend,
   ) async {
+    // Een hoog scherm zoals een gsm: filters, podium en lijst passen erop.
+    tester.view.physicalSize = const Size(800, 1300);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     backend.storage.token = 'het-token';
     backend.storage.player = testPlayer;
     final AuthViewModel viewModel = backend.createViewModel();
@@ -131,5 +135,24 @@ void main() {
     expect(find.text('StapGraaf42 (jij)'), findsOneWidget);
     expect(find.byType(RankingTileWidget), findsOneWidget);
     expect(find.text('Mieke_W'), findsOneWidget);
+  });
+
+  testWidgets('tab Verenigingen: maandscore en kaartstand', (tester) async {
+    final FakeBackend backend = await openRankings(tester, FakeBackend.happy());
+
+    await tester.tap(find.text('Verenigingen'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Wandelclub De Wezelaars (jouw club)'), findsOneWidget);
+    expect(find.text('Joggers van Balen'), findsOneWidget);
+
+    await tester.tap(find.text('Kaartstand'));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(
+      backend.requests.where((r) => r == 'GET /groups/rankings'),
+      hasLength(2),
+    );
   });
 }

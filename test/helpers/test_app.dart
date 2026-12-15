@@ -39,6 +39,17 @@ class FakeBackend {
       if (request.url.path.startsWith('/rankings/')) {
         return utf8Response(testRankingJson);
       }
+      if (request.url.path == '/groups/rankings') {
+        return utf8Response(testClubRankingJson);
+      }
+      if (request.url.path.startsWith('/group-walks/') ||
+          request.url.path.endsWith('/walks') &&
+              request.url.path.startsWith('/groups/')) {
+        return request.url.path.endsWith('/ping') ||
+                request.url.path.endsWith('/end')
+            ? http.Response('', 204)
+            : utf8Response(testGroupWalkJson);
+      }
       if (request.url.path == '/groups') {
         return request.method == 'POST'
             ? utf8Response(testOwnGroupJson, 201)
