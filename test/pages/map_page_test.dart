@@ -208,6 +208,35 @@ void main() {
     expect(backend.requests, contains('POST /notifications/read'));
   });
 
+  testWidgets('knop "Plan een lus" op de kaart opent de lusplanner', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final FakeBackend backend = FakeBackend.happy();
+    await openMap(tester, backend, FakeLocationService(position: olmen));
+
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Plan een lus'));
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('4,1 km · ±640 punten'), findsOneWidget);
+    expect(backend.requests, contains('GET /map/loops'));
+
+    // Een lus gekozen: die staat op de kaart met haar eigen startknop, de
+    // knop "Plan een lus" verdwijnt.
+    await tester.tap(find.text('4,1 km · ±640 punten'));
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Lus van 4,1 km · ±640 punten'), findsOneWidget);
+    expect(
+      find.widgetWithText(FloatingActionButton, 'Plan een lus'),
+      findsNothing,
+    );
+  });
+
   testWidgets('lusplanner: lus kiezen en starten met de lus op de kaart', (
     tester,
   ) async {

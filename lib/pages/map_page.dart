@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:stepire_app/widgets/map_actions_widget.dart';
+import 'package:stepire_app/widgets/map_buttons_widget.dart';
 import 'package:stepire_app/viewmodels/radar_view_model.dart';
 import 'package:stepire_app/services/game_service.dart';
 import 'package:stepire_app/widgets/loop_planner_sheet_widget.dart';
@@ -193,10 +194,13 @@ class _MapPageState extends State<MapPage> {
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _startWalk,
-        icon: const Icon(Icons.directions_walk),
-        label: const Text('Start wandeling'),
+      floatingActionButton: ListenableBuilder(
+        listenable: _loops!,
+        builder: (context, _) => MapButtonsWidget(
+          showPlanLoop: _loops!.selected == null,
+          onPlanLoop: _planLoop,
+          onStartWalk: _startWalk,
+        ),
       ),
       body: SafeArea(
         child: ListenableBuilder(
