@@ -11,16 +11,23 @@ Groepsproject voor _Advanced Programming Topics & Mobile Development_ (Thomas Mo
 
 ## Schermen
 
-| Scherm      | Wat                                                                     | Status   |
-| ----------- | ----------------------------------------------------------------------- | -------- |
-| Kaart       | Spelkaart met de straten in de kleur van hun eigenaar                   | klaar    |
-| Wandelingen | Wandeling starten; eigen wandelingen bekijken, aanpassen, verwijderen   | klaar    |
-| Rankings    | Rijk en punten per straat, deelgemeente en gemeente; zoeken en filteren | plakje 5 |
-| Groepen     | Groepen aanmaken, aanpassen, verwijderen, aansluiten                    | plakje 5 |
-| Profiel     | Eigen gegevens, naam en kleur aanpassen, uitloggen, account verwijderen | klaar    |
-| Welkom      | Eerste scherm als je niet ingelogd bent                                 | klaar    |
-| Registreren | Account aanmaken met validatie en de 13+-vraag                          | klaar    |
-| Inloggen    | Inloggen met e-mailadres en wachtwoord                                  | klaar    |
+Onderaan een `NavigationBar` met vijf hoofdschermen; detail- en formulierschermen openen met een
+`AppBar` en terugknop. Samen 18 schermen.
+
+| Scherm                         | Wat                                                                                                                                                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Kaart**                      | Spelkaart met de straten in de kleur van hun eigenaar; straat aantikken = ranking van die straat; weer van nu, schatkist, lusplanner (2, 4 of 6 km), _Start wandeling_ |
+| **Wandelingen**                | Eigen wandelingen: zoeken op naam, sorteren op datum of punten; melding als er wandelingen op netwerk wachten                                                          |
+| **Rankings**                   | Rijk of punten per straat, deelgemeente of gemeente (titels Eigenaar, Baron, Burgemeester), podium top 3, zoeken op spelersnaam; tab _Verenigingen_                    |
+| **Groepen**                    | Groepen zoeken, _Mijn groepen_, groep maken                                                                                                                            |
+| **Profiel**                    | Rijk en punten, rijk per gemeente (%), schild, offline gemeenten, naam en kleur aanpassen, uitloggen, account verwijderen                                              |
+| Opnemen                        | Wandeling opnemen (ook met vergrendeld scherm): straten onder je spoor, huidige straat met %, puntenschatting, pauze, weerbonus, groepswandeling                       |
+| Resultaat                      | Punten met opbouw (basis, volledig, ontdekken, weer, groep, schatkist), veroverde straten, _Deel je wandeling_                                                         |
+| Wandeling, Wandeling aanpassen | Detail met spoor en straten; naam en notitie aanpassen; verwijderen met bevestiging                                                                                    |
+| Groep, Groep maken/aanpassen   | Leden, aansluiten, verlaten, aanpassen en verwijderen (eigenaar, met bevestiging), _Start groepswandeling_                                                             |
+| Groepswandeling                | QR-code en code van 6 tekens, wie wandelt mee en wie is aanwezig                                                                                                       |
+| Meldingen                      | Straat verloren, schild verdiend of gebruikt, schatkist gevonden                                                                                                       |
+| Welkom, Registreren, Inloggen  | Eerste schermen; registreren met validatie en de 13+-vraag                                                                                                             |
 
 ## Snel starten
 
@@ -40,7 +47,8 @@ de emulator). Een ander adres geef je mee bij het starten:
 flutter run --dart-define=API_BASE_URL=http://192.168.0.10:8083
 ```
 
-Tegen de online backend (Oracle Cloud, HTTPS), ook voor een APK op een echte gsm:
+Tegen de online backend (**<https://152-70-59-254.sslip.io>**, Oracle Cloud, HTTPS), ook voor
+een APK op een echte gsm:
 
 ```bash
 flutter run --dart-define=API_BASE_URL=https://152-70-59-254.sslip.io
@@ -60,9 +68,13 @@ lib/
   services/        alle API-aanroepen (ApiClient, ...Service)
   pages/           één scherm per bestand
   widgets/         herbruikbare onderdelen
-  viewmodels/      toestand van een scherm (AuthViewModel, MapViewModel), later zoeken en filteren
+  viewmodels/      toestand van een scherm, zoeken, filteren en sorteren (ChangeNotifier)
 test/              zelfde indeling als lib/ (+ helpers/ met nagemaakte backend en opslag)
+docs/              design system, architectuur, gebruikte API-endpoints
 ```
+
+Meer uitleg: [architectuur](docs/architecture.md) (lagen, stromen, toestanden) en
+[API](docs/api.md) (welke serviceklasse welk endpoint gebruikt; de app gebruikt alle 33).
 
 ## Inloggen
 
@@ -107,8 +119,10 @@ MapPage ── MapViewModel (toestand: uitleg, laden, fout, kaart)
   opgehaald; wie de kaart versleept, laadt enkel de nieuwe vakken bij.
 - **Locatie**: de app legt eerst uit waarom ze de plaats vraagt en toont pas daarna de vraag van
   Android. Weigeren kan: de kaart opent dan op een gemeente.
-- **Eigenaars**: de backend stuurt de kleur van de eigenaar mee per straat. Tot plakje 4 (wandelen
-  en scoren) zijn alle straten vrij.
+- **Eigenaars**: de backend stuurt de kleur van de eigenaar mee per straat; vrije straten zijn
+  dun en in de omlijningskleur van het thema.
+- **Offline**: in Profiel kan je een gemeente downloaden. Zonder netwerk tekenen kaart en
+  opnemen dan de bewaarde straten.
 
 ## Wandelen
 
@@ -129,8 +143,25 @@ WalksPage ── WalksViewModel (lijst, zoeken na 300 ms, sorteren, vier toestan
 - **Geen netwerk bij Stoppen**: de wandeling blijft in de app en kan opnieuw verstuurd worden.
   Antwoordt de score-service niet, dan bewaart de server de wandeling toch en volgen de punten
   later (`isPending`).
-- **Na een wandeling** laadt de kaart opnieuw (`GameEventsViewModel`), zodat veroverde straten
-  meteen kleuren. Het profiel toont rijk en punten uit de score-service.
+- **Na een wandeling** laden de kaart, de lijst en het profiel opnieuw (`GameEventsViewModel`),
+  zodat veroverde straten meteen kleuren en rijk en punten kloppen. Het profiel laadt ook opnieuw
+  bij het openen van het tabblad Profiel.
+- **Zonder netwerk bij Stoppen**: de wandeling gaat in een wachtrij op de gsm (`WalkQueue`) en
+  wordt verstuurd zodra er netwerk is (bij het openen van de app en daarna om de 2 minuten).
+
+## Rankings, groepen en extra's
+
+- **Rankings**: `RankingsViewModel` zoekt (na 300 ms), filtert op niveau en sorteert op rijk of
+  punten; een melding bij geen resultaten. Tab _Verenigingen_: maandscore of kaartstand.
+- **Groepen** (volledige CRUD): maken en aanpassen met validatie, verwijderen en verlaten met
+  bevestiging, aansluiten. De lijst werkt zich bij na elke wijziging.
+- **Groepswandeling**: een lid start, de app toont een QR-code en een code; anderen tikken _Ik
+  wandel mee_. Tijdens het opnemen stuurt `GroupWalkPinger` om de minuut de plaats; samen
+  wandelen geeft x1,2 tot x1,5.
+- **Meldingen, schild, schatkist**: knop op de kaart, schild in Profiel, schatkist op
+  de kaart (+50).
+- **Lusplanner**: kies 2, 4 of 6 km; de backend stelt hoogstens 3 lussen voor met de verwachte
+  punten. De gekozen lus staat op de kaart en loopt mee tijdens het opnemen.
 
 Alle herbruikbare widgets, kleuren, afstanden en vaste patronen staan in het
 [design system](docs/design-system.md).
@@ -167,11 +198,40 @@ eerst de oude app verwijderen.
 Met de hand kan hetzelfde: `flutter build apk --release --dart-define=API_BASE_URL=https://152-70-59-254.sslip.io`
 en het bestand `build/app/outputs/flutter-apk/app-release.apk` naar je gsm kopiëren.
 
+Voor een demo: Grafana (monitoring van de backend) staat op
+<https://152-70-59-254.sslip.io/grafana/> (met login), demodata maak je met `deploy/demo-data.py`
+van de backend.
+
+## Vereisten van de opdracht
+
+| Vereiste                                                            | Waar in de app                                                                            |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Minstens 5 schermen met titel, navigatie                            | 18 schermen, `NavigationBar` met 5 hoofdschermen, `AppBar` overal                         |
+| Eigen API: tonen, toevoegen, aanpassen, verwijderen met bevestiging | wandelingen en groepen (`WalkService`, `GroupService`, `ConfirmDialogWidget`)             |
+| Serviceklassen, serveradres centraal                                | `lib/services/`, `lib/config/api_config.dart`                                             |
+| Modelklassen                                                        | `lib/models/` (`fromJson` / `toJson`, optionele velden)                                   |
+| Formulieren met validatie                                           | registreren, inloggen, profiel, wandeling, groep (`Validators`)                           |
+| Laden, leeg, fouten                                                 | vier toestanden per lijst (`LoadingWidget`, `MessageWidget`)                              |
+| Consistent thema                                                    | Material 3, `AppTheme`, `AppColors`, `AppSpacing`, [design system](docs/design-system.md) |
+| Zoeken + filter of sortering                                        | Rankings (zoeken, niveau, rijk/punten) en Wandelingen (zoeken, datum/punten)              |
+| Aan- en afmelden, backend controleert                               | eigen auth-service met JWT; token in `flutter_secure_storage`                             |
+| models/pages/widgets/services, min. 4 eigen widgets                 | 71 eigen widgets, zie het design system                                                   |
+| Geen geheimen in de app of Git                                      | geen sleutels in de code; gitleaks in de CI                                               |
+| App op een echte gsm, backend gehost                                | testversie hierboven; backend op Oracle Cloud                                             |
+
 ## CI
 
 [`main-flow.yml`](.github/workflows/main-flow.yml) draait bij elke pull request en bij elke push
 naar `main`: analyse, opmaakcontrole, tests en een debug-APK die je bij de run kan downloaden. Na
 een push naar `main` maakt de job `online-apk` ook de testversie voor de gsm (zie hierboven).
+[`security.yml`](.github/workflows/security.yml) zoekt geheimen (gitleaks) en kwetsbare pakketten
+(Trivy op `pubspec.lock`). Dependabot houdt de pakketten en de Actions bij.
+
+## AI-gebruik
+
+Hoe we agentic AI (Claude) gebruikt hebben, staat in het
+[AI-document](https://github.com/RoelVanuytven/stepire-backend/blob/main/docs/Stepire-AI-gebruik.docx)
+in de backend-repo. AI-agents vinden hun afspraken in [AGENTS.md](AGENTS.md).
 
 ## Meewerken
 

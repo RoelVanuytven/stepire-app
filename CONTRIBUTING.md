@@ -7,6 +7,15 @@
 3. Controleer lokaal voor je pusht: `make format`, `make lint`, `make test`.
 4. Open een pull request naar `main`. De CI moet groen zijn voor je merget.
 
+## Branch protection
+
+`main` is een beschermde branch (protected branch) volgens deze afspraak; een regel in de
+GitHub-instellingen is (nog) niet nodig. Er wordt nooit rechtstreeks op `main` gepusht: elke
+wijziging komt via een pull request en wordt pas gemerged als _Flutter analyze, test and build_
+(`main-flow.yml`) en _Secrets scan_ / _Dependency scan_ (`security.yml`) groen zijn. Een review is
+niet verplicht (team van twee); wie merget, kijkt de checks na. Squash-merge: één commit per
+pull request op `main`.
+
 ## Code-afspraken
 
 - `models`: Dart-klassen met `fromJson` / `toJson`.
