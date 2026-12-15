@@ -14,20 +14,20 @@ Groepsproject voor _Advanced Programming Topics & Mobile Development_ (Thomas Mo
 Onderaan een `NavigationBar` met vijf hoofdschermen; detail- en formulierschermen openen met een
 `AppBar` en terugknop. Samen 18 schermen.
 
-| Scherm                         | Wat                                                                                                                                                                    |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Kaart**                      | Spelkaart met de straten in de kleur van hun eigenaar; straat aantikken = ranking van die straat; weer van nu, schatkist, lusplanner (2, 4 of 6 km), _Start wandeling_ |
-| **Wandelingen**                | Eigen wandelingen: zoeken op naam, sorteren op datum of punten; melding als er wandelingen op netwerk wachten                                                          |
-| **Rankings**                   | Rijk of punten per straat, deelgemeente of gemeente (titels Eigenaar, Baron, Burgemeester), podium top 3, zoeken op spelersnaam; tab _Verenigingen_                    |
-| **Groepen**                    | Groepen zoeken, _Mijn groepen_, groep maken                                                                                                                            |
-| **Profiel**                    | Rijk en punten, rijk per gemeente (%), schild, offline gemeenten, naam en kleur aanpassen, uitloggen, account verwijderen                                              |
-| Opnemen                        | Wandeling opnemen (ook met vergrendeld scherm): straten onder je spoor, huidige straat met %, puntenschatting, pauze, weerbonus, groepswandeling                       |
-| Resultaat                      | Punten met opbouw (basis, volledig, ontdekken, weer, groep, schatkist), veroverde straten, _Deel je wandeling_                                                         |
-| Wandeling, Wandeling aanpassen | Detail met spoor en straten; naam en notitie aanpassen; verwijderen met bevestiging                                                                                    |
-| Groep, Groep maken/aanpassen   | Leden, aansluiten, verlaten, aanpassen en verwijderen (eigenaar, met bevestiging), _Start groepswandeling_                                                             |
-| Groepswandeling                | QR-code en code van 6 tekens, wie wandelt mee en wie is aanwezig                                                                                                       |
-| Meldingen                      | Straat verloren, schild verdiend of gebruikt, schatkist gevonden                                                                                                       |
-| Welkom, Registreren, Inloggen  | Eerste schermen; registreren met validatie en de 13+-vraag                                                                                                             |
+| Scherm                         | Wat                                                                                                                                                                                                                  |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Kaart**                      | Spelkaart met de straten in de kleur van hun eigenaar; straat aantikken = ranking van die straat; gouden straten (x3), radar, weer van nu, schatkist, lusplanner (2, 4 of 6 km), _Start wandeling_                   |
+| **Wandelingen**                | Eigen wandelingen: zoeken op naam, sorteren op datum of punten; melding als er wandelingen op netwerk wachten                                                                                                        |
+| **Rankings**                   | Rijk of punten per straat, deelgemeente, gemeente, provincie of land (titels Eigenaar, Baron, Burgemeester, Gouverneur, Koning), podium top 3, lang drukken = naam melden, zoeken op spelersnaam; tab _Verenigingen_ |
+| **Groepen**                    | Groepen zoeken, _Mijn groepen_, groep maken                                                                                                                                                                          |
+| **Profiel**                    | Rijk en punten, rijk per gemeente (%), schild, badges, privacyzone, offline gemeenten, naam en kleur aanpassen, uitloggen, account verwijderen                                                                       |
+| Opnemen                        | Wandeling opnemen (ook met vergrendeld scherm), melding als het toestel niet kan meetellen: straten onder je spoor, huidige straat met %, puntenschatting, pauze, weerbonus, groepswandeling                         |
+| Resultaat                      | Punten met opbouw (basis, volledig, ontdekken, weer, groep, schatkist), veroverde straten, _Deel je wandeling_                                                                                                       |
+| Wandeling, Wandeling aanpassen | Detail met spoor en straten; naam en notitie aanpassen; verwijderen met bevestiging                                                                                                                                  |
+| Groep, Groep maken/aanpassen   | Leden, aansluiten, verlaten, aanpassen en verwijderen (eigenaar, met bevestiging), _Start groepswandeling_                                                                                                           |
+| Groepswandeling                | QR-code en code van 6 tekens, wie wandelt mee en wie is aanwezig                                                                                                                                                     |
+| Meldingen                      | Straat verloren, schild verdiend of gebruikt, schatkist gevonden                                                                                                                                                     |
+| Welkom, Registreren, Inloggen  | Eerste schermen; registreren met validatie en de 13+-vraag                                                                                                                                                           |
 
 ## Snel starten
 
@@ -74,7 +74,7 @@ docs/              design system, architectuur, gebruikte API-endpoints
 ```
 
 Meer uitleg: [architectuur](docs/architecture.md) (lagen, stromen, toestanden) en
-[API](docs/api.md) (welke serviceklasse welk endpoint gebruikt; de app gebruikt alle 33).
+[API](docs/api.md) (welke serviceklasse welk endpoint gebruikt; de app gebruikt alle 36).
 
 ## Inloggen
 
@@ -162,6 +162,10 @@ WalksPage ── WalksViewModel (lijst, zoeken na 300 ms, sorteren, vier toestan
   de kaart (+50).
 - **Lusplanner**: kies 2, 4 of 6 km; de backend stelt hoogstens 3 lussen voor met de verwachte
   punten. De gekozen lus staat op de kaart en loopt mee tijdens het opnemen.
+- **Could-items**: 9 badges met vordering, gouden straten (x3, elke dag andere), rankings
+  per provincie en land, het radarbeeld op de kaart, een privacyzone van 200 m rond je huis
+  (enkel op de gsm), een spelersnaam melden en een QR-link die de app meteen opent
+  (`stepire://groepswandeling/<code>`).
 
 Alle herbruikbare widgets, kleuren, afstanden en vaste patronen staan in het
 [design system](docs/design-system.md).
