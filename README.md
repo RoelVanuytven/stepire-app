@@ -164,6 +164,9 @@ WalksPage ── WalksViewModel (lijst, zoeken na 300 ms, sorteren, vier toestan
   de kaart (+50).
 - **Lusplanner**: kies 2, 4 of 6 km; de backend stelt hoogstens 3 lussen voor met de verwachte
   punten. De gekozen lus staat op de kaart en loopt mee tijdens het opnemen.
+- **Live in de vaste melding**: tijdens het opnemen toont de melding van Android (ook op het
+  vergrendelscherm) je kilometers en de geschatte punten, bv. "2,3 km · ongeveer 184 punten"
+  (kanaal `stepire/recording` in `MainActivity.kt`, `LiveNotificationUpdater`).
 - **Straatverhalen en jarige straten**: knop _Straatverhaal_ bij een straat op de kaart; een
   taart op de kaart bij een straat die vandaag jarig is (x3, bij 100, 150, 200 … jaar x5, ook
   tijdens het opnemen); links naar Wikipedia en MapComplete openen in de browser (`LinkService`,
