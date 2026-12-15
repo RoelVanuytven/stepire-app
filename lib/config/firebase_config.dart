@@ -2,7 +2,8 @@ import 'package:firebase_core/firebase_core.dart';
 
 /// Gegevens van het Firebase-project voor pushmeldingen. Ze komen bij het
 /// bouwen binnen via `--dart-define` (in de CI uit de geheimen van GitHub),
-/// zodat er niets van Firebase in Git staat:
+/// zodat er niets van Firebase in Git staat. In de CI haalt de job online-apk ze
+/// uit het geheim GOOGLE_SERVICES_JSON (de inhoud van google-services.json):
 ///
 /// ```
 /// flutter build apk --dart-define=FIREBASE_API_KEY=... \
