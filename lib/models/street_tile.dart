@@ -13,14 +13,16 @@ class StreetTile {
     required this.streets,
     required this.json,
     required this.fetchedAt,
+    this.etag,
   });
 
   /// Maakt een vak uit het antwoord van `/map/streets` ([json]).
   factory StreetTile.fromServer(
     MapTile tile,
     List<dynamic> json,
-    DateTime fetchedAt,
-  ) {
+    DateTime fetchedAt, {
+    String? etag,
+  }) {
     return StreetTile(
       tile: tile,
       streets: json
@@ -28,6 +30,7 @@ class StreetTile {
           .toList(growable: false),
       json: json,
       fetchedAt: fetchedAt,
+      etag: etag,
     );
   }
 
@@ -40,12 +43,27 @@ class StreetTile {
       stored['fetchedAt'] as String? ?? '',
     );
     if (json is! List<dynamic> || fetchedAt == null) return null;
-    return StreetTile.fromServer(tile, json, fetchedAt);
+    return StreetTile.fromServer(
+      tile,
+      json,
+      fetchedAt,
+      etag: stored['etag'] as String?,
+    );
   }
+
+  /// Hetzelfde vak, opnieuw bevestigd door de server op [at] (antwoord 304).
+  StreetTile confirmedAt(DateTime at) => StreetTile(
+    tile: tile,
+    streets: streets,
+    json: json,
+    fetchedAt: at,
+    etag: etag,
+  );
 
   /// Om op de gsm te bewaren: het antwoord van de server en het tijdstip.
   Map<String, dynamic> toStored() => {
     'fetchedAt': fetchedAt.toIso8601String(),
+    'etag': ?etag,
     'streets': json,
   };
 
@@ -58,6 +76,10 @@ class StreetTile {
   /// Het antwoord van de server, ongewijzigd.
   final List<dynamic> json;
 
-  /// Wanneer de server dit antwoord gaf.
+  /// Wanneer de server dit antwoord gaf (of bevestigde, bij 304).
   final DateTime fetchedAt;
+
+  /// De ETag van de server (sinds 0.18.0), om bij het verversen enkel te
+  /// vragen of er iets veranderd is.
+  final String? etag;
 }
