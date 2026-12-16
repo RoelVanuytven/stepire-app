@@ -66,6 +66,10 @@ class AreaPickerWidget extends StatelessWidget {
             expandedInsets: EdgeInsets.zero,
             initialSelection: chosen,
             enabled: municipalities.isNotEmpty,
+            // Heel België (±565 gemeenten): typen filtert de lijst.
+            enableFilter: true,
+            requestFocusOnTap: true,
+            menuHeight: 320,
             dropdownMenuEntries: [
               for (final Municipality option in municipalities)
                 DropdownMenuEntry(value: option, label: option.name),

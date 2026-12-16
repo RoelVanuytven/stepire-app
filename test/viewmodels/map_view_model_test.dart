@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:stepire_app/config/map_config.dart';
 import 'package:stepire_app/models/location_access.dart';
 import 'package:stepire_app/services/api_client.dart';
 import 'package:stepire_app/services/map_service.dart';
@@ -105,22 +106,20 @@ void main() {
       },
     );
 
-    test(
-      'weigeren bij Android: de kaart opent op de eerste gemeente',
-      () async {
-        final FakeLocationService location = FakeLocationService(
-          access: LocationAccess.denied,
-        );
-        final MapViewModel viewModel = viewModelWith(location);
-        await viewModel.start();
+    test('weigeren bij Android: de kaart opent in het thuisgebied', () async {
+      final FakeLocationService location = FakeLocationService(
+        access: LocationAccess.denied,
+      );
+      final MapViewModel viewModel = viewModelWith(location);
+      await viewModel.start();
 
-        await viewModel.allowLocation();
+      await viewModel.allowLocation();
 
-        expect(viewModel.status, MapStatus.ready);
-        expect(viewModel.playerPosition, isNull);
-        expect(viewModel.center, const LatLng(51.17, 5.17));
-      },
-    );
+      expect(viewModel.status, MapStatus.ready);
+      expect(viewModel.playerPosition, isNull);
+      // Niet de eerste gemeente van België op naam (0.17.0).
+      expect(viewModel.center, MapConfig.fallbackCenter);
+    });
 
     test('verder zonder locatie: Android wordt niets gevraagd', () async {
       final FakeLocationService location = FakeLocationService(
@@ -263,6 +262,43 @@ void main() {
 
       expect(streetRequests, hasLength(50));
       expect(viewModel.streets, hasLength(2));
+    });
+    test(
+      'kaart nog niet volledig: melding en het vak wordt opnieuw gevraagd',
+      () async {
+        final MapViewModel viewModel = viewModelWith(
+          FakeLocationService(position: olmen),
+          handler: (request) async {
+            if (request.url.path == '/map/municipalities') {
+              return utf8Response(testMunicipalitiesJson);
+            }
+            return utf8Response(testStreetsJson, 200, const {
+              'x-map-complete': 'false',
+            });
+          },
+        );
+
+        await viewModel.start();
+
+        expect(viewModel.isMapStillLoading, isTrue);
+        expect(viewModel.streets, isNotEmpty);
+        final int asked = streetRequests.length;
+        await viewModel.retryStreets();
+        // Onvolledige vakken tellen niet als geladen: ze komen opnieuw.
+        expect(streetRequests.length, asked * 2);
+      },
+    );
+
+    test('zoeken naar een gemeente zonder accenten of hoofdletters', () async {
+      final MapViewModel viewModel = viewModelWith(
+        FakeLocationService(position: olmen),
+      );
+      await viewModel.start();
+
+      expect(viewModel.searchMunicipalities('BAL').map((m) => m.name), [
+        'Balen',
+      ]);
+      expect(viewModel.searchMunicipalities(''), hasLength(2));
     });
   });
 }

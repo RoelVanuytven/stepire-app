@@ -44,6 +44,20 @@ class ApiClient {
     throw const ApiException('De server gaf een onverwacht antwoord.');
   }
 
+  /// Zoals [getList], met de headers van het antwoord erbij (namen in kleine
+  /// letters, bv. `x-map-complete`).
+  Future<({List<dynamic> body, Map<String, String> headers})>
+  getListWithHeaders(String path) async {
+    final (Object? body, Map<String, String> headers) = await _exchange(
+      'GET',
+      path,
+    );
+    if (body is List<dynamic>) {
+      return (body: body, headers: headers);
+    }
+    throw const ApiException('De server gaf een onverwacht antwoord.');
+  }
+
   /// Stuurt [body] als JSON naar [path] en geeft het antwoord terug.
   Future<Map<String, dynamic>> postJson(
     String path,
@@ -83,6 +97,15 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? body,
   }) async {
+    return (await _exchange(method, path, body: body)).$1;
+  }
+
+  /// Stuurt het verzoek en geeft het ontcijferde antwoord én de headers.
+  Future<(Object?, Map<String, String>)> _exchange(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
     final String? token = await _tokenProvider?.call();
     final http.Request request = http.Request(
       method,
@@ -105,7 +128,14 @@ class ApiClient {
       if (response.statusCode == 401 && token != null) {
         onUnauthorized?.call();
       }
-      return _decode(response);
+      return (
+        _decode(response),
+        {
+          for (final MapEntry<String, String> header
+              in response.headers.entries)
+            header.key.toLowerCase(): header.value,
+        },
+      );
     } on TimeoutException {
       throw const ApiException(
         'De server antwoordt niet. Probeer later opnieuw.',

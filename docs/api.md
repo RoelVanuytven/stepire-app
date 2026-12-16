@@ -19,8 +19,8 @@ De app praat enkel met de API-gateway van
 | | GET | `/players/me` | Profiel (ook bij het openen van het tabblad en na een wandeling) |
 | | PUT | `/players/me` | Profiel aanpassen |
 | | DELETE | `/players/me` | Profiel → Account verwijderen |
-| `MapService` | GET | `/map/municipalities` | Kaart, Profiel (rijk per gemeente) |
-| | GET | `/map/streets?bbox=` | Kaart (per vak van ±1 km, in ringen) |
+| `MapService` | GET | `/map/municipalities` | Kaart (zoeker), Rankings, Profiel (rijk per gemeente, offline). Sinds 0.17.0 heel België: `loaded`, `bounds` |
+| | GET | `/map/streets?bbox=` | Kaart (per vak van ±1 km, in ringen). Header `X-Map-Complete: false` = buurt wordt nog ingeladen → melding, vak later opnieuw |
 | | GET | `/map/loops?lat=&lon=&km=` of `&minPoints=` | Kaart → Plan een lus (afstand of punten) |
 | | GET | `/map/municipalities/{id}/streets` | Profiel → Offline (Download mijn gemeente) |
 | `StoryService` | GET | `/map/streets/{id}/story` | Kaart → straat → Straatverhaal |

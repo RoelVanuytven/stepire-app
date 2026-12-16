@@ -10,6 +10,7 @@ import 'package:stepire_app/models/treasure.dart';
 import 'package:stepire_app/viewmodels/map_view_model.dart';
 import 'package:stepire_app/widgets/birthday_marker_widget.dart';
 import 'package:stepire_app/widgets/game_map_widget.dart';
+import 'package:stepire_app/widgets/map_coverage_banner_widget.dart';
 import 'package:stepire_app/widgets/map_notice_widget.dart';
 import 'package:stepire_app/widgets/map_status_widget.dart';
 import 'package:stepire_app/widgets/municipality_picker_widget.dart';
@@ -153,9 +154,11 @@ class MapViewWidget extends StatelessWidget {
                   hasError: viewModel.hasLoadError,
                   onRetry: viewModel.retryStreets,
                 ),
+                if (viewModel.isMapStillLoading && !viewModel.isEmptyHere)
+                  const MapCoverageBannerWidget(),
                 if (showPicker)
                   MunicipalityPickerWidget(
-                    municipalities: viewModel.municipalities,
+                    search: viewModel.searchMunicipalities,
                     onSelected: _goTo,
                   ),
               ],
@@ -196,8 +199,19 @@ class MapViewWidget extends StatelessWidget {
   }
 
   /// Geen straten hier: ofwel is de server nog aan het inladen, ofwel staat
-  /// de speler buiten het speelgebied.
+  /// de speler buiten België.
   Widget _emptyNotice() {
+    if (viewModel.isMapStillLoading) {
+      return MapNoticeWidget(
+        icon: Icons.hourglass_top,
+        title: 'De kaart van deze buurt wordt nog ingeladen',
+        message:
+            'De server haalt de straten hier nu als eerste op. Een wandeling '
+            'telt mee: de punten volgen zodra de kaart klaar is.',
+        actionLabel: 'Opnieuw proberen',
+        onAction: viewModel.retryStreets,
+      );
+    }
     if (viewModel.municipalities.isEmpty) {
       return MapNoticeWidget(
         icon: Icons.hourglass_empty,
@@ -209,13 +223,12 @@ class MapViewWidget extends StatelessWidget {
         onAction: viewModel.start,
       );
     }
-    final String names = viewModel.municipalities
-        .map((municipality) => municipality.name)
-        .join(', ');
-    return MapNoticeWidget(
+    return const MapNoticeWidget(
       icon: Icons.explore_outlined,
       title: 'Hier liggen geen straten van het spel',
-      message: 'Stepire speelt zich af in $names. Kies bovenaan een gemeente.',
+      message:
+          'Stepire speelt in heel België. Zoek bovenaan een gemeente om '
+          'ernaartoe te gaan.',
     );
   }
 }

@@ -219,6 +219,30 @@ void main() {
       await vm.remove('mol');
       expect(vm.downloaded, isEmpty);
     });
+
+    test(
+      'OfflineViewModel toont gedownloade gemeenten of zoekresultaten',
+      () async {
+        final OfflineMapStore store = OfflineMapStore(files);
+        answer = (request) => request.url.path == '/map/municipalities'
+            ? utf8Response(testMunicipalitiesJson)
+            : utf8Response(testStreetsJson);
+        final OfflineViewModel vm = OfflineViewModel(
+          mapService: MapService(apiClient: client(), offline: store),
+          store: store,
+        );
+        addTearDown(vm.dispose);
+        await vm.load();
+
+        // Heel België in de lijst: zonder zoektekst enkel wat al op de gsm staat.
+        expect(vm.visibleMunicipalities, isEmpty);
+        vm.search('mo');
+        expect(vm.visibleMunicipalities.map((m) => m.name), ['Mol']);
+        await vm.download(vm.visibleMunicipalities.first);
+        vm.search('');
+        expect(vm.visibleMunicipalities.map((m) => m.name), ['Mol']);
+      },
+    );
   });
 
   test('LocalFileStore leest een kapot bestand als leeg', () async {

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/models/player.dart';
+import 'package:stepire_app/models/municipality_empire.dart';
 import 'package:stepire_app/widgets/confirm_dialog_widget.dart';
 import 'package:stepire_app/services/game_service.dart';
 import 'package:stepire_app/models/ranking_entry.dart';
@@ -42,17 +44,29 @@ class _RankingsPageState extends State<RankingsPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_viewModel == null) {
-      final apiClient = AuthScopeWidget.read(context).apiClient;
+      final auth = AuthScopeWidget.read(context);
+      final apiClient = auth.apiClient;
       _viewModel = RankingsViewModel(
         rankingService: RankingService(apiClient: apiClient),
         mapService: MapService(apiClient: apiClient),
         street: widget.street,
         gameService: GameService(apiClient: apiClient),
+        homeMunicipalityId: _biggestEmpire(auth.player),
       )..start();
       _clubs = ClubRankingViewModel(
         groupWalkService: GroupWalkService(apiClient: apiClient),
       )..load();
     }
+  }
+
+  /// De gemeente waar de speler het meeste bezit, of null.
+  String? _biggestEmpire(Player? player) {
+    MunicipalityEmpire? best;
+    for (final MunicipalityEmpire item
+        in player?.empireByMunicipality ?? const <MunicipalityEmpire>[]) {
+      if (best == null || item.empireMeters > best.empireMeters) best = item;
+    }
+    return best?.municipalityId;
   }
 
   @override

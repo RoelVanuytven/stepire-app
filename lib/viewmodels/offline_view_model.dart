@@ -7,6 +7,7 @@ import 'package:stepire_app/models/offline_municipality.dart';
 import 'package:stepire_app/services/api_exception.dart';
 import 'package:stepire_app/services/map_service.dart';
 import 'package:stepire_app/services/offline_map_store.dart';
+import 'package:stepire_app/viewmodels/municipality_search_view_model.dart';
 
 /// "Download mijn gemeente": welke gemeenten op de gsm staan, een gemeente
 /// downloaden of weer wissen.
@@ -21,8 +22,30 @@ class OfflineViewModel extends ChangeNotifier {
   final OfflineMapStore _store;
   bool _isDisposed = false;
 
-  /// De gemeenten van het spel.
+  /// De gemeenten die je kan downloaden (enkel ingeladen gemeenten).
   List<Municipality> municipalities = const [];
+
+  /// Zoektekst in de kaart Offline (sinds 0.17.0: heel België).
+  String query = '';
+
+  /// Wat de kaart toont: zonder zoektekst enkel wat al gedownload is, met
+  /// zoektekst de gemeenten die passen (hoogstens 6), gedownloade eerst.
+  List<Municipality> get visibleMunicipalities {
+    if (query.trim().isEmpty) {
+      return municipalities
+          .where(
+            (municipality) => offlineOf(municipality.municipalityId) != null,
+          )
+          .toList();
+    }
+    return MunicipalitySearchViewModel(municipalities).search(query);
+  }
+
+  /// Nieuwe zoektekst.
+  void search(String text) {
+    query = text;
+    _notify();
+  }
 
   /// De gedownloade gemeenten.
   List<OfflineMunicipality> downloaded = const [];
@@ -37,7 +60,9 @@ class OfflineViewModel extends ChangeNotifier {
   Future<void> load() async {
     downloaded = await _store.downloaded();
     try {
-      municipalities = await _mapService.fetchMunicipalities();
+      municipalities = (await _mapService.fetchMunicipalities())
+          .where((municipality) => municipality.loaded)
+          .toList();
     } on ApiException catch (error) {
       errorMessage = error.message;
     }
