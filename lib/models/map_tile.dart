@@ -17,6 +17,34 @@ class MapTile {
     );
   }
 
+  /// Alle vakken waar het spoor [track] door loopt, ook tussen twee punten
+  /// (om de ±250 m een tussenpunt).
+  static Set<MapTile> alongTrack(List<LatLng> track) {
+    final Set<MapTile> tiles = {};
+    for (int i = 0; i < track.length; i++) {
+      tiles.add(MapTile.containing(track[i]));
+      if (i == 0) continue;
+      final LatLng from = track[i - 1];
+      final LatLng to = track[i];
+      final double lonSteps = (to.longitude - from.longitude).abs() / lonSize;
+      final double latSteps = (to.latitude - from.latitude).abs() / latSize;
+      final int steps = ((lonSteps > latSteps ? lonSteps : latSteps) * 4)
+          .ceil();
+      for (int step = 1; step < steps; step++) {
+        final double t = step / steps;
+        tiles.add(
+          MapTile.containing(
+            LatLng(
+              from.latitude + (to.latitude - from.latitude) * t,
+              from.longitude + (to.longitude - from.longitude) * t,
+            ),
+          ),
+        );
+      }
+    }
+    return tiles;
+  }
+
   /// Breedte van een vak in graden lengte (ongeveer 1,1 km bij ons).
   static const double lonSize = 0.016;
 

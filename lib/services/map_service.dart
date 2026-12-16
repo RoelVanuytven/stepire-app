@@ -3,22 +3,74 @@
 
 import 'package:latlong2/latlong.dart';
 import 'package:stepire_app/models/geo_bounds.dart';
+import 'package:stepire_app/models/map_tile.dart';
 import 'package:stepire_app/models/municipality.dart';
 import 'package:stepire_app/models/planned_loop.dart';
 import 'package:stepire_app/models/street.dart';
+import 'package:stepire_app/models/street_tile.dart';
 import 'package:stepire_app/services/api_client.dart';
 import 'package:stepire_app/services/api_exception.dart';
 import 'package:stepire_app/services/offline_map_store.dart';
+import 'package:stepire_app/services/street_tile_cache_service.dart';
 
 /// Alle aanroepen rond de kaart: de gemeenten van het speelgebied en de
 /// straten in een gebied.
+///
+/// Met [tiles] onthoudt de service de geladen vakken voor de hele app
+/// ([cachedTile], [fetchTile]); zonder (in tests) wordt alles telkens
+/// opgehaald.
 class MapService {
-  MapService({ApiClient? apiClient, OfflineMapStore? offline})
-    : _apiClient = apiClient ?? ApiClient(),
-      _offline = offline;
+  MapService({
+    ApiClient? apiClient,
+    OfflineMapStore? offline,
+    StreetTileCacheService? tiles,
+  }) : _apiClient = apiClient ?? ApiClient(),
+       _offline = offline,
+       _tiles = tiles;
 
   final ApiClient _apiClient;
   final OfflineMapStore? _offline;
+  final StreetTileCacheService? _tiles;
+
+  /// Het bewaarde vak [tile], of null.
+  StreetTile? cachedTile(MapTile tile) => _tiles?.get(tile);
+
+  /// `true` als [tile] zo recent is dat opnieuw ophalen niet nodig is.
+  bool isFresh(StreetTile tile) => _tiles?.isFresh(tile) ?? false;
+
+  /// Na een wandeling: alle bewaarde vakken bij het volgende gebruik
+  /// opnieuw ophalen (de eigenaars kunnen veranderd zijn).
+  void markTilesStale() => _tiles?.markAllStale();
+
+  /// Haalt de straten van [tile] op en bewaart het vak als de kaart daar
+  /// volledig is. `complete` zoals bij [fetchStreetsWithCoverage]. Zonder
+  /// netwerk komen de straten uit de offline kaart (als die er is); die
+  /// worden niet als vers vak bewaard.
+  Future<({StreetTile tile, bool complete})> fetchTile(MapTile tile) async {
+    final ({List<dynamic> body, bool complete}) answer;
+    try {
+      answer = await _fetchStreetsJson(tile.bounds);
+    } on ApiException catch (error) {
+      final List<Street> offline = await _offlineStreets(error, tile.bounds);
+      return (
+        tile: StreetTile(
+          tile: tile,
+          streets: offline,
+          json: const [],
+          fetchedAt: _tiles?.now() ?? DateTime.now(),
+        ),
+        complete: true,
+      );
+    }
+    final StreetTile result = StreetTile.fromServer(
+      tile,
+      answer.body,
+      _tiles?.now() ?? DateTime.now(),
+    );
+    // Een onvolledig vak niet bewaren: het moet opnieuw gevraagd worden.
+    if (answer.complete) _tiles?.put(result);
+    return (tile: result, complete: answer.complete);
+  }
 
   /// De gemeenten waarvan de straten ingeladen zijn, met hun deelgemeenten.
   Future<List<Municipality>> fetchMunicipalities() async {
@@ -49,23 +101,43 @@ class MapService {
   Future<({List<Street> streets, bool complete})> fetchStreetsWithCoverage(
     GeoBounds bounds,
   ) async {
-    final ({List<dynamic> body, Map<String, String> headers}) answer;
+    final ({List<dynamic> body, bool complete}) answer;
     try {
-      answer = await _apiClient.getListWithHeaders(
-        '/map/streets?bbox=${bounds.toQuery()}',
-      );
+      answer = await _fetchStreetsJson(bounds);
     } on ApiException catch (error) {
-      final OfflineMapStore? offline = _offline;
-      if (!error.isNetworkError || offline == null) rethrow;
-      if ((await offline.downloaded()).isEmpty) rethrow;
-      return (streets: await offline.streetsIn(bounds), complete: true);
+      return (streets: await _offlineStreets(error, bounds), complete: true);
     }
     return (
       streets: answer.body
           .map((item) => Street.fromJson(item as Map<String, dynamic>))
           .toList(),
+      complete: answer.complete,
+    );
+  }
+
+  Future<({List<dynamic> body, bool complete})> _fetchStreetsJson(
+    GeoBounds bounds,
+  ) async {
+    final ({List<dynamic> body, Map<String, String> headers}) answer =
+        await _apiClient.getListWithHeaders(
+          '/map/streets?bbox=${bounds.toQuery()}',
+        );
+    return (
+      body: answer.body,
       complete: answer.headers['x-map-complete'] != 'false',
     );
+  }
+
+  /// Zonder netwerk: de straten uit de offline kaart. Anders (of zonder
+  /// offline kaart) gaat [error] door.
+  Future<List<Street>> _offlineStreets(
+    ApiException error,
+    GeoBounds bounds,
+  ) async {
+    final OfflineMapStore? offline = _offline;
+    if (!error.isNetworkError || offline == null) throw error;
+    if ((await offline.downloaded()).isEmpty) throw error;
+    return offline.streetsIn(bounds);
   }
 
   /// Hoogstens 3 lussen rond [start], de beste eerst: van ongeveer [km] km

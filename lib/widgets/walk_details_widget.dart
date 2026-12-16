@@ -4,6 +4,7 @@ import 'package:stepire_app/config/formatters.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/models/walk.dart';
 import 'package:stepire_app/models/weather_bonus.dart';
+import 'package:stepire_app/widgets/map_status_widget.dart';
 import 'package:stepire_app/widgets/points_breakdown_widget.dart';
 import 'package:stepire_app/widgets/street_result_tile_widget.dart';
 import 'package:stepire_app/widgets/track_map_widget.dart';
@@ -17,6 +18,9 @@ class WalkDetailsWidget extends StatelessWidget {
     super.key,
     required this.walk,
     this.streets = const [],
+    this.isLoadingStreets = false,
+    this.hasStreetsError = false,
+    this.onRetryStreets,
   });
 
   /// Hoogte van de kaart bovenaan.
@@ -28,6 +32,15 @@ class WalkDetailsWidget extends StatelessWidget {
   /// De straten onder het spoor.
   final List<Street> streets;
 
+  /// `true` zolang de straten onder het spoor geladen worden.
+  final bool isLoadingStreets;
+
+  /// `true` als een deel van de straten niet geladen kon worden.
+  final bool hasStreetsError;
+
+  /// Opnieuw proberen na een fout bij het laden van de straten.
+  final VoidCallback? onRetryStreets;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -37,7 +50,24 @@ class WalkDetailsWidget extends StatelessWidget {
       children: [
         SizedBox(
           height: mapHeight,
-          child: TrackMapWidget(track: walk.track, streets: streets),
+          child: Stack(
+            children: [
+              TrackMapWidget(track: walk.track, streets: streets),
+              Positioned(
+                top: AppSpacing.sm,
+                left: AppSpacing.sm,
+                right: AppSpacing.sm,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: MapStatusWidget(
+                    isLoading: isLoadingStreets,
+                    hasError: hasStreetsError,
+                    onRetry: onRetryStreets ?? () {},
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
         Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
