@@ -5,6 +5,7 @@ import 'package:stepire_app/config/map_config.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/widgets/map_attribution_widget.dart';
 import 'package:stepire_app/widgets/player_marker_widget.dart';
+import 'package:stepire_app/widgets/route_endpoint_widget.dart';
 import 'package:stepire_app/widgets/street_layer_widget.dart';
 
 /// Kaart met het spoor van één wandeling, op dezelfde effen achtergrond als
@@ -12,6 +13,11 @@ import 'package:stepire_app/widgets/street_layer_widget.dart';
 /// ([streets]). Tijdens het opnemen volgt de kaart de speler ([follow]);
 /// bij een bewaarde wandeling past het hele spoor in beeld. Zonder spoor
 /// staat de kaart op [center] (je plaats vóór de start).
+///
+/// Bij een bewaarde wandeling ([routeColor] gezet) staat je route centraal:
+/// een dikke lijn in jouw kleur met begin en einde, op grijze straten
+/// ([showOwners] `false`). Tijdens het opnemen blijven de kleuren van de
+/// eigenaars en is het spoor een stippellijn.
 class TrackMapWidget extends StatefulWidget {
   const TrackMapWidget({
     super.key,
@@ -21,6 +27,8 @@ class TrackMapWidget extends StatefulWidget {
     this.streets = const [],
     this.center,
     this.plannedRoute = const [],
+    this.routeColor,
+    this.showOwners = true,
   });
 
   /// Het spoor.
@@ -40,6 +48,13 @@ class TrackMapWidget extends StatefulWidget {
 
   /// Een geplande lus, breed en doorschijnend onder het spoor.
   final List<LatLng> plannedRoute;
+
+  /// Kleur van de route bij een bewaarde wandeling: een dikke, doorlopende
+  /// lijn met begin en einde. Zonder kleur: een stippellijn (opnemen).
+  final Color? routeColor;
+
+  /// `false`: de straten grijs, zonder kleuren van eigenaars.
+  final bool showOwners;
 
   @override
   State<TrackMapWidget> createState() => _TrackMapWidgetState();
@@ -103,8 +118,13 @@ class _TrackMapWidgetState extends State<TrackMapWidget> {
       options: _options(theme),
       children: [
         if (widget.streets.isNotEmpty)
-          StreetLayerWidget(streets: widget.streets),
-        if (widget.track.length >= 2)
+          StreetLayerWidget(
+            streets: widget.streets,
+            showOwners: widget.showOwners,
+          ),
+        if (widget.routeColor != null && widget.track.length >= 2)
+          ..._route(widget.routeColor!, theme),
+        if (widget.routeColor == null && widget.track.length >= 2)
           PolylineLayer(
             polylines: [
               Polyline(
@@ -131,5 +151,39 @@ class _TrackMapWidgetState extends State<TrackMapWidget> {
         const MapAttributionWidget(),
       ],
     );
+  }
+
+  /// Je route bij een bewaarde wandeling: dikke lijn met witte rand, een
+  /// open bolletje bij het begin en een vlag bij het einde.
+  List<Widget> _route(Color color, ThemeData theme) {
+    return [
+      PolylineLayer(
+        polylines: [
+          Polyline(
+            points: widget.track,
+            color: color,
+            strokeWidth: MapConfig.routeWidth,
+            borderColor: theme.colorScheme.surface,
+            borderStrokeWidth: MapConfig.routeBorderWidth,
+            strokeCap: StrokeCap.round,
+            strokeJoin: StrokeJoin.round,
+          ),
+        ],
+      ),
+      MarkerLayer(
+        markers: [
+          for (final (LatLng point, bool isFinish) in [
+            (widget.track.first, false),
+            (widget.track.last, true),
+          ])
+            Marker(
+              point: point,
+              width: RouteEndpointWidget.size,
+              height: RouteEndpointWidget.size,
+              child: RouteEndpointWidget(color: color, isFinish: isFinish),
+            ),
+        ],
+      ),
+    ];
   }
 }

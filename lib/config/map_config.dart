@@ -29,4 +29,10 @@ class MapConfig {
 
   /// Lichte rand rond elke straat, zodat kruisende straten leesbaar blijven.
   static const double streetBorderWidth = 1.5;
+
+  /// Breedte van je route bij een bewaarde wandeling (boven de straten).
+  static const double routeWidth = 6;
+
+  /// Witte rand rond je route, zodat ze loskomt van de straten eronder.
+  static const double routeBorderWidth = 2;
 }
