@@ -16,7 +16,7 @@ Onderaan een `NavigationBar` met vijf hoofdschermen; detail- en formulierscherme
 
 | Scherm                         | Wat                                                                                                                                                                                                                  |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Kaart**                      | Spelkaart met de straten in de kleur van hun eigenaar; straat aantikken = ranking van die straat; gouden straten (x3), radar, weer van nu, schatkist, lusplanner (2, 4 of 6 km), _Start wandeling_                   |
+| **Kaart**                      | Spelkaart van heel België met de straten in de kleur van hun eigenaar; zoekveld voor een gemeente; straat aantikken = ranking en straatverhaal; gouden straten (x3), jarige straten, radar, weer van nu, schatkist, _Plan een lus_ (vrije lengte of puntendoel, gesproken route), _Start wandeling_ |
 | **Wandelingen**                | Eigen wandelingen: zoeken op naam, sorteren op datum of punten; melding als er wandelingen op netwerk wachten                                                                                                        |
 | **Rankings**                   | Rijk of punten per straat, deelgemeente, gemeente, provincie of land (titels Eigenaar, Baron, Burgemeester, Gouverneur, Koning), podium top 3, lang drukken = naam melden, zoeken op spelersnaam; tab _Verenigingen_ |
 | **Groepen**                    | Groepen zoeken, _Mijn groepen_, groep maken                                                                                                                                                                          |
@@ -110,8 +110,9 @@ MapPage ── MapViewModel (toestand: uitleg, laden, fout, kaart)
         │    ├─ StreetLayerWidget   straten als lijnen in de kleur van de eigenaar
         │    └─ PlayerMarkerWidget
         ├─ MapStatusWidget          "Straten laden…" / "Niet alle straten geladen"
-        ├─ MunicipalityPickerWidget naar Balen, Geel of Mol springen
-        └─ MapNoticeWidget          geen straten op deze plaats
+        ├─ MapCoverageBannerWidget  "Een deel van de kaart wordt nog ingeladen"
+        ├─ MunicipalityPickerWidget zoekveld: naar een Belgische gemeente springen
+        └─ MapNoticeWidget          geen straten hier, of de buurt wordt nog ingeladen
 ```
 
 - **Zelf getekende kaart**: `flutter_map` tekent enkel onze straten op een effen achtergrond. Er
