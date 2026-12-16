@@ -81,5 +81,42 @@ void main() {
       // Het midden van 200 punten weg ligt op de hoek (200, 100).
       expect((label.center - const Offset(200, 100)).distance, lessThan(30));
     });
+
+    test(
+      'een lange straat die het scherm kruist: naam op het zichtbare stuk',
+      () {
+        final StreetLabel label = place([
+          (
+            name: 'Grote Steenweg',
+            line: const [Offset(-1000, 200), Offset(1400, 200)],
+          ),
+        ]).single;
+
+        expect(label.center.dx, closeTo(200, 0.001));
+        expect(label.center.dy, closeTo(200, 0.001));
+      },
+    );
+
+    test(
+      'een straat die het scherm uit en weer in loopt: het langste stuk',
+      () {
+        final StreetLabel label = place([
+          (
+            name: 'Lus',
+            line: const [
+              Offset(50, 50),
+              Offset(120, 50),
+              Offset(120, -300),
+              Offset(380, -300),
+              Offset(380, 300),
+              Offset(60, 300),
+            ],
+          ),
+        ]).single;
+
+        // Het stuk vanaf de bovenrand tot onderaan rechts is het langst.
+        expect(label.center.dy, greaterThan(50));
+      },
+    );
   });
 }

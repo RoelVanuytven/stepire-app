@@ -35,11 +35,21 @@ class StreetLabel {
     double gap = 4,
   }) {
     final Rect screen = Offset.zero & viewport;
-    final List<({String name, List<Offset> line, double length})> candidates = [
-      for (final street in streets)
-        if (street.line.length >= 2)
-          (name: street.name, line: street.line, length: _length(street.line)),
-    ]..sort((a, b) => b.length.compareTo(a.length));
+    final List<({String name, List<Offset> line, double length})> candidates =
+        [];
+    for (final street in streets) {
+      // Enkel het stuk van de straat dat op het scherm ligt: een lange straat
+      // die het scherm kruist, krijgt zo ook een naam.
+      final List<Offset> visible = _visibleRun(street.line, screen);
+      if (visible.length >= 2) {
+        candidates.add((
+          name: street.name,
+          line: visible,
+          length: _length(visible),
+        ));
+      }
+    }
+    candidates.sort((a, b) => b.length.compareTo(a.length));
 
     final List<StreetLabel> labels = [];
     final List<Rect> taken = [];
@@ -63,6 +73,59 @@ class StreetLabel {
       );
     }
     return labels;
+  }
+
+  /// Het langste aaneengesloten stuk van [line] binnen [screen]
+  /// (Liang-Barsky per lijnstuk).
+  static List<Offset> _visibleRun(List<Offset> line, Rect screen) {
+    List<Offset> best = const [];
+    List<Offset> run = [];
+    void close() {
+      if (_length(run) > _length(best)) best = run;
+      run = [];
+    }
+
+    for (int i = 1; i < line.length; i++) {
+      final (Offset, Offset)? part = _clip(line[i - 1], line[i], screen);
+      if (part == null) {
+        close();
+        continue;
+      }
+      if (run.isNotEmpty && run.last != part.$1) close();
+      if (run.isEmpty) run.add(part.$1);
+      run.add(part.$2);
+      // Het lijnstuk liep het scherm uit: het stuk stopt hier.
+      if (part.$2 != line[i]) close();
+    }
+    close();
+    return best;
+  }
+
+  /// Het stuk van [a]-[b] binnen [r], of null.
+  static (Offset, Offset)? _clip(Offset a, Offset b, Rect r) {
+    final Offset d = b - a;
+    double t0 = 0;
+    double t1 = 1;
+    for (final (double p, double q) in [
+      (-d.dx, a.dx - r.left),
+      (d.dx, r.right - a.dx),
+      (-d.dy, a.dy - r.top),
+      (d.dy, r.bottom - a.dy),
+    ]) {
+      if (p == 0) {
+        if (q < 0) return null;
+        continue;
+      }
+      final double t = q / p;
+      if (p < 0) {
+        if (t > t1) return null;
+        if (t > t0) t0 = t;
+      } else {
+        if (t < t0) return null;
+        if (t < t1) t1 = t;
+      }
+    }
+    return (t0 == 0 ? a : a + d * t0, t1 == 1 ? b : a + d * t1);
   }
 
   static double _length(List<Offset> line) {
