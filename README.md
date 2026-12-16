@@ -110,7 +110,7 @@ MapPage ── MapViewModel (toestand: uitleg, laden, fout, kaart)
    └─ MapViewWidget
         ├─ GameMapWidget            flutter_map zonder kaarttegels
         │    ├─ StreetLayerWidget   straten als lijnen in de kleur van de eigenaar
-        │    ├─ StreetNameLayerWidget straatnamen langs de straat (vanaf zoom 16)
+        │    ├─ StreetNameLayerWidget straatnamen langs de straat (vanaf zoom 15)
         │    └─ PlayerMarkerWidget
         ├─ MapStatusWidget          "Straten laden…" / "Niet alle straten geladen"
         ├─ MapCoverageBannerWidget  "Een deel van de kaart wordt nog ingeladen"
@@ -136,7 +136,7 @@ MapPage ── MapViewModel (toestand: uitleg, laden, fout, kaart)
   (`RouteEndpointWidget`). Op de spelkaart en tijdens het opnemen blijven de kleuren van de
   eigenaars.
 - **Straatnamen** (`StreetNameLayerWidget`, `StreetLabel.place`): op de spelkaart, bij een
-  wandeling en tijdens het opnemen, vanaf zoom 16. De naam staat langs de straat en nooit
+  wandeling en tijdens het opnemen, vanaf zoom 15 (meteen bij het openen). De naam staat langs de straat en nooit
   ondersteboven; enkel als de straat lang genoeg is, en namen die elkaar zouden raken vallen weg.
 - **Locatie**: de app legt eerst uit waarom ze de plaats vraagt en toont pas daarna de vraag van
   Android. Weigeren kan: de kaart opent dan op een gemeente.
