@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:stepire_app/config/app_theme.dart';
+import 'package:stepire_app/config/map_config.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/widgets/street_name_layer_widget.dart';
 
@@ -41,6 +42,14 @@ void main() {
 
   testWidgets('ingezoomd: de straatnamen worden getekend', (tester) async {
     await show(tester, 17);
+
+    expect(namesPaint(), findsOneWidget);
+  });
+
+  testWidgets('bij het openen van de spelkaart staan de namen er meteen', (
+    tester,
+  ) async {
+    await show(tester, MapConfig.initialZoom);
 
     expect(namesPaint(), findsOneWidget);
   });

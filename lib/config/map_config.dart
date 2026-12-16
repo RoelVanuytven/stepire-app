@@ -36,9 +36,10 @@ class MapConfig {
   /// Witte rand rond je route, zodat ze loskomt van de straten eronder.
   static const double routeBorderWidth = 2;
 
-  /// Vanaf deze zoom staan de straatnamen op de kaart (verder uitgezoomd
-  /// zouden ze over elkaar vallen).
-  static const double streetNamesMinZoom = 16;
+  /// Vanaf deze zoom staan de straatnamen op de kaart: dezelfde zoom als
+  /// bij het openen ([initialZoom]), zodat de namen er meteen staan. Verder
+  /// uitgezoomd zouden ze over elkaar vallen.
+  static const double streetNamesMinZoom = initialZoom;
 
   /// Lichte rand rond de letters van een straatnaam.
   static const double streetNameHaloWidth = 3;
