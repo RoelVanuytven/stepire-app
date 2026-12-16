@@ -53,7 +53,7 @@ StepireApp ── AuthScopeWidget (AuthViewModel voor alle schermen)
 | Stroom | Klassen |
 |--------|---------|
 | Inloggen | `LoginPage` → `AuthViewModel.login` → `AuthService` → token in `SecureTokenStorage` → `AuthGateWidget` toont `HomePage` |
-| Kaart | `MapPage` → `MapViewModel` → `LocationService` + `MapService` (vakken van ±1 km in ringen, offline uit `OfflineMapStore`; header `X-Map-Complete`: een onvolledig vak komt later opnieuw). Gemeente zoeken: `MunicipalitySearchViewModel` (heel België, zonder accenten), ook in Rankings en Offline |
+| Kaart | `MapPage` → `MapViewModel` → `LocationService` + `MapService` (vakken van ±1 km in ringen, offline uit `OfflineMapStore`; header `X-Map-Complete`: een onvolledig vak komt later opnieuw). Vakken via `StreetTilesViewModel` (ook bij een wandeling en het opnemen): eerst uit `StreetTileCacheService` (geheugen + gsm, 30 dagen), dan stil ververst met ETag/304 (sinds 0.18.0). Gemeente zoeken: `MunicipalitySearchViewModel` (heel België, zonder accenten), ook in Rankings en Offline |
 | Opnemen | `RecordWalkPage` → `RecordWalkViewModel` → `LocationService.trackPoints()` (voorgrondservice) → `WalkService.createWalk` → `WalkResultPage` |
 | Zonder netwerk | `WalkService` zet de wandeling in `WalkQueue`; `WalkQueueViewModel` verstuurt ze later |
 | Rankings | `RankingsPage` → `RankingsViewModel` (zoeken, niveau, sorteren) → `RankingService` |

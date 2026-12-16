@@ -104,7 +104,9 @@ StepireApp ── AuthScopeWidget (geeft het AuthViewModel door)
 ```text
 MapPage ── MapViewModel (toestand: uitleg, laden, fout, kaart)
    │           ├─ LocationService   mag de app de plaats gebruiken? waar is de speler?
-   │           └─ MapService        /map/municipalities en /map/streets?bbox=
+   │           ├─ StreetTilesViewModel vakken laden: geheugen/gsm eerst, dan de server
+   │           └─ MapService        /map/municipalities en /map/streets?bbox= (ETag)
+   │                └─ StreetTileCacheService  vakken in het geheugen en op de gsm
    └─ MapViewWidget
         ├─ GameMapWidget            flutter_map zonder kaarttegels
         │    ├─ StreetLayerWidget   straten als lijnen in de kleur van de eigenaar
@@ -119,7 +121,15 @@ MapPage ── MapViewModel (toestand: uitleg, laden, fout, kaart)
   worden geen kaarttegels van OpenStreetMap gedownload.
 - **Laden in ringen**: de kaart is verdeeld in vakken van ongeveer 1 km (`MapTile`). Eerst komt
   het vak van de speler, dan de 8 errond, dan de 16 daarrond. Een vak wordt maar één keer
-  opgehaald; wie de kaart versleept, laadt enkel de nieuwe vakken bij.
+  opgehaald; wie de kaart versleept, laadt enkel de nieuwe vakken bij. Elk vak verschijnt zodra
+  het binnen is, en de straten wachten niet op de lijst gemeenten.
+- **Snel met traag internet** (`StreetTileCacheService`): elk vak blijft in het geheugen en op de
+  gsm (30 dagen, hoogstens 800 vakken). Bij het openen van de kaart, een wandeling of het opnemen
+  staan de straten er meteen; een vak ouder dan 2 minuten wordt daarna stil ververst met de ETag
+  (`If-None-Match`): niets veranderd = 304 zonder inhoud. Na een wandeling wordt alles ververst
+  (nieuwe kleuren). Ook de gemeentelijst wordt bewaard en met een ETag ververst.
+- **Wandeling openen**: alle vakken langs het spoor, ook tussen twee punten van een ingekort spoor
+  (`MapTile.alongTrack`), met _Straten laden…_ bovenaan de kaart.
 - **Locatie**: de app legt eerst uit waarom ze de plaats vraagt en toont pas daarna de vraag van
   Android. Weigeren kan: de kaart opent dan op een gemeente.
 - **Eigenaars**: de backend stuurt de kleur van de eigenaar mee per straat; vrije straten zijn
