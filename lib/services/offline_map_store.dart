@@ -10,6 +10,7 @@ class OfflineMapStore {
 
   static const String _indexFile = 'offline-index.json';
   static const String _municipalitiesFile = 'municipalities.json';
+  static const String _municipalitiesEtagFile = 'municipalities-etag.json';
 
   final LocalFileStore _files;
   List<Street>? _streets;
@@ -63,9 +64,24 @@ class OfflineMapStore {
     _streets = null;
   }
 
-  /// Onthoudt de lijst gemeenten (zoals de server ze stuurt).
-  Future<void> saveMunicipalities(List<dynamic> municipalitiesJson) {
-    return _files.writeJson(_municipalitiesFile, municipalitiesJson);
+  /// Onthoudt de lijst gemeenten (zoals de server ze stuurt) en haar
+  /// [etag] (sinds 0.18.0), om later enkel te vragen of er iets veranderde.
+  Future<void> saveMunicipalities(
+    List<dynamic> municipalitiesJson, {
+    String? etag,
+  }) async {
+    await _files.writeJson(_municipalitiesFile, municipalitiesJson);
+    if (etag == null) {
+      await _files.delete(_municipalitiesEtagFile);
+    } else {
+      await _files.writeJson(_municipalitiesEtagFile, etag);
+    }
+  }
+
+  /// De ETag van de bewaarde lijst gemeenten, of null.
+  Future<String?> municipalitiesEtag() async {
+    final Object? data = await _files.readJson(_municipalitiesEtagFile);
+    return data is String ? data : null;
   }
 
   /// De laatst gekende lijst gemeenten (JSON), of leeg.

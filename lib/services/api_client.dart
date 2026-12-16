@@ -44,6 +44,24 @@ class ApiClient {
     throw const ApiException('De server gaf een onverwacht antwoord.');
   }
 
+  /// Zoals [getListWithHeaders], maar met de [etag] van het vorige antwoord
+  /// (`If-None-Match`, sinds 0.18.0). Is er niets veranderd, dan antwoordt de
+  /// server 304 en is `body` null: gebruik dan wat je bewaard had.
+  Future<({List<dynamic>? body, Map<String, String> headers})> getListIfChanged(
+    String path, {
+    String? etag,
+  }) async {
+    final (Object? body, Map<String, String> headers) = await _exchange(
+      'GET',
+      path,
+      headers: {'If-None-Match': ?etag},
+    );
+    if (body == null || body is List<dynamic>) {
+      return (body: body as List<dynamic>?, headers: headers);
+    }
+    throw const ApiException('De server gaf een onverwacht antwoord.');
+  }
+
   /// Zoals [getList], met de headers van het antwoord erbij (namen in kleine
   /// letters, bv. `x-map-complete`).
   Future<({List<dynamic> body, Map<String, String> headers})>
@@ -105,6 +123,7 @@ class ApiClient {
     String method,
     String path, {
     Map<String, dynamic>? body,
+    Map<String, String> headers = const {},
   }) async {
     final String? token = await _tokenProvider?.call();
     final http.Request request = http.Request(
@@ -112,6 +131,7 @@ class ApiClient {
       Uri.parse('$_baseUrl$path'),
     );
     request.headers['Accept'] = 'application/json';
+    request.headers.addAll(headers);
     if (token != null) {
       request.headers['Authorization'] = 'Bearer $token';
     }
@@ -148,6 +168,10 @@ class ApiClient {
   /// Zet een antwoord om naar JSON, of gooit een [ApiException] bij een
   /// foutcode. De backend stuurt fouten altijd als `{status, code, message}`.
   Object? _decode(http.Response response) {
+    if (response.statusCode == 304) {
+      // Niets veranderd (antwoord op If-None-Match): geen inhoud.
+      return null;
+    }
     final bool isSuccess =
         response.statusCode >= 200 && response.statusCode < 300;
     if (isSuccess) {

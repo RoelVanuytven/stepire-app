@@ -63,10 +63,18 @@ class MapService {
   /// volledig is. `complete` zoals bij [fetchStreetsWithCoverage]. Zonder
   /// netwerk komen de straten uit de offline kaart (als die er is); die
   /// worden niet als vers vak bewaard.
+  ///
+  /// Kent de app het vak al, dan stuurt ze de ETag mee (sinds 0.18.0): is er
+  /// niets veranderd, dan antwoordt de server 304 zonder inhoud en blijft het
+  /// bewaarde vak, opnieuw bevestigd.
   Future<({StreetTile tile, bool complete})> fetchTile(MapTile tile) async {
-    final ({List<dynamic> body, bool complete}) answer;
+    final StreetTile? known = _tiles?.get(tile);
+    final ({List<dynamic>? body, Map<String, String> headers}) answer;
     try {
-      answer = await _fetchStreetsJson(tile.bounds);
+      answer = await _apiClient.getListIfChanged(
+        '/map/streets?bbox=${tile.bounds.toQuery()}',
+        etag: known?.etag,
+      );
     } on ApiException catch (error) {
       final List<Street> offline = await _offlineStreets(error, tile.bounds);
       return (
@@ -79,23 +87,46 @@ class MapService {
         complete: true,
       );
     }
-    final StreetTile result = StreetTile.fromServer(
-      tile,
-      answer.body,
-      _tiles?.now() ?? DateTime.now(),
-    );
+    final DateTime now = _tiles?.now() ?? DateTime.now();
+    final bool complete = answer.headers['x-map-complete'] != 'false';
+    final List<dynamic>? body = answer.body;
+    final StreetTile result;
+    if (body != null) {
+      result = StreetTile.fromServer(
+        tile,
+        body,
+        now,
+        etag: answer.headers['etag'],
+      );
+    } else if (known != null) {
+      result = known.confirmedAt(now);
+    } else {
+      throw const ApiException('De server gaf een onverwacht antwoord.');
+    }
     // Een onvolledig vak niet bewaren: het moet opnieuw gevraagd worden.
-    if (answer.complete) _tiles?.put(result);
-    return (tile: result, complete: answer.complete);
+    if (complete) _tiles?.put(result);
+    return (tile: result, complete: complete);
   }
 
   /// De gemeenten waarvan de straten ingeladen zijn, met hun deelgemeenten.
+  /// Met een bewaarde lijst vraagt de app enkel of er iets veranderd is
+  /// (ETag, sinds 0.18.0); zo niet, dan blijft de bewaarde lijst.
   Future<List<Municipality>> fetchMunicipalities() async {
     final OfflineMapStore? offline = _offline;
     List<dynamic> body;
     try {
-      body = await _apiClient.getList('/map/municipalities');
-      if (offline != null) await offline.saveMunicipalities(body);
+      final List<dynamic> stored = offline == null
+          ? const []
+          : await offline.municipalities();
+      final ({List<dynamic>? body, Map<String, String> headers}) answer =
+          await _apiClient.getListIfChanged(
+            '/map/municipalities',
+            etag: stored.isEmpty ? null : await offline!.municipalitiesEtag(),
+          );
+      body = answer.body ?? stored;
+      if (offline != null && answer.body != null) {
+        await offline.saveMunicipalities(body, etag: answer.headers['etag']);
+      }
     } on ApiException catch (error) {
       if (!error.isNetworkError || offline == null) rethrow;
       body = await offline.municipalities();
