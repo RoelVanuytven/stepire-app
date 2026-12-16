@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -72,6 +74,26 @@ class _StreetNameLayerWidgetState extends State<StreetNameLayerWidget> {
     });
   }
 
+  /// `true` als de rechthoek rond [line] het zichtbare gebied raakt (ook een
+  /// lange straat zonder punt in beeld die het scherm kruist).
+  static bool _overlaps(List<LatLng> line, LatLngBounds visible) {
+    if (line.isEmpty) return false;
+    double south = line.first.latitude;
+    double north = south;
+    double west = line.first.longitude;
+    double east = west;
+    for (final LatLng point in line) {
+      south = math.min(south, point.latitude);
+      north = math.max(north, point.latitude);
+      west = math.min(west, point.longitude);
+      east = math.max(east, point.longitude);
+    }
+    return north >= visible.south &&
+        south <= visible.north &&
+        east >= visible.west &&
+        west <= visible.east;
+  }
+
   /// De langste lijn van een straat (meestal het grootste stuk).
   static List<LatLng> _longest(Street street) {
     List<LatLng> best = const [];
@@ -110,7 +132,7 @@ class _StreetNameLayerWidgetState extends State<StreetNameLayerWidget> {
     final List<StreetLabel> labels = StreetLabel.place(
       streets: [
         for (final Street street in widget.streets)
-          if (street.lines.any((line) => line.any(visible.contains)))
+          if (street.lines.any((line) => _overlaps(line, visible)))
             (
               name: street.name,
               line: [
