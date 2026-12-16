@@ -7,6 +7,7 @@ import 'package:stepire_app/services/share_service.dart';
 import 'package:stepire_app/services/walk_service.dart';
 import 'package:stepire_app/viewmodels/walk_detail_view_model.dart';
 import 'package:stepire_app/viewmodels/walk_streets_view_model.dart';
+import 'package:stepire_app/widgets/auth_scope_widget.dart';
 import 'package:stepire_app/widgets/confirm_dialog_widget.dart';
 import 'package:stepire_app/widgets/loading_widget.dart';
 import 'package:stepire_app/widgets/message_widget.dart';
@@ -136,8 +137,12 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
         isError: true,
       );
     }
+    // Je route in jouw kleur (de wandelingen hier zijn altijd de jouwe).
+    final String? color = AuthScopeWidget.of(context).player?.color;
     final WalkStreetsViewModel? streets = _viewModel.streets;
-    if (streets == null) return WalkDetailsWidget(walk: walk);
+    if (streets == null) {
+      return WalkDetailsWidget(walk: walk, routeColorHex: color);
+    }
     return ListenableBuilder(
       listenable: streets,
       builder: (context, _) => WalkDetailsWidget(
@@ -146,6 +151,7 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
         isLoadingStreets: streets.isLoading,
         hasStreetsError: streets.hasError && !streets.isLoading,
         onRetryStreets: streets.retry,
+        routeColorHex: color,
       ),
     );
   }

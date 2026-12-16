@@ -64,7 +64,18 @@ void main() {
     offline = false;
   });
 
-  tearDown(() => dir.delete(recursive: true));
+  // Een vak wordt op de achtergrond geschreven; even wachten als de map
+  // daardoor nog niet leeg is.
+  tearDown(() async {
+    for (int attempt = 0; attempt < 10; attempt++) {
+      try {
+        await dir.delete(recursive: true);
+        return;
+      } on FileSystemException {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    }
+  });
 
   group('vakken op de gsm', () {
     test('na een herstart staat het vak er nog, maar niet meer vers', () async {

@@ -50,7 +50,18 @@ void main() {
     changed = false;
   });
 
-  tearDown(() => dir.delete(recursive: true));
+  // Een vak wordt op de achtergrond geschreven; even wachten als de map
+  // daardoor nog niet leeg is.
+  tearDown(() async {
+    for (int attempt = 0; attempt < 10; attempt++) {
+      try {
+        await dir.delete(recursive: true);
+        return;
+      } on FileSystemException {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    }
+  });
 
   group('ETag', () {
     test('ApiClient: 304 geeft geen inhoud en geen fout', () async {
@@ -105,6 +116,8 @@ void main() {
         apiClient: client(),
         tiles: afterRestart,
       ).fetchTile(olmen);
+      await afterRestart.flush();
+      await afterRestart.removeOldTiles();
 
       expect(stored?.etag, etag);
       expect(sentEtags.last, etag);

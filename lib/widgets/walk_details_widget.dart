@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:stepire_app/config/app_colors.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/config/formatters.dart';
 import 'package:stepire_app/models/street.dart';
@@ -12,7 +13,8 @@ import 'package:stepire_app/widgets/walk_stats_widget.dart';
 import 'package:stepire_app/widgets/weather_bonus_chip_widget.dart';
 
 /// Alles over één wandeling: het spoor op de kaart, tijd, afstand, punten,
-/// de notitie en de straten.
+/// de notitie en de straten. Op de kaart staat je route centraal (dik, in
+/// [routeColorHex]); de straten eronder zijn grijs, zonder eigenaars.
 class WalkDetailsWidget extends StatelessWidget {
   const WalkDetailsWidget({
     super.key,
@@ -21,6 +23,7 @@ class WalkDetailsWidget extends StatelessWidget {
     this.isLoadingStreets = false,
     this.hasStreetsError = false,
     this.onRetryStreets,
+    this.routeColorHex,
   });
 
   /// Hoogte van de kaart bovenaan.
@@ -41,6 +44,10 @@ class WalkDetailsWidget extends StatelessWidget {
   /// Opnieuw proberen na een fout bij het laden van de straten.
   final VoidCallback? onRetryStreets;
 
+  /// Kleur van de speler als `#RRGGBB` voor de route; zonder: de hoofdkleur
+  /// van het thema.
+  final String? routeColorHex;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -52,7 +59,14 @@ class WalkDetailsWidget extends StatelessWidget {
           height: mapHeight,
           child: Stack(
             children: [
-              TrackMapWidget(track: walk.track, streets: streets),
+              TrackMapWidget(
+                track: walk.track,
+                streets: streets,
+                showOwners: false,
+                routeColor: routeColorHex == null
+                    ? theme.colorScheme.primary
+                    : AppColors.fromHex(routeColorHex!),
+              ),
               Positioned(
                 top: AppSpacing.sm,
                 left: AppSpacing.sm,

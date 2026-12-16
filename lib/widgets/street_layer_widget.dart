@@ -10,14 +10,25 @@ import 'package:stepire_app/models/street.dart';
 ///
 /// Een tik op een straat geeft die straat door aan [onStreetTap]. Zonder
 /// [onStreetTap] (bv. onder het spoor van een wandeling) reageert de laag niet.
+///
+/// Met [showOwners] `false` zijn alle straten dun en grijs, zonder kleuren
+/// van eigenaars: een rustige achtergrond voor je eigen route.
 class StreetLayerWidget extends StatefulWidget {
-  const StreetLayerWidget({super.key, required this.streets, this.onStreetTap});
+  const StreetLayerWidget({
+    super.key,
+    required this.streets,
+    this.onStreetTap,
+    this.showOwners = true,
+  });
 
   /// De straten om te tekenen.
   final List<Street> streets;
 
   /// Wat er gebeurt als de speler op een straat tikt.
   final ValueChanged<Street>? onStreetTap;
+
+  /// `false`: alle straten grijs (bij een bewaarde wandeling).
+  final bool showOwners;
 
   @override
   State<StreetLayerWidget> createState() => _StreetLayerWidgetState();
@@ -46,21 +57,24 @@ class _StreetLayerWidgetState extends State<StreetLayerWidget> {
     final Color freeColor = colors.outline;
     final Color borderColor = colors.surface;
 
+    final bool owners = widget.showOwners;
     final List<Polyline<Street>> polylines = [
       for (final Street street in widget.streets)
         for (final line in street.lines)
           Polyline<Street>(
             points: line,
             hitValue: street,
-            color: street.ownerColor == null
+            color: !owners || street.ownerColor == null
                 ? freeColor
                 : AppColors.fromHex(street.ownerColor!),
-            strokeWidth: street.hasOwner
+            strokeWidth: owners && street.hasOwner
                 ? MapConfig.ownedStreetWidth
                 : MapConfig.freeStreetWidth,
             // Een gouden straat krijgt een brede rand in de accentkleur.
-            borderColor: street.isGolden ? colors.secondary : borderColor,
-            borderStrokeWidth: street.isGolden
+            borderColor: owners && street.isGolden
+                ? colors.secondary
+                : borderColor,
+            borderStrokeWidth: owners && street.isGolden
                 ? MapConfig.streetBorderWidth * 3
                 : MapConfig.streetBorderWidth,
           ),
