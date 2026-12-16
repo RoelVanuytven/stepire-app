@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -156,6 +158,45 @@ void main() {
 
       expect(viewModel.status, MapStatus.error);
       expect(viewModel.errorMessage, 'Geen verbinding met de server.');
+    });
+
+    test(
+      'gemeenten mislukken maar straten lukken: de kaart werkt toch',
+      () async {
+        final MapViewModel viewModel = viewModelWith(
+          FakeLocationService(position: olmen),
+          handler: (request) async => request.url.path == '/map/municipalities'
+              ? utf8Response('{"status":500,"code":"INTERNAL_ERROR"}', 500)
+              : utf8Response(testStreetsJson),
+        );
+
+        await viewModel.start();
+
+        expect(viewModel.status, MapStatus.ready);
+        expect(viewModel.streets, hasLength(2));
+        expect(viewModel.municipalities, isEmpty);
+      },
+    );
+
+    test('de straten wachten niet op de lijst met gemeenten', () async {
+      final Completer<http.Response> municipalities = Completer();
+      final MapViewModel viewModel = viewModelWith(
+        FakeLocationService(position: olmen),
+        handler: (request) => request.url.path == '/map/municipalities'
+            ? municipalities.future
+            : Future.value(utf8Response(testStreetsJson)),
+      );
+
+      final Future<void> starting = viewModel.start();
+      await pumpEventQueue();
+
+      expect(viewModel.status, MapStatus.ready);
+      expect(viewModel.streets, hasLength(2));
+      expect(streetRequests, hasLength(25));
+
+      municipalities.complete(utf8Response(testMunicipalitiesJson));
+      await starting;
+      expect(viewModel.municipalities, hasLength(2));
     });
 
     test(

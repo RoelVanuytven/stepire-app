@@ -15,6 +15,7 @@ import 'package:stepire_app/services/location_service.dart';
 import 'package:stepire_app/services/map_service.dart';
 import 'package:stepire_app/viewmodels/map_status.dart';
 import 'package:stepire_app/viewmodels/municipality_search_view_model.dart';
+import 'package:stepire_app/viewmodels/street_tiles_view_model.dart';
 
 /// De toestand van het kaartscherm: mag de app de plaats gebruiken, waar is
 /// de speler, welke straten zijn geladen en loopt er nog iets.
@@ -22,19 +23,23 @@ import 'package:stepire_app/viewmodels/municipality_search_view_model.dart';
 /// De straten worden geladen in ringen rond een punt: eerst het vak waarin
 /// het punt ligt, dan de vakken errond. Zo ziet de speler meteen zijn eigen
 /// buurt en vult de rest zich daarna aan. Een vak wordt maar één keer
-/// opgehaald.
+/// opgehaald en verschijnt zodra het binnen is ([StreetTilesViewModel]).
+/// De lijst gemeenten wordt tegelijk opgehaald: de straten wachten er niet
+/// op.
 class MapViewModel extends ChangeNotifier {
   MapViewModel({
     required MapService mapService,
     required LocationService locationService,
   }) : _mapService = mapService,
-       _locationService = locationService;
+       _locationService = locationService,
+       _tiles = StreetTilesViewModel(mapService: mapService) {
+    _tiles.addListener(_notify);
+  }
 
   final MapService _mapService;
   final LocationService _locationService;
+  final StreetTilesViewModel _tiles;
 
-  final Map<String, Street> _streets = {};
-  final Set<MapTile> _loadedTiles = {};
   StreamSubscription<LatLng>? _positionSubscription;
   MapTile? _centerTile;
   int _loadRun = 0;
@@ -56,12 +61,10 @@ class MapViewModel extends ChangeNotifier {
   /// er al zijn).
   List<Municipality> municipalities = const [];
 
-  /// Vakken waar de server nog een gemeente moet inladen (sinds 0.17.0); ze
-  /// worden bij elke verplaatsing of "Opnieuw proberen" opnieuw gevraagd.
-  final Set<MapTile> _incompleteTiles = {};
-
-  /// `true` als een deel van de kaart hier nog ingeladen wordt.
-  bool get isMapStillLoading => _incompleteTiles.isNotEmpty;
+  /// `true` als een deel van de kaart hier nog ingeladen wordt: de server
+  /// laadt er nog een gemeente in (sinds 0.17.0). Die vakken worden bij elke
+  /// verplaatsing of "Opnieuw proberen" opnieuw gevraagd.
+  bool get isMapStillLoading => _tiles.hasIncompleteTiles;
 
   /// Gemeenten voor de zoeker: met zoektekst de treffers, zonder de
   /// ingeladen gemeenten het dichtst bij de speler of de kaart.
@@ -75,13 +78,15 @@ class MapViewModel extends ChangeNotifier {
   bool isLoadingStreets = false;
 
   /// `true` als een deel van de straten niet opgehaald kon worden.
-  bool hasLoadError = false;
+  bool get hasLoadError => _tiles.hasError;
+
+  String? _errorMessage;
 
   /// Melding bij [MapStatus.error] of bij [hasLoadError].
-  String? errorMessage;
+  String? get errorMessage => _errorMessage ?? _tiles.errorMessage;
 
   /// Alle straten die tot nu toe geladen zijn.
-  List<Street> get streets => _streets.values.toList(growable: false);
+  List<Street> get streets => _tiles.streets;
 
   /// `true` als alles geladen is en er hier geen enkele straat ligt: de
   /// speler staat buiten het speelgebied.
@@ -89,7 +94,7 @@ class MapViewModel extends ChangeNotifier {
     return status == MapStatus.ready &&
         !isLoadingStreets &&
         !hasLoadError &&
-        _streets.isEmpty;
+        _tiles.streetsById.isEmpty;
   }
 
   /// De naam van een deelgemeente, of `null` als we ze niet kennen.
@@ -143,22 +148,21 @@ class MapViewModel extends ChangeNotifier {
     final int run = ++_loadRun;
     final MapTile centerTile = MapTile.containing(position);
     _centerTile = centerTile;
-    hasLoadError = false;
+    _tiles.hasError = false;
     for (int ring = 0; ring <= MapConfig.maxRing; ring++) {
       final List<MapTile> missing = centerTile
           .ring(ring)
-          .where((tile) => !_loadedTiles.contains(tile))
+          .where((tile) => !_tiles.isLoaded(tile))
           .toList();
       if (missing.isEmpty) {
         continue;
       }
       isLoadingStreets = true;
       _notify();
-      await Future.wait(missing.map(_loadTile));
+      await _tiles.load(missing);
       if (run != _loadRun || _isDisposed) {
         return;
       }
-      _notify();
     }
     isLoadingStreets = false;
     _notify();
@@ -176,9 +180,9 @@ class MapViewModel extends ChangeNotifier {
   /// kleuren kunnen veranderd zijn.
   Future<void> reloadStreets() async {
     if (status != MapStatus.ready) return;
-    _streets.clear();
-    _loadedTiles.clear();
-    _incompleteTiles.clear();
+    // De oude straten blijven staan tot de nieuwe kleuren er zijn.
+    _mapService.markTilesStale();
+    _tiles.forgetLoaded();
     await retryStreets();
   }
 
@@ -208,40 +212,28 @@ class MapViewModel extends ChangeNotifier {
     await _open(position);
   }
 
-  /// Haalt de gemeenten op, kiest waar de kaart opent en laadt de straten.
+  /// Kiest waar de kaart opent en laadt de straten, en haalt tegelijk de
+  /// gemeenten op. Lukt dat laatste niet, dan werkt de kaart toch (enkel de
+  /// zoeker blijft leeg); enkel als er ook geen enkele straat kwam, toont
+  /// het scherm de fout.
   Future<void> _open(LatLng? position) async {
-    try {
-      municipalities = await _mapService.fetchMunicipalities();
-    } on ApiException catch (error) {
-      errorMessage = error.message;
-      _setStatus(MapStatus.error);
-      return;
-    }
     // Zonder plaats: het thuisgebied (Balen, Mol, Geel), niet de eerste
     // gemeente van België op naam.
     center = position ?? MapConfig.fallbackCenter;
     _setStatus(MapStatus.ready);
-    await loadAround(center);
-  }
-
-  /// Haalt één vak op. Een fout stopt de andere vakken niet: we onthouden
-  /// enkel dat er iets ontbreekt.
-  Future<void> _loadTile(MapTile tile) async {
+    final Future<void> streets = loadAround(center);
     try {
-      final found = await _mapService.fetchStreetsWithCoverage(tile.bounds);
-      for (final Street street in found.streets) {
-        _streets[street.streetId] = street;
-      }
-      if (found.complete) {
-        _loadedTiles.add(tile);
-        _incompleteTiles.remove(tile);
-      } else {
-        _incompleteTiles.add(tile);
-      }
+      municipalities = await _mapService.fetchMunicipalities();
+      _notify();
     } on ApiException catch (error) {
-      hasLoadError = true;
-      errorMessage = error.message;
+      await streets;
+      if (_tiles.streetsById.isEmpty) {
+        _errorMessage = error.message;
+        _setStatus(MapStatus.error);
+      }
+      return;
     }
+    await streets;
   }
 
   void _setStatus(MapStatus newStatus) {
@@ -259,6 +251,7 @@ class MapViewModel extends ChangeNotifier {
   void dispose() {
     _isDisposed = true;
     unawaited(_positionSubscription?.cancel());
+    _tiles.dispose();
     super.dispose();
   }
 }

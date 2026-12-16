@@ -49,7 +49,10 @@ class _WalksPageState extends State<WalksPage> {
         apiClient: apiClient,
         queue: OfflineServices.queue,
       );
-      _mapService = MapService(apiClient: apiClient);
+      _mapService = MapService(
+        apiClient: apiClient,
+        tiles: OfflineServices.tiles,
+      );
       // Na elke bewaarde wandeling (ook gestart vanop de kaart): lijst
       // opnieuw laden.
       _events = GameEventsScopeWidget.maybeOf(context)

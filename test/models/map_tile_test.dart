@@ -37,5 +37,29 @@ void main() {
       expect(const MapTile(1, 2).hashCode, const MapTile(1, 2).hashCode);
       expect(const MapTile(1, 2), isNot(const MapTile(2, 1)));
     });
+
+    test('alongTrack geeft ook de vakken tussen twee verre punten', () {
+      // Een rechte weg van 4 vakken lang met enkel een begin- en eindpunt
+      // (zoals een ingekort spoor).
+      final Set<MapTile> tiles = MapTile.alongTrack(const [
+        LatLng(51.175, 5.170),
+        LatLng(51.175, 5.234),
+      ]);
+
+      expect(tiles, {
+        const MapTile(323, 5117),
+        const MapTile(324, 5117),
+        const MapTile(325, 5117),
+        const MapTile(326, 5117),
+        const MapTile(327, 5117),
+      });
+    });
+
+    test('alongTrack met één punt of een leeg spoor', () {
+      expect(MapTile.alongTrack(const [LatLng(51.172, 5.17)]), {
+        const MapTile(323, 5117),
+      });
+      expect(MapTile.alongTrack(const []), isEmpty);
+    });
   });
 }

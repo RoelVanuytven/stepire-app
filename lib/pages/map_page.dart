@@ -72,6 +72,7 @@ class _MapPageState extends State<MapPage> {
         mapService: MapService(
           apiClient: auth.apiClient,
           offline: OfflineServices.map,
+          tiles: OfflineServices.tiles,
         ),
         locationService: widget.locationService ?? GeolocatorLocationService(),
       );

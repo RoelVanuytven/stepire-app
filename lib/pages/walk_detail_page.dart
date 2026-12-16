@@ -140,8 +140,13 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
     if (streets == null) return WalkDetailsWidget(walk: walk);
     return ListenableBuilder(
       listenable: streets,
-      builder: (context, _) =>
-          WalkDetailsWidget(walk: walk, streets: streets.streets),
+      builder: (context, _) => WalkDetailsWidget(
+        walk: walk,
+        streets: streets.streets,
+        isLoadingStreets: streets.isLoading,
+        hasStreetsError: streets.hasError && !streets.isLoading,
+        onRetryStreets: streets.retry,
+      ),
     );
   }
 }

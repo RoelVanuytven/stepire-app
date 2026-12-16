@@ -107,6 +107,7 @@ class RecordWalkPage extends StatefulWidget {
           mapService: MapService(
             apiClient: apiClient,
             offline: OfflineServices.map,
+            tiles: OfflineServices.tiles,
           ),
           weatherService: WeatherService(apiClient: apiClient),
           batteryService: BatteryService(),

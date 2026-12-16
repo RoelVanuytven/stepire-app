@@ -7,8 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:stepire_app/models/map_tile.dart';
 import 'package:stepire_app/models/street.dart';
-import 'package:stepire_app/services/api_exception.dart';
 import 'package:stepire_app/services/map_service.dart';
+import 'package:stepire_app/viewmodels/street_tiles_view_model.dart';
 
 /// De straten rond een wandeling.
 ///
@@ -25,10 +25,13 @@ import 'package:stepire_app/services/map_service.dart';
 ///
 /// Lukt het laden van een vak niet, dan blijft enkel het spoor staan: de
 /// straten zijn hier achtergrond. Het vak wordt bij het volgende punt opnieuw
-/// geprobeerd.
+/// geprobeerd. Elk vak verschijnt zodra het binnen is; vakken die de
+/// spelkaart al had, staan er meteen ([StreetTilesViewModel]).
 class WalkStreetsViewModel extends ChangeNotifier {
   WalkStreetsViewModel({required MapService mapService})
-    : _mapService = mapService;
+    : _tiles = StreetTilesViewModel(mapService: mapService) {
+    _tiles.addListener(_notify);
+  }
 
   /// Een punt telt voor de dichtste straat binnen deze afstand, zoals op de
   /// server.
@@ -39,11 +42,9 @@ class WalkStreetsViewModel extends ChangeNotifier {
 
   static const Distance _distance = Distance();
 
-  final MapService _mapService;
-  final Map<String, Street> _streets = {};
-  final Set<MapTile> _loadedTiles = {};
-  final Set<MapTile> _loadingTiles = {};
+  final StreetTilesViewModel _tiles;
   final Map<String, double> _walkedMeters = {};
+  List<LatLng> _track = const [];
   LatLng? _previous;
   bool _isDisposed = false;
 
@@ -51,7 +52,13 @@ class WalkStreetsViewModel extends ChangeNotifier {
   Street? currentStreet;
 
   /// Alle geladen straten.
-  List<Street> get streets => _streets.values.toList(growable: false);
+  List<Street> get streets => _tiles.streets;
+
+  /// `true` zolang er vakken opgehaald worden.
+  bool get isLoading => _tiles.isLoading;
+
+  /// `true` als een vak niet opgehaald kon worden.
+  bool get hasError => _tiles.hasError;
 
   /// Deel van [currentStreet] dat je deze wandeling al gewandeld hebt (0–100).
   int get currentCoveragePercent {
@@ -66,7 +73,7 @@ class WalkStreetsViewModel extends ChangeNotifier {
   int estimatedPoints([double weatherMultiplier = 1]) {
     double total = 0;
     _walkedMeters.forEach((streetId, meters) {
-      final Street? street = _streets[streetId];
+      final Street? street = _tiles.streetsById[streetId];
       double points = (meters / 10).floorToDouble();
       if (street != null &&
           street.lengthMeters > 0 &&
@@ -109,16 +116,25 @@ class WalkStreetsViewModel extends ChangeNotifier {
     return _load([...center.ring(0), ...center.ring(1)]);
   }
 
-  /// Laadt alle vakken waar [track] door loopt (bewaarde wandeling).
+  /// Laadt alle vakken waar [track] door loopt (bewaarde wandeling), ook
+  /// tussen twee punten: een ingekort spoor heeft op een rechte weg soms
+  /// meer dan een vak tussen twee punten.
   Future<void> loadForTrack(List<LatLng> track) {
-    return _load(track.map(MapTile.containing).toSet());
+    _track = track;
+    return _load(MapTile.alongTrack(track));
+  }
+
+  /// Probeert de vakken van de bewaarde wandeling opnieuw.
+  Future<void> retry() {
+    _tiles.hasError = false;
+    return loadForTrack(_track);
   }
 
   /// De dichtste straat binnen [matchMeters] van [point], of null.
   Street? nearestStreet(LatLng point) {
     Street? best;
     double bestMeters = matchMeters;
-    for (final Street street in _streets.values) {
+    for (final Street street in _tiles.streetsById.values) {
       for (final List<LatLng> line in street.lines) {
         for (int i = 0; i + 1 < line.length; i++) {
           final double meters = _metersToSegment(point, line[i], line[i + 1]);
@@ -132,30 +148,7 @@ class WalkStreetsViewModel extends ChangeNotifier {
     return best;
   }
 
-  Future<void> _load(Iterable<MapTile> tiles) async {
-    final List<MapTile> missing = tiles
-        .where((t) => !_loadedTiles.contains(t) && !_loadingTiles.contains(t))
-        .toSet()
-        .toList();
-    if (missing.isEmpty) return;
-    _loadingTiles.addAll(missing);
-    await Future.wait(missing.map(_loadTile));
-    _notify();
-  }
-
-  Future<void> _loadTile(MapTile tile) async {
-    try {
-      final List<Street> loaded = await _mapService.fetchStreets(tile.bounds);
-      for (final Street street in loaded) {
-        _streets[street.streetId] = street;
-      }
-      _loadedTiles.add(tile);
-    } on ApiException {
-      // Achtergrond: bij het volgende punt proberen we dit vak opnieuw.
-    } finally {
-      _loadingTiles.remove(tile);
-    }
-  }
+  Future<void> _load(Iterable<MapTile> tiles) => _tiles.load(tiles);
 
   /// Afstand in meter van [p] tot het stuk [a]–[b], in een vlakke benadering
   /// rond [p] (goed genoeg binnen enkele honderden meter).
@@ -181,6 +174,7 @@ class WalkStreetsViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    _tiles.dispose();
     super.dispose();
   }
 }
