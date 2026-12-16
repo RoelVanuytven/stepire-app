@@ -110,6 +110,7 @@ MapPage ── MapViewModel (toestand: uitleg, laden, fout, kaart)
    └─ MapViewWidget
         ├─ GameMapWidget            flutter_map zonder kaarttegels
         │    ├─ StreetLayerWidget   straten als lijnen in de kleur van de eigenaar
+        │    ├─ StreetNameLayerWidget straatnamen langs de straat (vanaf zoom 16)
         │    └─ PlayerMarkerWidget
         ├─ MapStatusWidget          "Straten laden…" / "Niet alle straten geladen"
         ├─ MapCoverageBannerWidget  "Een deel van de kaart wordt nog ingeladen"
@@ -130,6 +131,13 @@ MapPage ── MapViewModel (toestand: uitleg, laden, fout, kaart)
   (nieuwe kleuren). Ook de gemeentelijst wordt bewaard en met een ETag ververst.
 - **Wandeling openen**: alle vakken langs het spoor, ook tussen twee punten van een ingekort spoor
   (`MapTile.alongTrack`), met _Straten laden…_ bovenaan de kaart.
+- **Je eigen route**: bij een bewaarde wandeling zijn de straten grijs (`showOwners: false`) en
+  staat je route als dikke lijn in jouw kleur op de kaart, met begin en einde
+  (`RouteEndpointWidget`). Op de spelkaart en tijdens het opnemen blijven de kleuren van de
+  eigenaars.
+- **Straatnamen** (`StreetNameLayerWidget`, `StreetLabel.place`): op de spelkaart, bij een
+  wandeling en tijdens het opnemen, vanaf zoom 16. De naam staat langs de straat en nooit
+  ondersteboven; enkel als de straat lang genoeg is, en namen die elkaar zouden raken vallen weg.
 - **Locatie**: de app legt eerst uit waarom ze de plaats vraagt en toont pas daarna de vraag van
   Android. Weigeren kan: de kaart opent dan op een gemeente.
 - **Eigenaars**: de backend stuurt de kleur van de eigenaar mee per straat; vrije straten zijn

@@ -6,6 +6,7 @@ import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/widgets/map_attribution_widget.dart';
 import 'package:stepire_app/widgets/player_marker_widget.dart';
 import 'package:stepire_app/widgets/street_layer_widget.dart';
+import 'package:stepire_app/widgets/street_name_layer_widget.dart';
 
 /// De spelkaart zelf: een effen achtergrond in de kleur van het thema met
 /// daarop de straten en de speler. Er zijn bewust geen kaarttegels van
@@ -99,6 +100,7 @@ class GameMapWidget extends StatelessWidget {
               ),
             ],
           ),
+        StreetNameLayerWidget(streets: streets),
         if (markers.isNotEmpty) MarkerLayer(markers: markers),
         if (position != null)
           MarkerLayer(
