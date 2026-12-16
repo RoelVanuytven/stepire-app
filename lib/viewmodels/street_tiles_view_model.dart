@@ -10,9 +10,9 @@ import 'package:stepire_app/services/map_service.dart';
 
 /// Laadt straten per vak, voor de spelkaart, een wandeling en het opnemen.
 ///
-/// - Staat een vak al in het geheugen van de app, dan verschijnt het meteen;
-///   is het ouder dan een paar minuten, dan wordt het daarna stil opnieuw
-///   opgehaald.
+/// - Staat een vak al in het geheugen van de app of op de gsm, dan
+///   verschijnt het meteen; is het ouder dan een paar minuten, dan wordt het
+///   daarna stil opnieuw opgehaald.
 /// - Elk vak verschijnt zodra het binnen is: de luisteraars horen het per
 ///   vak, niet pas als alle vakken er zijn.
 /// - Een vak dat mislukt of nog niet volledig is (de server laadt de gemeente
@@ -72,8 +72,11 @@ class StreetTilesViewModel extends ChangeNotifier {
   }
 
   Future<void> _loadTile(MapTile tile) async {
-    final StreetTile? cached = _mapService.cachedTile(tile);
+    StreetTile? cached;
     try {
+      // Eerst het geheugen (meteen), anders wat op de gsm bewaard is.
+      cached =
+          _mapService.cachedTile(tile) ?? await _mapService.storedTile(tile);
       if (cached != null) {
         _apply(cached.streets);
         if (_mapService.isFresh(cached)) {

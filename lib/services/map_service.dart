@@ -32,8 +32,25 @@ class MapService {
   final OfflineMapStore? _offline;
   final StreetTileCacheService? _tiles;
 
-  /// Het bewaarde vak [tile], of null.
+  /// Het vak [tile] uit het geheugen van de app, of null.
   StreetTile? cachedTile(MapTile tile) => _tiles?.get(tile);
+
+  /// Het vak [tile] uit het geheugen of van de gsm, of null.
+  Future<StreetTile?> storedTile(MapTile tile) async => _tiles?.load(tile);
+
+  /// De laatst gekende lijst gemeenten van de gsm (leeg als er geen is), om
+  /// de kaart meteen te kunnen tonen.
+  Future<List<Municipality>> storedMunicipalities() async {
+    final OfflineMapStore? offline = _offline;
+    if (offline == null) return const [];
+    try {
+      return (await offline.municipalities())
+          .map((item) => Municipality.fromJson(item as Map<String, dynamic>))
+          .toList();
+    } on TypeError {
+      return const [];
+    }
+  }
 
   /// `true` als [tile] zo recent is dat opnieuw ophalen niet nodig is.
   bool isFresh(StreetTile tile) => _tiles?.isFresh(tile) ?? false;

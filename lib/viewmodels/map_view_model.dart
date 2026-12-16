@@ -213,21 +213,21 @@ class MapViewModel extends ChangeNotifier {
   }
 
   /// Kiest waar de kaart opent en laadt de straten, en haalt tegelijk de
-  /// gemeenten op. Lukt dat laatste niet, dan werkt de kaart toch (enkel de
-  /// zoeker blijft leeg); enkel als er ook geen enkele straat kwam, toont
-  /// het scherm de fout.
+  /// gemeenten op (de lijst van de gsm staat er meteen). Lukt dat laatste
+  /// niet, dan werkt de kaart toch; enkel als er ook geen enkele straat kwam,
+  /// toont het scherm de fout.
   Future<void> _open(LatLng? position) async {
-    // Zonder plaats: het thuisgebied (Balen, Mol, Geel), niet de eerste
-    // gemeente van België op naam.
+    // Zonder plaats: het thuisgebied (Balen, Mol, Geel).
     center = position ?? MapConfig.fallbackCenter;
     _setStatus(MapStatus.ready);
     final Future<void> streets = loadAround(center);
+    municipalities = await _mapService.storedMunicipalities();
     try {
       municipalities = await _mapService.fetchMunicipalities();
       _notify();
     } on ApiException catch (error) {
       await streets;
-      if (_tiles.streetsById.isEmpty) {
+      if (_tiles.streetsById.isEmpty && municipalities.isEmpty) {
         _errorMessage = error.message;
         _setStatus(MapStatus.error);
       }

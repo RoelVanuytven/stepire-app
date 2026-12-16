@@ -48,6 +48,21 @@ class LocalFileStore {
     await temp.rename(file.path);
   }
 
+  /// De bestanden waarvan de naam met [prefix] begint, met het moment van
+  /// de laatste wijziging (bv. om oude bewaarde vakken op te ruimen).
+  Future<List<({String name, DateTime modified})>> list(String prefix) async {
+    final Directory dir = _resolved ??= await _directory();
+    if (!await dir.exists()) return const [];
+    final List<({String name, DateTime modified})> found = [];
+    await for (final FileSystemEntity entity in dir.list()) {
+      if (entity is! File) continue;
+      final String name = entity.uri.pathSegments.last;
+      if (!name.startsWith(prefix) || name.endsWith('.tmp')) continue;
+      found.add((name: name, modified: await entity.lastModified()));
+    }
+    return found;
+  }
+
   /// Wist [name] (bestaat het niet, dan gebeurt er niets).
   Future<void> delete(String name) async {
     final File file = await _file(name);

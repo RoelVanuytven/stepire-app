@@ -48,6 +48,6 @@ class OfflineServices {
     _map = store == null ? null : OfflineMapStore(store);
     _queue = store == null ? null : WalkQueue(store);
     _privacy = store == null ? null : PrivacyZoneStore(store);
-    _tiles = store == null ? null : StreetTileCacheService();
+    _tiles = store == null ? null : StreetTileCacheService(files: store);
   }
 }
