@@ -40,6 +40,10 @@ class RecordWalkViewModel extends ChangeNotifier {
   /// Punten die minder nauwkeurig zijn, tellen niet mee in de afstand.
   static const double maxAccuracyMeters = 25;
 
+  /// Een stuk tussen twee punten dat langer is, telt op de server niet mee
+  /// (sprong): de gsm heeft dan onderweg geen plaats doorgegeven.
+  static const double maxJumpMeters = 100;
+
   /// Melding als de GPS even geen plaats geeft.
   static const String gpsWarning =
       'Even geen GPS-signaal. De opname loopt door.';
@@ -107,11 +111,16 @@ class RecordWalkViewModel extends ChangeNotifier {
     _points.clear();
     track.clear();
     distanceMeters = 0;
+    missedMeters = 0;
     errorMessage = null;
     _clock.start();
     _newSegment = true;
     _startMeasuring();
   }
+
+  /// Meters die niet meetellen omdat de gsm onderweg geen plaats doorgaf
+  /// (meestal: opname stilgelegd met het scherm uit).
+  double missedMeters = 0;
 
   /// Waar je stond bij het openen van het scherm (voor de kaart), of null.
   LatLng? startPosition;
@@ -192,14 +201,21 @@ class RecordWalkViewModel extends ChangeNotifier {
     _notify();
   }
 
-  void _addPoint(GpsPoint point) {
-    if (!pointFilter.keep(point)) return;
+  void _addPoint(GpsPoint raw) {
+    final GpsPoint point = pointFilter.apply(raw);
     _points.add(point);
     if (errorMessage == gpsWarning) errorMessage = null;
     if (point.accuracyMeters > maxAccuracyMeters) return;
     final LatLng next = LatLng(point.lat, point.lon);
     if (track.isNotEmpty && !_newSegment) {
-      distanceMeters += _distance.as(LengthUnit.Meter, track.last, next);
+      final double step = _distance.as(LengthUnit.Meter, track.last, next);
+      if (step > maxJumpMeters) {
+        // De gsm gaf een hele tijd geen plaats (bv. stilgelegd met het scherm
+        // uit): de server telt zo'n sprong niet mee.
+        missedMeters += step;
+      } else {
+        distanceMeters += step;
+      }
     }
     streets?.addPoint(next, newSegment: _newSegment);
     unawaited(weather?.update(next));

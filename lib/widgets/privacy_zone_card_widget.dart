@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/viewmodels/privacy_zone_view_model.dart';
 
-/// Kaart "Privacyzone" in het profiel: binnen 200 m van je huis gaan geen
-/// GPS-punten naar de server.
+/// Kaart "Privacyzone" in het profiel: binnen 200 m van je huis telt je
+/// wandeling mee, maar je spoor wordt er niet bewaard of getoond.
 class PrivacyZoneCardWidget extends StatelessWidget {
   const PrivacyZoneCardWidget({super.key, required this.viewModel});
 
@@ -36,10 +36,12 @@ class PrivacyZoneCardWidget extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   isSet
-                      ? 'Aan: binnen 200 m van je huis gaan geen GPS-punten '
-                            'naar de server. Je zone staat enkel op je gsm.'
+                      ? 'Aan: binnen 200 m van je huis tellen je meters en '
+                            'punten gewoon mee, maar je spoor wordt daar niet '
+                            'bewaard of getoond.'
                       : 'Sta je thuis? Stel de zone hier in: binnen 200 m '
-                            'gaan dan geen GPS-punten naar de server.',
+                            'telt alles mee, maar je spoor wordt er niet '
+                            'bewaard of getoond.',
                   style: theme.textTheme.bodyMedium,
                 ),
                 if (viewModel.message != null) ...[

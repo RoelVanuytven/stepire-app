@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.PowerManager
+import android.net.Uri
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -44,6 +45,19 @@ class MainActivity : FlutterActivity() {
                     "isIgnoringOptimizations" -> {
                         val power = getSystemService(Context.POWER_SERVICE) as PowerManager
                         result.success(power.isIgnoringBatteryOptimizations(packageName))
+                    }
+                    "requestIgnoreOptimizations" -> {
+                        try {
+                            startActivity(
+                                Intent(
+                                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                    Uri.parse("package:$packageName"),
+                                ),
+                            )
+                            result.success(null)
+                        } catch (e: Exception) {
+                            result.error("unavailable", e.message, null)
+                        }
                     }
                     "openOptimizationSettings" -> {
                         startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))

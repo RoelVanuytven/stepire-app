@@ -56,26 +56,31 @@ void main() {
     GpsPoint point(double lat, double accuracy) =>
         GpsPoint(lat: lat, lon: 5.22, time: start, accuracyMeters: accuracy);
 
-    test('punten in de privacyzone gaan niet mee', () {
+    test('punten in de privacyzone gaan mee, gemerkt als verborgen', () {
       final TrackPointFilter filter = TrackPointFilter(
         zone: const PrivacyZone(center: LatLng(51.21, 5.22)),
       );
 
-      expect(filter.keep(point(51.21, 5)), isFalse);
-      expect(filter.keep(point(51.2115, 5)), isFalse);
-      expect(filter.keep(point(51.213, 5)), isTrue);
+      expect(filter.apply(point(51.21, 5)).hidden, isTrue);
+      expect(filter.apply(point(51.2115, 5)).hidden, isTrue);
+      expect(filter.apply(point(51.213, 5)).hidden, isFalse);
+      expect(filter.apply(point(51.21, 5)).toJson()['hidden'], isTrue);
+      expect(
+        filter.apply(point(51.213, 5)).toJson().containsKey('hidden'),
+        isFalse,
+      );
     });
 
     test('10 onnauwkeurige punten na elkaar: kan niet meetellen', () {
       final TrackPointFilter filter = TrackPointFilter();
 
       for (int i = 0; i < 9; i++) {
-        filter.keep(point(51.21, 40));
+        filter.apply(point(51.21, 40));
       }
       expect(filter.isTooInaccurate, isFalse);
-      filter.keep(point(51.21, 40));
+      filter.apply(point(51.21, 40));
       expect(filter.isTooInaccurate, isTrue);
-      filter.keep(point(51.21, 8));
+      filter.apply(point(51.21, 8));
       expect(filter.isTooInaccurate, isFalse);
     });
   });

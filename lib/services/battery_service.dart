@@ -31,13 +31,20 @@ class BatteryService {
     }
   }
 
-  /// Opent de lijst van apps met batterijoptimalisatie.
+  /// Vraagt Android rechtstreeks om Stepire uit te zonderen (één tik op
+  /// *Toestaan*). Lukt dat niet op dit toestel, dan opent de lijst van apps.
   Future<void> openSettings() async {
     if (kIsWeb || !Platform.isAndroid) return;
     try {
-      await _channel.invokeMethod<void>('openOptimizationSettings');
+      await _channel.invokeMethod<void>('requestIgnoreOptimizations');
+    } on MissingPluginException {
+      // Geen Android-kant (tests): niets te doen.
     } on PlatformException {
-      // Geen instellingenscherm: niets aan te doen.
+      try {
+        await _channel.invokeMethod<void>('openOptimizationSettings');
+      } on PlatformException {
+        // Geen instellingenscherm: niets aan te doen.
+      }
     }
   }
 }
