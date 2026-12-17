@@ -27,11 +27,25 @@ android {
         versionName = flutter.versionName
     }
 
+    // Vaste sleutel uit de CI (geheim ANDROID_KEYSTORE_BASE64 → STEPIRE_KEYSTORE), zodat een nieuwe
+    // versie over de vorige installeert. Lokaal (zonder die variabele): de debugsleutel van je pc.
+    val fixedKeystore = System.getenv("STEPIRE_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
+    signingConfigs {
+        if (fixedKeystore != null) {
+            create("fixed") {
+                storeFile = fixedKeystore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig =
+                if (fixedKeystore != null) signingConfigs.getByName("fixed")
+                else signingConfigs.getByName("debug")
         }
     }
 }

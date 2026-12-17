@@ -99,8 +99,11 @@ jobs:
       - name: Use the fixed signing key (optional)
         if: env.ANDROID_KEYSTORE_BASE64 != ''
         run: |
-          mkdir -p ~/.android
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/stepire.keystore"
+          echo "STEPIRE_KEYSTORE=$RUNNER_TEMP/stepire.keystore" >> "$GITHUB_ENV"
+          # De vingerafdruk is openbaar (staat in elke APK): zo zie je welke sleutel gebruikt wordt.
+          echo "Vingerafdruk van de vaste sleutel:"
+          keytool -list -v -keystore "$RUNNER_TEMP/stepire.keystore" -storepass android | grep 'SHA256:'
 
       # Haalt de 4 gegevens die de app nodig heeft uit google-services.json; het bestand zelf komt
       # nergens in de build of in Git.
@@ -182,6 +185,20 @@ jobs:
           fi
           cp build/app/outputs/flutter-apk/app-release.apk stepire-test.apk
           echo "NEW_BUILD=$BUILD" >> "$GITHUB_ENV"
+
+      # Met de vaste sleutel moet de APK er ook echt mee ondertekend zijn, anders installeert hij
+      # niet over de vorige versie. Verschilt de vingerafdruk, dan stopt de build hier.
+      - name: Check the signature of the APK
+        if: env.PATCHED != 'true' && env.STEPIRE_KEYSTORE != ''
+        run: |
+          want=$(keytool -list -v -keystore "$STEPIRE_KEYSTORE" -storepass android \
+            | grep 'SHA256:' | head -1 | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          got=$("$tools/apksigner" verify --print-certs stepire-test.apk \
+            | grep 'SHA-256 digest' | head -1 | awk '{print $NF}')
+          echo "vaste sleutel: $want"
+          echo "APK:           $got"
+          [ "$want" = "$got" ]
 
       # version.json laat de app zien dat er een nieuwe APK is (verplicht bijwerken). Enkel met
       # de vaste sleutel: anders kan de nieuwe APK niet over de oude installeren.
