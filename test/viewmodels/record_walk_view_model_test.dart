@@ -101,6 +101,21 @@ void main() {
       },
     );
 
+    test('gsm gaf onderweg geen plaats: die meters tellen niet mee', () async {
+      final FakeLocationService location = FakeLocationService();
+      final RecordWalkViewModel vm = viewModelWith(location);
+
+      await vm.start();
+      location.emitTrackPoint(point(5.1700, 0));
+      location.emitTrackPoint(point(5.1707, 35));
+      // 20 minuten niets (scherm uit), dan 150 m verder.
+      location.emitTrackPoint(point(5.17285, 1235));
+      await pumpEventQueue();
+
+      expect(vm.missedMeters, closeTo(150, 3));
+      expect(vm.distanceMeters, closeTo(49, 2));
+    });
+
     test('even geen GPS: melding, maar de opname loopt door', () async {
       final FakeLocationService location = FakeLocationService();
       final RecordWalkViewModel vm = viewModelWith(location);

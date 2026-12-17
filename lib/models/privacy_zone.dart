@@ -1,7 +1,8 @@
 import 'package:latlong2/latlong.dart';
 
-/// Een privacyzone rond je huis: GPS-punten binnen deze cirkel gaan nooit
-/// naar de server, zodat niemand op de kaart ziet waar je woont.
+/// Een privacyzone rond je huis: GPS-punten binnen deze cirkel tellen mee
+/// voor afstand en punten, maar gaan gemerkt (`hidden`) naar de server, die
+/// ze nooit in je spoor bewaart: niemand ziet op de kaart waar je woont.
 class PrivacyZone {
   const PrivacyZone({required this.center, this.radiusMeters = defaultRadius});
 

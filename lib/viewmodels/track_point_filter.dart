@@ -4,8 +4,8 @@ import 'package:stepire_app/models/privacy_zone.dart';
 
 /// Filtert de GPS-punten van een opname:
 ///
-/// - Punten in je privacyzone worden niet bewaard en gaan niet naar de
-///   server.
+/// - Punten in je privacyzone krijgen het merk `hidden`: ze tellen mee voor
+///   afstand en punten, maar de server bewaart en toont ze nooit in je spoor.
 /// - Geeft het toestel 10 punten na elkaar onnauwkeuriger dan 25 m, dan kan
 ///   het niet meetellen (de server negeert zulke punten): [isTooInaccurate].
 class TrackPointFilter {
@@ -25,15 +25,16 @@ class TrackPointFilter {
   /// `true` als het toestel nu niet kan meetellen.
   bool get isTooInaccurate => _poorStreak >= poorStreakLimit;
 
-  /// `false` als het punt niet bewaard mag worden (privacyzone).
-  bool keep(GpsPoint point) {
-    final PrivacyZone? privacy = zone;
-    if (privacy != null && privacy.contains(LatLng(point.lat, point.lon))) {
-      return false;
-    }
+  /// Het punt zoals het bewaard wordt: in je privacyzone met het merk
+  /// `hidden`, anders ongewijzigd.
+  GpsPoint apply(GpsPoint point) {
     _poorStreak = point.accuracyMeters > maxAccuracyMeters
         ? _poorStreak + 1
         : 0;
-    return true;
+    final PrivacyZone? privacy = zone;
+    if (privacy != null && privacy.contains(LatLng(point.lat, point.lon))) {
+      return point.asHidden();
+    }
+    return point;
   }
 }
