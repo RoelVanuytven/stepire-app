@@ -12,6 +12,7 @@ class RecordMapWidget extends StatelessWidget {
     super.key,
     required this.viewModel,
     this.playerColorHex,
+    this.playerName,
     this.groupName,
     this.plannedRoute = const [],
   });
@@ -21,6 +22,9 @@ class RecordMapWidget extends StatelessWidget {
 
   /// Jouw kleur, voor je marker.
   final String? playerColorHex;
+
+  /// Naam van de speler: zijn straten springen eruit.
+  final String? playerName;
 
   /// Naam van de groep bij een groepswandeling, of null.
   final String? groupName;
@@ -40,6 +44,7 @@ class RecordMapWidget extends StatelessWidget {
           streets: vm.streets?.streets ?? const [],
           plannedRoute: plannedRoute,
           playerColorHex: playerColorHex,
+          playerName: playerName,
         ),
         Positioned(
           top: AppSpacing.sm,

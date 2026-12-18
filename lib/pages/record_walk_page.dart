@@ -236,6 +236,9 @@ class _RecordWalkPageState extends State<RecordWalkPage> {
                     child: RecordMapWidget(
                       viewModel: vm,
                       playerColorHex: AuthScopeWidget.of(context).player?.color,
+                      playerName: AuthScopeWidget.of(
+                        context,
+                      ).player?.playerName,
                       groupName: widget.groupWalk?.groupName,
                       plannedRoute: widget.plannedRoute,
                     ),

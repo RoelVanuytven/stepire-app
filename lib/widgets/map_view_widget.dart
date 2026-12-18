@@ -12,6 +12,7 @@ import 'package:stepire_app/widgets/birthday_marker_widget.dart';
 import 'package:stepire_app/widgets/game_map_widget.dart';
 import 'package:stepire_app/widgets/map_coverage_banner_widget.dart';
 import 'package:stepire_app/widgets/map_notice_widget.dart';
+import 'package:stepire_app/widgets/map_legend_widget.dart';
 import 'package:stepire_app/widgets/map_status_widget.dart';
 import 'package:stepire_app/widgets/municipality_picker_widget.dart';
 import 'package:stepire_app/widgets/recenter_button_widget.dart';
@@ -28,6 +29,7 @@ class MapViewWidget extends StatelessWidget {
     required this.viewModel,
     required this.mapController,
     required this.playerColorHex,
+    this.playerName,
     this.onShowRanking,
     this.treasure,
     this.loop,
@@ -46,6 +48,9 @@ class MapViewWidget extends StatelessWidget {
 
   /// Kleur van de speler als `#RRGGBB`.
   final String playerColorHex;
+
+  /// Naam van de speler: zijn straten springen eruit (en de legende).
+  final String? playerName;
 
   /// Opent de ranking van een straat (vanuit het paneel van de straat).
   final ValueChanged<Street>? onShowRanking;
@@ -114,6 +119,7 @@ class MapViewWidget extends StatelessWidget {
           streets: viewModel.streets,
           playerPosition: viewModel.playerPosition,
           playerColorHex: playerColorHex,
+          playerName: playerName,
           onMoved: viewModel.onMapMoved,
           onStreetTap: (street) => _showStreet(context, street),
           routeLine: loop?.line ?? const [],
@@ -165,6 +171,12 @@ class MapViewWidget extends StatelessWidget {
             ),
           ),
         ),
+        if (!showPicker && viewModel.streets.isNotEmpty)
+          Positioned(
+            top: AppSpacing.sm,
+            left: AppSpacing.sm,
+            child: MapLegendWidget(playerColorHex: playerColorHex),
+          ),
         if (topRight != null)
           Positioned(
             top: AppSpacing.sm,

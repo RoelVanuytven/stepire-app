@@ -238,6 +238,7 @@ class _MapPageState extends State<MapPage> {
         viewModel: viewModel,
         mapController: _mapController,
         playerColorHex: AuthScopeWidget.of(context).player?.color ?? '',
+        playerName: AuthScopeWidget.of(context).player?.playerName,
         onShowRanking: _showRanking,
         onShowStory: (street) => StreetStoryPage.open(context, street),
         treasure: _treasure!.visible,
