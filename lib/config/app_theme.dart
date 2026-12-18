@@ -12,10 +12,10 @@ class AppTheme {
   static ThemeData light() {
     final ColorScheme colorScheme =
         ColorScheme.fromSeed(seedColor: AppColors.terracotta).copyWith(
-          primary: AppColors.terracotta,
+          primary: AppColors.terracottaDeep,
           onPrimary: Colors.white,
-          secondary: AppColors.ochre,
-          onSecondary: AppColors.ink,
+          secondary: AppColors.ochreDeep,
+          onSecondary: Colors.white,
           tertiary: AppColors.plum,
           surface: AppColors.parchment,
           onSurface: AppColors.ink,
@@ -26,15 +26,18 @@ class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.parchment,
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.terracotta,
+        backgroundColor: AppColors.terracottaDeep,
         foregroundColor: Colors.white,
         centerTitle: false,
       ),
-      // Tabs staan in de oranje balk: wit, de gekozen tab met een okeren
-      // streep (zoals de gekozen tab in de navigatiebalk).
-      tabBarTheme: TabBarThemeData(
+      // Tabs staan in de oranje balk: alle tekst volledig wit (contrast
+      // 5,3 : 1); de gekozen tab herken je aan de okeren streep en vette
+      // tekst, niet enkel aan een kleur.
+      tabBarTheme: const TabBarThemeData(
         labelColor: Colors.white,
-        unselectedLabelColor: Colors.white.withValues(alpha: 0.8),
+        unselectedLabelColor: Colors.white,
+        labelStyle: TextStyle(fontWeight: FontWeight.w700),
+        unselectedLabelStyle: TextStyle(fontWeight: FontWeight.w400),
         indicatorColor: AppColors.ochre,
         dividerColor: Colors.transparent,
       ),

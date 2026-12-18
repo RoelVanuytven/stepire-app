@@ -34,12 +34,36 @@ class AppColors {
   /// Kastanje: extra spelerskleur.
   static const Color chestnut = Color(0xFF7A5C3E);
 
+  // Donkere tinten (toegankelijkheid, WCAG AA). De huisstijlkleuren hierboven
+  // blijven de primitives; in schermen en op de kaart gebruiken we deze tinten
+  // waar tekst of iconen op of naast een lichte achtergrond staan.
+
+  /// Terracotta voor knoppen, titelbalk en tekst: wit erop 5,3 : 1, zelf op
+  /// perkament 4,5 : 1 (de huisstijlkleur haalt 4,48 en 3,8).
+  static const Color terracottaDeep = Color(0xFFB14D29);
+
+  /// Oker voor iconen, lijnen en spelers: 3,9 : 1 op perkament, wit erop
+  /// 4,6 : 1 (de huisstijlkleur haalt 1,9).
+  static const Color ochreDeep = Color(0xFF986E1E);
+
+  /// Salie voor lijnen en spelers: 3,8 : 1 op perkament, wit erop 4,5 : 1
+  /// (de huisstijlkleur haalt 2,3).
+  static const Color sageDeep = Color(0xFF657D62);
+
+  /// Oude spelerskleuren (nog zo bewaard op de server) en hun leesbare tint.
+  static const Map<int, Color> _accessible = {
+    0xC4552D: terracottaDeep,
+    0xD9A441: ochreDeep,
+    0x8FA58C: sageDeep,
+  };
+
   /// De kleuren waaruit een speler kan kiezen voor zijn straten op de kaart.
-  /// Allemaal donker genoeg om leesbaar te zijn op de lichte achtergrond.
+  /// Elke kleur haalt 3 : 1 als lijn op perkament en 4,5 : 1 met witte tekst
+  /// erop (de letter in het rondje).
   static const List<Color> playerColors = [
-    terracotta,
-    ochre,
-    sage,
+    terracottaDeep,
+    ochreDeep,
+    sageDeep,
     plum,
     petrol,
     raspberry,
@@ -48,13 +72,15 @@ class AppColors {
   ];
 
   /// Zet `#RRGGBB` (zoals de backend het bewaart) om naar een [Color].
-  /// Bij een onleesbare waarde krijg je [terracotta].
+  /// Bij een onleesbare waarde krijg je [terracottaDeep]. De oude, te lichte
+  /// huisstijlkleuren worden hun leesbare tint.
   static Color fromHex(String hex) {
     final String digits = hex.replaceFirst('#', '');
     final int? value = digits.length == 6
         ? int.tryParse(digits, radix: 16)
         : null;
-    return value == null ? terracotta : Color(0xFF000000 | value);
+    if (value == null) return terracottaDeep;
+    return _accessible[value] ?? Color(0xFF000000 | value);
   }
 
   /// Zet een [Color] om naar `#RRGGBB` voor de backend.
