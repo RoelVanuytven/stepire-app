@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:stepire_app/pages/rankings_page.dart';
 import 'package:stepire_app/viewmodels/auth_view_model.dart';
+import 'package:stepire_app/widgets/my_rank_bar_widget.dart';
+import 'package:stepire_app/widgets/ranking_scope_bar_widget.dart';
 import 'package:stepire_app/widgets/ranking_podium_widget.dart';
 import 'package:stepire_app/widgets/ranking_tile_widget.dart';
 
@@ -53,21 +55,37 @@ void main() {
 
     await tester.tap(find.text('Punten'));
     await settle(tester);
+    await tester.tap(find.byType(RankingScopeBarWidget));
+    await settle(tester);
     await tester.tap(find.widgetWithText(ChoiceChip, 'Gemeente'));
+    await settle(tester);
+    await tester.tap(find.text('Klaar'));
     await settle(tester);
 
     expect(backend.requests, contains('GET /rankings/municipality/balen'));
+    expect(find.text('Gemeente'), findsOneWidget);
   });
 
-  testWidgets('niveau straat zonder straat legt uit hoe je kiest', (
+  testWidgets('één rij filters, eigen plaats onderaan, zoeken in de balk', (
     tester,
   ) async {
-    await openRankings(tester, FakeBackend.happy());
+    final FakeBackend backend = await openRankings(tester, FakeBackend.happy());
 
-    await tester.tap(find.text('Straat'));
+    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.byType(MyRankBarWidget), findsOneWidget);
+    expect(find.textContaining('Jouw plaats'), findsOneWidget);
+
+    final int before = backend.requests.length;
+    await tester.tap(find.byTooltip('Zoeken op spelersnaam'));
     await settle(tester);
+    await tester.enterText(find.byType(TextField), 'fie');
+    await tester.pump(const Duration(milliseconds: 500));
+    await settle(tester);
+    expect(backend.requests.length, greaterThan(before));
 
-    expect(find.text('Kies een straat'), findsOneWidget);
+    await tester.tap(find.byTooltip('Zoeken sluiten'));
+    await settle(tester);
+    expect(find.widgetWithText(AppBar, 'Rankings'), findsOneWidget);
   });
 
   testWidgets('lege ranking geeft een melding', (tester) async {
@@ -159,7 +177,11 @@ void main() {
   ) async {
     final FakeBackend backend = await openRankings(tester, FakeBackend.happy());
 
+    await tester.tap(find.byType(RankingScopeBarWidget));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.widgetWithText(ChoiceChip, 'Land'));
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Heel België'), findsOneWidget);
     expect(backend.requests, contains('GET /rankings/country/be'));

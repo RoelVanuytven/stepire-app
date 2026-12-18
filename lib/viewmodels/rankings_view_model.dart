@@ -97,6 +97,23 @@ class RankingsViewModel extends ChangeNotifier {
   bool get isEmpty =>
       !isLoading && errorMessage == null && !needsStreet && entries.isEmpty;
 
+  /// Het gekozen gebied als korte tekst voor de knop, bv. `Balen`.
+  String get areaName => switch (level) {
+    RankingLevel.street => street?.name ?? 'Kies een straat',
+    RankingLevel.district => district?.name ?? municipality?.name ?? '…',
+    RankingLevel.municipality => municipality?.name ?? '…',
+    RankingLevel.province => 'Provincie van ${municipality?.name ?? '…'}',
+    RankingLevel.country => 'Heel België',
+  };
+
+  /// De lijn van de ingelogde speler in deze ranking, of null.
+  RankingEntry? get myEntry {
+    for (final RankingEntry entry in entries) {
+      if (entry.isMe) return entry;
+    }
+    return null;
+  }
+
   /// `true` als er gezocht wordt (voor de juiste melding bij een lege lijst).
   bool get isSearching => query.trim().isNotEmpty;
 
