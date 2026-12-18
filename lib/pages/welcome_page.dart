@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_spacing.dart';
+import 'package:stepire_app/pages/help_page.dart';
 import 'package:stepire_app/pages/login_page.dart';
 import 'package:stepire_app/pages/register_page.dart';
 import 'package:stepire_app/widgets/brand_header_widget.dart';
@@ -36,6 +37,12 @@ class WelcomePage extends StatelessWidget {
         OutlinedButton(
           onPressed: () => _open(context, const LoginPage()),
           child: const Text('Ik heb al een account'),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        TextButton.icon(
+          onPressed: () => _open(context, const HelpPage()),
+          icon: const Icon(Icons.help_outline),
+          label: const Text('Hoe werkt Stepire?'),
         ),
       ],
     );

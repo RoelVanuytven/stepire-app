@@ -16,6 +16,7 @@ import 'package:stepire_app/config/api_config.dart';
 import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/models/player.dart';
 import 'package:stepire_app/pages/edit_profile_page.dart';
+import 'package:stepire_app/pages/help_page.dart';
 import 'package:stepire_app/services/api_exception.dart';
 import 'package:stepire_app/services/map_service.dart';
 import 'package:stepire_app/services/status_service.dart';
@@ -190,6 +191,11 @@ class _ProfilePageState extends State<ProfilePage> {
                       const SizedBox(height: AppSpacing.lg),
                     ],
                     ProfileActionsWidget(
+                      onHelp: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const HelpPage(),
+                        ),
+                      ),
                       onEdit: () => _openEdit(player),
                       onLogout: _logout,
                       onDelete: _deleteAccount,
