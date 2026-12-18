@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:stepire_app/widgets/action_tile_widget.dart';
 
-/// Kaart met de acties van het profiel: aanpassen, uitloggen en account
-/// verwijderen. Wat elke actie doet, beslist het scherm (callbacks).
+/// Kaart met de acties van het profiel: spelregels, aanpassen, uitloggen en
+/// account verwijderen. Wat elke actie doet, beslist het scherm (callbacks).
 class ProfileActionsWidget extends StatelessWidget {
   const ProfileActionsWidget({
     super.key,
+    required this.onHelp,
     required this.onEdit,
     required this.onLogout,
     required this.onDelete,
   });
+
+  /// Opent *Hoe werkt Stepire?*.
+  final VoidCallback onHelp;
 
   /// Opent het scherm Profiel aanpassen.
   final VoidCallback onEdit;
@@ -25,6 +29,14 @@ class ProfileActionsWidget extends StatelessWidget {
     return Card(
       child: Column(
         children: [
+          ActionTileWidget(
+            icon: Icons.help_outline,
+            title: 'Hoe werkt Stepire?',
+            subtitle: 'Punten, eigenaars en bonussen',
+            opensPage: true,
+            onTap: onHelp,
+          ),
+          const Divider(height: 1),
           ActionTileWidget(
             icon: Icons.edit_outlined,
             title: 'Profiel aanpassen',
