@@ -10,8 +10,11 @@ class TreasureMarkerWidget extends StatelessWidget {
     required this.onTap,
   });
 
-  /// Grootte van de marker op de kaart.
-  static const double size = AppSpacing.xxl + AppSpacing.sm;
+  /// Klikzone van de marker op de kaart: minstens 48 px (WCAG, vinger).
+  static const double size = AppSpacing.minTapTarget;
+
+  /// Zichtbare grootte van de kist (kleiner dan de klikzone).
+  static const double visualSize = AppSpacing.xxl + AppSpacing.sm;
 
   /// De straat met de kist.
   final String streetName;
@@ -27,21 +30,27 @@ class TreasureMarkerWidget extends StatelessWidget {
       label: 'Schatkist in $streetName',
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: colors.secondary,
-            shape: BoxShape.circle,
-            border: Border.all(color: colors.surface, width: AppSpacing.xs),
-            boxShadow: [
-              BoxShadow(
-                color: colors.shadow.withValues(alpha: 0.3),
-                blurRadius: AppSpacing.xs,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox.square(
+          dimension: size,
+          child: Center(
+            child: Container(
+              width: visualSize,
+              height: visualSize,
+              decoration: BoxDecoration(
+                color: colors.secondary,
+                shape: BoxShape.circle,
+                border: Border.all(color: colors.surface, width: AppSpacing.xs),
+                boxShadow: [
+                  BoxShadow(
+                    color: colors.shadow.withValues(alpha: 0.3),
+                    blurRadius: AppSpacing.xs,
+                  ),
+                ],
               ),
-            ],
+              child: Icon(Icons.redeem, color: colors.onSecondary),
+            ),
           ),
-          child: Icon(Icons.redeem, color: colors.onSecondary),
         ),
       ),
     );

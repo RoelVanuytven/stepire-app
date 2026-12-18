@@ -9,8 +9,11 @@ class BirthdayMarkerWidget extends StatelessWidget {
     required this.onTap,
   });
 
-  /// Grootte van de marker op de kaart.
-  static const double size = AppSpacing.xxl;
+  /// Klikzone van de marker op de kaart: minstens 48 px (WCAG, vinger).
+  static const double size = AppSpacing.minTapTarget;
+
+  /// Zichtbare grootte van de taart (kleiner dan de klikzone).
+  static const double visualSize = AppSpacing.xxl;
 
   /// De jarige straat.
   final String streetName;
@@ -26,15 +29,25 @@ class BirthdayMarkerWidget extends StatelessWidget {
       label: '$streetName is vandaag jarig',
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: colors.primary,
-            shape: BoxShape.circle,
-            border: Border.all(color: colors.surface, width: AppSpacing.xs),
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox.square(
+          dimension: size,
+          child: Center(
+            child: Container(
+              width: visualSize,
+              height: visualSize,
+              decoration: BoxDecoration(
+                color: colors.primary,
+                shape: BoxShape.circle,
+                border: Border.all(color: colors.surface, width: AppSpacing.xs),
+              ),
+              child: Icon(
+                Icons.cake,
+                color: colors.onPrimary,
+                size: AppSpacing.lg,
+              ),
+            ),
           ),
-          child: Icon(Icons.cake, color: colors.onPrimary, size: AppSpacing.lg),
         ),
       ),
     );
