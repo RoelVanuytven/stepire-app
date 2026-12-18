@@ -6,15 +6,27 @@ bestaande widget in plaats van een nieuwe.
 
 ## 1. Kleuren (`lib/config/app_colors.dart`)
 
-| Token                    | Waarde    | Gebruik                                       |
-| ------------------------ | --------- | --------------------------------------------- |
-| `AppColors.terracotta`   | `#C4552D` | Hoofdkleur: titelbalk, knoppen, eigen straten |
-| `AppColors.ochre`        | `#D9A441` | Beloningen, gekozen tab in de navigatiebalk   |
-| `AppColors.ink`          | `#23302A` | Tekst, meldingen onderaan (SnackBar)          |
-| `AppColors.parchment`    | `#F2ECE1` | Achtergrond van elk scherm                    |
-| `AppColors.sage`         | `#8FA58C` | Tegenstanders                                 |
-| `AppColors.plum`         | `#8A6A88` | Tegenstanders en verenigingen                 |
-| `AppColors.playerColors` | 8 kleuren | Waaruit een speler zijn kleur kiest           |
+Twee lagen, zoals in de les (primitives en tokens):
+
+| Primitive (huisstijl)  | Waarde    | Gebruik                                               |
+| ---------------------- | --------- | ----------------------------------------------------- |
+| `AppColors.terracotta` | `#C4552D` | Logo en woordmerk                                     |
+| `AppColors.ochre`      | `#D9A441` | Decoratie: streep onder de gekozen tab, navigatiebalk |
+| `AppColors.ink`        | `#23302A` | Tekst, meldingen onderaan (SnackBar)                  |
+| `AppColors.parchment`  | `#F2ECE1` | Achtergrond van elk scherm                            |
+| `AppColors.sage`       | `#8FA58C` | Enkel als oude spelerskleur (wordt `sageDeep`)        |
+| `AppColors.plum`       | `#8A6A88` | Tegenstanders en verenigingen                         |
+
+| Token (thema)            | Verwijst naar                                            | Contrast                                      |
+| ------------------------ | -------------------------------------------------------- | --------------------------------------------- |
+| `colorScheme.primary`    | `terracottaDeep` `#B14D29`                               | wit erop 5,3 : 1; op perkament 4,5 : 1        |
+| `colorScheme.secondary`  | `ochreDeep` `#986E1E`                                    | icoon op perkament 3,9 : 1; wit erop 4,6      |
+| `colorScheme.onSurface`  | `ink`                                                    | op perkament 11,7 : 1                         |
+| `AppColors.playerColors` | 8 kleuren (`terracottaDeep`, `ochreDeep`, `sageDeep`, …) | lijn op perkament ≥ 3 : 1; wit erop ≥ 4,5 : 1 |
+
+`AppColors.fromHex` zet de oude, te lichte spelerskleuren die nog op de server staan (`#C4552D`,
+`#D9A441`, `#8FA58C`) om naar hun donkere tint. `test/config/contrast_test.dart` controleert alle
+combinaties (WCAG 2.2 AA): faalt een test, dan is een nieuwe kleur niet leesbaar genoeg.
 
 Regels:
 
@@ -62,49 +74,49 @@ over de volle breedte en minstens 48 hoog, zwevende meldingen onderaan, witte di
 Liever een eigen widget dan alles in één pagina: een pagina zet widgets samen en regelt wat er
 gebeurt; hoe iets eruitziet, zit in de widget.
 
-| Widget                     | Wat                                                          |
-| -------------------------- | ------------------------------------------------------------ |
-| `FormPageWidget`           | Vaste opbouw van een formulierscherm                         |
-| `AppTextFieldWidget`       | Invoerveld met label, icoon, toetsenbord en validatiemelding |
-| `PrimaryButtonWidget`      | Hoofdknop met laadtoestand                                   |
-| `ColorPickerWidget`        | Kleur kiezen uit de spelerskleuren                           |
-| `ConfirmDialogWidget`      | Bevestiging vragen (verwijderen, uitloggen)                  |
-| `ActionTileWidget`         | Eén actie in een lijst                                       |
-| `ProfileActionsWidget`     | De acties van het profiel                                    |
-| `ProfileHeaderWidget`      | Kaart met speler, rijk en punten                             |
-| `PlayerAvatarWidget`       | Bolletje in de kleur van de speler                           |
-| `StatWidget`               | Cijfer met icoon en uitleg                                   |
-| `BrandHeaderWidget`        | Logo met slogan                                              |
-| `LoadingWidget`            | Laadindicator met tekst                                      |
-| `MessageWidget`            | Fout, lege lijst of "komt nog"                               |
-| `BackendStatusWidget`      | Is de server bereikbaar?                                     |
-| `SearchFieldWidget`        | Zoekveld met wisknop, met eigen label (wandelingen, rankings, groepen) |
-| `RankingFiltersWidget`     | Niveau (straat, deelgemeente, gemeente) en rijk of punten    |
-| `AreaPickerWidget`         | Gemeente en deelgemeente kiezen voor een ranking             |
-| `RankingStreetLabelWidget` | De straat van een ranking, of uitleg hoe je er een kiest     |
-| `RankingTileWidget`        | Eén speler in een ranking: plaats, kleur, naam, titel        |
-| `RankingListWidget`        | De gevulde ranking, trek om te verversen                     |
-| `GroupFilterWidget`        | Alle groepen of enkel mijn groepen                           |
-| `GroupTileWidget`          | Eén groep in de lijst: naam, eigenaar, leden, lid of niet    |
-| `GroupListWidget`          | De gevulde groepenlijst, trek om te verversen                |
-| `GroupHeaderWidget`        | Kaart met naam, uitleg, eigenaar en aantal leden             |
-| `GroupMembersWidget`       | De leden met hun kleur, eigenaar eerst                       |
-| `GroupMembershipButtonWidget` | Aansluiten of verlaten (de eigenaar ziet uitleg)          |
-| `WeatherBonusChipWidget`   | Weerbonus van een wandeling (regen of vrieskou x1,5)         |
-| `ComingSoonWidget`         | Scherm dat nog gebouwd wordt                                 |
-| `GameMapWidget`            | De spelkaart: effen achtergrond, straten, speler             |
-| `StreetLayerWidget`        | Tekent de straten in de kleur van hun eigenaar               |
-| `PlayerMarkerWidget`       | De speler op de kaart                                        |
-| `MapViewWidget`            | De kaart met alles erbovenop (balk, knoppen, melding)        |
-| `MapStatusWidget`          | Balk op de kaart: straten laden of niet alles geladen        |
-| `MapNoticeWidget`          | Kaartje met een melding boven op de kaart                    |
-| `MunicipalityPickerWidget` | Knoppen om naar een gemeente te springen                     |
-| `RecenterButtonWidget`     | Knop "naar mijn plaats"                                      |
-| `StreetInfoWidget`         | Paneel met naam, lengte, eigenaar en knop naar de ranking    |
-| `LocationPermissionWidget` | Uitleg waarom de app de locatie vraagt                       |
-| `MapAttributionWidget`     | Bronvermelding OpenStreetMap                                 |
-| `AuthGateWidget`           | Kiest tussen welkomscherm en app                             |
-| `AuthScopeWidget`          | Geeft het AuthViewModel door                                 |
+| Widget                        | Wat                                                                    |
+| ----------------------------- | ---------------------------------------------------------------------- |
+| `FormPageWidget`              | Vaste opbouw van een formulierscherm                                   |
+| `AppTextFieldWidget`          | Invoerveld met label, icoon, toetsenbord en validatiemelding           |
+| `PrimaryButtonWidget`         | Hoofdknop met laadtoestand                                             |
+| `ColorPickerWidget`           | Kleur kiezen uit de spelerskleuren                                     |
+| `ConfirmDialogWidget`         | Bevestiging vragen (verwijderen, uitloggen)                            |
+| `ActionTileWidget`            | Eén actie in een lijst                                                 |
+| `ProfileActionsWidget`        | De acties van het profiel                                              |
+| `ProfileHeaderWidget`         | Kaart met speler, rijk en punten                                       |
+| `PlayerAvatarWidget`          | Bolletje in de kleur van de speler                                     |
+| `StatWidget`                  | Cijfer met icoon en uitleg                                             |
+| `BrandHeaderWidget`           | Logo met slogan                                                        |
+| `LoadingWidget`               | Laadindicator met tekst                                                |
+| `MessageWidget`               | Fout, lege lijst of "komt nog"                                         |
+| `BackendStatusWidget`         | Is de server bereikbaar?                                               |
+| `SearchFieldWidget`           | Zoekveld met wisknop, met eigen label (wandelingen, rankings, groepen) |
+| `RankingFiltersWidget`        | Niveau (straat, deelgemeente, gemeente) en rijk of punten              |
+| `AreaPickerWidget`            | Gemeente en deelgemeente kiezen voor een ranking                       |
+| `RankingStreetLabelWidget`    | De straat van een ranking, of uitleg hoe je er een kiest               |
+| `RankingTileWidget`           | Eén speler in een ranking: plaats, kleur, naam, titel                  |
+| `RankingListWidget`           | De gevulde ranking, trek om te verversen                               |
+| `GroupFilterWidget`           | Alle groepen of enkel mijn groepen                                     |
+| `GroupTileWidget`             | Eén groep in de lijst: naam, eigenaar, leden, lid of niet              |
+| `GroupListWidget`             | De gevulde groepenlijst, trek om te verversen                          |
+| `GroupHeaderWidget`           | Kaart met naam, uitleg, eigenaar en aantal leden                       |
+| `GroupMembersWidget`          | De leden met hun kleur, eigenaar eerst                                 |
+| `GroupMembershipButtonWidget` | Aansluiten of verlaten (de eigenaar ziet uitleg)                       |
+| `WeatherBonusChipWidget`      | Weerbonus van een wandeling (regen of vrieskou x1,5)                   |
+| `ComingSoonWidget`            | Scherm dat nog gebouwd wordt                                           |
+| `GameMapWidget`               | De spelkaart: effen achtergrond, straten, speler                       |
+| `StreetLayerWidget`           | Tekent de straten in de kleur van hun eigenaar                         |
+| `PlayerMarkerWidget`          | De speler op de kaart                                                  |
+| `MapViewWidget`               | De kaart met alles erbovenop (balk, knoppen, melding)                  |
+| `MapStatusWidget`             | Balk op de kaart: straten laden of niet alles geladen                  |
+| `MapNoticeWidget`             | Kaartje met een melding boven op de kaart                              |
+| `MunicipalityPickerWidget`    | Knoppen om naar een gemeente te springen                               |
+| `RecenterButtonWidget`        | Knop "naar mijn plaats"                                                |
+| `StreetInfoWidget`            | Paneel met naam, lengte, eigenaar en knop naar de ranking              |
+| `LocationPermissionWidget`    | Uitleg waarom de app de locatie vraagt                                 |
+| `MapAttributionWidget`        | Bronvermelding OpenStreetMap                                           |
+| `AuthGateWidget`              | Kiest tussen welkomscherm en app                                       |
+| `AuthScopeWidget`             | Geeft het AuthViewModel door                                           |
 
 ## 6. De spelkaart
 

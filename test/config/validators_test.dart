@@ -55,7 +55,7 @@ void main() {
     });
 
     test('een onleesbare kleur wordt terracotta', () {
-      expect(AppColors.fromHex('rood'), AppColors.terracotta);
+      expect(AppColors.fromHex('rood'), AppColors.terracottaDeep);
     });
   });
 
