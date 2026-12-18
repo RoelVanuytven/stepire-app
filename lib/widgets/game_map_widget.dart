@@ -19,6 +19,7 @@ class GameMapWidget extends StatelessWidget {
     required this.initialCenter,
     required this.streets,
     required this.playerColorHex,
+    this.playerName,
     required this.onMoved,
     required this.onStreetTap,
     this.playerPosition,
@@ -38,6 +39,9 @@ class GameMapWidget extends StatelessWidget {
 
   /// Kleur van de speler als `#RRGGBB`.
   final String playerColorHex;
+
+  /// Naam van de speler: zijn straten springen eruit.
+  final String? playerName;
 
   /// Het nieuwe midden van de kaart nadat de speler ze versleepte.
   final ValueChanged<LatLng> onMoved;
@@ -89,7 +93,11 @@ class GameMapWidget extends StatelessWidget {
               maxNativeZoom: 7,
             ),
           ),
-        StreetLayerWidget(streets: streets, onStreetTap: onStreetTap),
+        StreetLayerWidget(
+          streets: streets,
+          onStreetTap: onStreetTap,
+          myName: playerName,
+        ),
         if (routeLine.length >= 2)
           PolylineLayer(
             polylines: [

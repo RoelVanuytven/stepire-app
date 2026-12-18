@@ -122,18 +122,20 @@ gebeurt; hoe iets eruitziet, zit in de widget.
 
 De kaart is zelf getekend: geen kaarttegels van OpenStreetMap, enkel wat bij het spel hoort.
 
-| Onderdeel         | Hoe het eruitziet                                              |
-| ----------------- | -------------------------------------------------------------- |
-| Achtergrond       | `colorScheme.surface` (perkament), effen                       |
-| Vrije straat      | `colorScheme.outline`, 3 px, lichte rand                       |
-| Veroverde straat  | kleur van de eigenaar (`AppColors.fromHex`), 5 px, lichte rand |
-| Speler            | bolletje van 24 px in zijn kleur met witte rand                |
-| Balk en meldingen | witte `Card` boven op de kaart                                 |
-| Bronvermelding    | "© OpenStreetMap-bijdragers", linksonder, `bodySmall`          |
+| Onderdeel         | Hoe het eruitziet                                                           |
+| ----------------- | --------------------------------------------------------------------------- |
+| Achtergrond       | `colorScheme.surface` (perkament), effen                                    |
+| Vrije straat      | `colorScheme.outline`, 3 px, lichte rand                                    |
+| Veroverde straat  | kleur van de eigenaar (`AppColors.fromHex`), 5 px, lichte rand              |
+| Jouw straat       | jouw kleur, 7 px, donkere rand, boven de andere straten; legende linksboven |
+| Speler            | bolletje van 24 px in zijn kleur met witte rand                             |
+| Balk en meldingen | witte `Card` boven op de kaart                                              |
+| Bronvermelding    | "© OpenStreetMap-bijdragers", linksonder, `bodySmall`                       |
 
 - De maten van de kaart staan in `lib/config/map_config.dart` (zoom, dikte van de lijnen, aantal
   ringen), niet in de widgets.
-- Een veroverde straat is dikker én gekleurd: kleur is niet de enige aanwijzing.
+- Een veroverde straat is dikker én gekleurd, je eigen straat het dikst met een donkere rand: kleur is niet de enige aanwijzing.
+- Eén primaire knop per scherm: op de kaart is _Start wandeling_ de enige gevulde knop.
 - Het noorden blijft boven (draaien staat uit).
 - Vier toestanden, zoals bij een lijst: laden (`LoadingWidget`, daarna `MapStatusWidget`), fout
   (`MessageWidget` of de balk met "Opnieuw"), leeg (`MapNoticeWidget`), gevuld.

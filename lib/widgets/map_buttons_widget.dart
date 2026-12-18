@@ -40,9 +40,12 @@ class MapButtonsWidget extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
+        // De hoofdactie van het scherm: als enige gevuld in de hoofdkleur.
         FloatingActionButton.extended(
           heroTag: null,
           onPressed: onStartWalk,
+          backgroundColor: colors.primary,
+          foregroundColor: colors.onPrimary,
           icon: const Icon(Icons.directions_walk),
           label: const Text('Start wandeling'),
         ),

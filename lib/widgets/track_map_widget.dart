@@ -30,6 +30,7 @@ class TrackMapWidget extends StatefulWidget {
     this.plannedRoute = const [],
     this.routeColor,
     this.showOwners = true,
+    this.playerName,
   });
 
   /// Het spoor.
@@ -56,6 +57,9 @@ class TrackMapWidget extends StatefulWidget {
 
   /// `false`: de straten grijs, zonder kleuren van eigenaars.
   final bool showOwners;
+
+  /// Naam van de speler: zijn straten springen eruit.
+  final String? playerName;
 
   @override
   State<TrackMapWidget> createState() => _TrackMapWidgetState();
@@ -122,6 +126,7 @@ class _TrackMapWidgetState extends State<TrackMapWidget> {
           StreetLayerWidget(
             streets: widget.streets,
             showOwners: widget.showOwners,
+            myName: widget.playerName,
           ),
         // De gekozen lus tijdens het opnemen, breed en doorschijnend.
         if (widget.plannedRoute.length >= 2)

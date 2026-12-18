@@ -27,6 +27,10 @@ class MapConfig {
   /// Dikte van een veroverde straat: iets dikker, zodat ze opvalt.
   static const double ownedStreetWidth = 5;
 
+  /// Dikte van je eigen straten: het dikst, met een donkere rand, zodat je
+  /// ze herkent zonder op de kleur te moeten letten.
+  static const double myStreetWidth = 7;
+
   /// Lichte rand rond elke straat, zodat kruisende straten leesbaar blijven.
   static const double streetBorderWidth = 1.5;
 

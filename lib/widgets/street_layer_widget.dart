@@ -13,12 +13,16 @@ import 'package:stepire_app/models/street.dart';
 ///
 /// Met [showOwners] `false` zijn alle straten dun en grijs, zonder kleuren
 /// van eigenaars: een rustige achtergrond voor je eigen route.
+///
+/// Je eigen straten ([myName] is de eigenaar) zijn het dikst en krijgen een
+/// donkere rand: zo herken je ze ook zonder op de kleur te letten.
 class StreetLayerWidget extends StatefulWidget {
   const StreetLayerWidget({
     super.key,
     required this.streets,
     this.onStreetTap,
     this.showOwners = true,
+    this.myName,
   });
 
   /// De straten om te tekenen.
@@ -29,6 +33,10 @@ class StreetLayerWidget extends StatefulWidget {
 
   /// `false`: alle straten grijs (bij een bewaarde wandeling).
   final bool showOwners;
+
+  /// Naam van de ingelogde speler: zijn straten springen eruit. Null = geen
+  /// onderscheid.
+  final String? myName;
 
   @override
   State<StreetLayerWidget> createState() => _StreetLayerWidgetState();
@@ -58,8 +66,19 @@ class _StreetLayerWidgetState extends State<StreetLayerWidget> {
     final Color borderColor = colors.surface;
 
     final bool owners = widget.showOwners;
-    final List<Polyline<Street>> polylines = [
+    final String? me = widget.myName;
+    bool isMine(Street street) =>
+        owners && me != null && street.ownerName == me;
+
+    // Eigen straten als laatste: ze liggen dan boven de andere.
+    final List<Street> ordered = [
       for (final Street street in widget.streets)
+        if (!isMine(street)) street,
+      for (final Street street in widget.streets)
+        if (isMine(street)) street,
+    ];
+    final List<Polyline<Street>> polylines = [
+      for (final Street street in ordered)
         for (final line in street.lines)
           Polyline<Street>(
             points: line,
@@ -67,12 +86,17 @@ class _StreetLayerWidgetState extends State<StreetLayerWidget> {
             color: !owners || street.ownerColor == null
                 ? freeColor
                 : AppColors.fromHex(street.ownerColor!),
-            strokeWidth: owners && street.hasOwner
+            strokeWidth: isMine(street)
+                ? MapConfig.myStreetWidth
+                : owners && street.hasOwner
                 ? MapConfig.ownedStreetWidth
                 : MapConfig.freeStreetWidth,
-            // Een gouden straat krijgt een brede rand in de accentkleur.
+            // Een gouden straat krijgt een brede rand in de accentkleur; je
+            // eigen straat een donkere rand.
             borderColor: owners && street.isGolden
                 ? colors.secondary
+                : isMine(street)
+                ? colors.onSurface
                 : borderColor,
             borderStrokeWidth: owners && street.isGolden
                 ? MapConfig.streetBorderWidth * 3
