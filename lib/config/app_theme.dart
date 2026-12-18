@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:stepire_app/config/app_colors.dart';
+import 'package:stepire_app/config/app_typography.dart';
 
 /// Het thema van de app: één plaats voor kleuren, knoppen en balken.
 ///
@@ -24,6 +25,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
+      textTheme: AppTypography.textTheme,
       scaffoldBackgroundColor: AppColors.parchment,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.terracottaDeep,

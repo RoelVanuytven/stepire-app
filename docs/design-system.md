@@ -51,15 +51,20 @@ Daarnaast: `AppSpacing.maxFormWidth` (420) en `AppSpacing.minTapTarget` (48).
 
 ## 3. Typografie
 
-Material 3-tekststijlen via `Theme.of(context).textTheme`:
+Eigen typescale (`lib/config/app_typography.dart`): basis 16 px, ratio ±1,25, één lettertype
+(Roboto). Zes groottes; de hiërarchie komt uit grootte en gewicht. Widgets gebruiken altijd
+`Theme.of(context).textTheme`, nooit een losse `fontSize`.
 
-| Stijl         | Gebruik                                |
-| ------------- | -------------------------------------- |
-| `titleLarge`  | Titel van een blok, naam van de speler |
-| `titleMedium` | Tussentitel, cijfers                   |
-| `bodyLarge`   | Inleidende tekst                       |
-| `bodyMedium`  | Gewone tekst                           |
-| `bodySmall`   | Bijschrift, uitleg onder een cijfer    |
+| Rol     | Grootte | Regelhoogte | Stijlen in de code                       | Gebruik                             |
+| ------- | ------- | ----------- | ---------------------------------------- | ----------------------------------- |
+| H1      | 32      | 1,25        | `headlineLarge`                          | Groot cijfer, resultaat             |
+| H2      | 24      | 1,25        | `headlineMedium`, `headlineSmall`        | Titel van een scherm of resultaat   |
+| H3      | 20      | 1,3         | `titleLarge`                             | Titel van een blok, naam speler     |
+| Body    | 16      | 1,5         | `bodyLarge`, `titleMedium` (vet)         | Inleidende tekst, tussentitel       |
+| Compact | 14      | 1,45        | `bodyMedium`, `titleSmall`, `labelLarge` | Gewone tekst in lijsten, knoppen    |
+| Small   | 12      | 1,4         | `bodySmall`, `labelMedium`, `labelSmall` | Bijschrift, uitleg onder een cijfer |
+
+`test/config/typography_test.dart` controleert dat elke stijl een grootte uit de schaal heeft.
 
 Het woordmerk (Archivo Black) is een afbeelding: `assets/logo/stepire-wordmark.png`.
 
