@@ -11,18 +11,20 @@ import 'package:stepire_app/services/group_walk_service.dart';
 import 'package:stepire_app/services/ranking_service.dart';
 import 'package:stepire_app/viewmodels/club_ranking_view_model.dart';
 import 'package:stepire_app/viewmodels/rankings_view_model.dart';
-import 'package:stepire_app/widgets/area_picker_widget.dart';
 import 'package:stepire_app/widgets/auth_scope_widget.dart';
 import 'package:stepire_app/widgets/club_ranking_widget.dart';
 import 'package:stepire_app/widgets/loading_widget.dart';
 import 'package:stepire_app/widgets/message_widget.dart';
-import 'package:stepire_app/widgets/ranking_filters_widget.dart';
+import 'package:stepire_app/widgets/my_rank_bar_widget.dart';
+import 'package:stepire_app/widgets/ranking_area_sheet_widget.dart';
+import 'package:stepire_app/widgets/ranking_scope_bar_widget.dart';
 import 'package:stepire_app/widgets/ranking_list_widget.dart';
-import 'package:stepire_app/widgets/search_field_widget.dart';
 
 /// Scherm Rankings: wie heeft het grootste rijk of de meeste punten per
-/// straat, deelgemeente en gemeente. Zoeken op spelersnaam, filteren op
-/// niveau en sorteren op rijk of punten.
+/// straat, deelgemeente, gemeente, provincie en land. Eén rij filters: de
+/// knop met het gebied (opent een keuzepaneel) en de schakelaar Rijk/Punten.
+/// Zoeken op spelersnaam via het vergrootglas in de titelbalk; je eigen
+/// plaats staat vast onderaan.
 ///
 /// Als tab zonder straat; vanuit de kaart met een [street] (ranking van die
 /// straat, met een terugknop).
@@ -36,9 +38,29 @@ class RankingsPage extends StatefulWidget {
   State<RankingsPage> createState() => _RankingsPageState();
 }
 
-class _RankingsPageState extends State<RankingsPage> {
+class _RankingsPageState extends State<RankingsPage>
+    with SingleTickerProviderStateMixin {
   RankingsViewModel? _viewModel;
   ClubRankingViewModel? _clubs;
+  late final TabController _tabs = TabController(length: 2, vsync: this)
+    ..addListener(_onTab);
+  final TextEditingController _searchText = TextEditingController();
+  bool _searching = false;
+
+  /// Zoeken hoort bij de tab Spelers: op de andere tab sluit het veld.
+  void _onTab() {
+    if (_tabs.index != 0 && _searching) {
+      _closeSearch();
+    } else {
+      setState(() {});
+    }
+  }
+
+  void _closeSearch() {
+    _searchText.clear();
+    _viewModel?.search('');
+    setState(() => _searching = false);
+  }
 
   @override
   void didChangeDependencies() {
@@ -71,6 +93,8 @@ class _RankingsPageState extends State<RankingsPage> {
 
   @override
   void dispose() {
+    _tabs.dispose();
+    _searchText.dispose();
     _viewModel?.dispose();
     _clubs?.dispose();
     super.dispose();
@@ -79,71 +103,86 @@ class _RankingsPageState extends State<RankingsPage> {
   @override
   Widget build(BuildContext context) {
     final RankingsViewModel vm = _viewModel!;
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Rankings'),
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: 'Spelers'),
-              Tab(text: 'Verenigingen'),
-            ],
-          ),
+    return Scaffold(
+      appBar: AppBar(
+        title: _searching
+            ? TextField(
+                controller: _searchText,
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                style: TextStyle(
+                  color: Theme.of(context).appBarTheme.foregroundColor,
+                ),
+                cursorColor: Theme.of(context).appBarTheme.foregroundColor,
+                decoration: InputDecoration(
+                  hintText: 'Zoeken op spelersnaam',
+                  hintStyle: TextStyle(
+                    color: Theme.of(context).appBarTheme.foregroundColor,
+                  ),
+                  filled: false,
+                  border: InputBorder.none,
+                ),
+                onChanged: vm.search,
+              )
+            : const Text('Rankings'),
+        actions: [
+          if (_searching)
+            IconButton(
+              tooltip: 'Zoeken sluiten',
+              icon: const Icon(Icons.close),
+              onPressed: _closeSearch,
+            )
+          else if (_tabs.index == 0)
+            IconButton(
+              tooltip: 'Zoeken op spelersnaam',
+              icon: const Icon(Icons.search),
+              onPressed: () => setState(() => _searching = true),
+            ),
+        ],
+        bottom: TabBar(
+          controller: _tabs,
+          tabs: const [
+            Tab(text: 'Spelers'),
+            Tab(text: 'Verenigingen'),
+          ],
         ),
-        body: SafeArea(
-          child: TabBarView(
-            children: [
-              ListenableBuilder(
-                listenable: vm,
-                builder: (context, _) => _players(vm),
-              ),
-              ClubRankingWidget(viewModel: _clubs!),
-            ],
-          ),
+      ),
+      body: SafeArea(
+        child: TabBarView(
+          controller: _tabs,
+          children: [
+            ListenableBuilder(
+              listenable: vm,
+              builder: (context, _) => _players(vm),
+            ),
+            ClubRankingWidget(viewModel: _clubs!),
+          ],
         ),
       ),
     );
   }
 
   Widget _players(RankingsViewModel vm) {
+    final RankingEntry? mine = vm.errorMessage == null ? vm.myEntry : null;
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
+            AppSpacing.md,
             AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.sm,
+            AppSpacing.xs,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              RankingFiltersWidget(
-                level: vm.level,
-                type: vm.type,
-                onLevelChanged: vm.changeLevel,
-                onTypeChanged: vm.changeType,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AreaPickerWidget(
-                level: vm.level,
-                municipalities: vm.municipalities,
-                municipality: vm.municipality,
-                district: vm.district,
-                street: vm.street,
-                onMunicipalityChanged: vm.selectMunicipality,
-                onDistrictChanged: vm.selectDistrict,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              SearchFieldWidget(
-                label: 'Zoeken op spelersnaam',
-                onChanged: vm.search,
-              ),
-            ],
+          child: RankingScopeBarWidget(
+            areaName: vm.areaName,
+            level: vm.level,
+            type: vm.type,
+            onPickArea: () => RankingAreaSheetWidget.show(context, vm),
+            onTypeChanged: vm.changeType,
           ),
         ),
         Expanded(child: _list(vm)),
+        if (mine != null) MyRankBarWidget(entry: mine, type: vm.type),
       ],
     );
   }

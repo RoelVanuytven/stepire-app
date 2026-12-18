@@ -30,15 +30,19 @@ class RankingPodiumWidget extends StatelessWidget {
           '2 ${top[1].playerName}, ${top[1].labelsFor(type).first}; '
           '3 ${top[2].playerName}, ${top[2].labelsFor(type).first}',
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
-              child: _place(context, top[1], AppSpacing.xxl + AppSpacing.lg),
+              child: _place(context, top[1], AppSpacing.xxl + AppSpacing.sm),
             ),
-            Expanded(child: _place(context, top[0], AppSpacing.xxl * 2)),
-            Expanded(child: _place(context, top[2], AppSpacing.xxl)),
+            Expanded(
+              child: _place(context, top[0], AppSpacing.xxl + AppSpacing.xl),
+            ),
+            Expanded(
+              child: _place(context, top[2], AppSpacing.xl + AppSpacing.sm),
+            ),
           ],
         ),
       ),
@@ -71,7 +75,7 @@ class RankingPodiumWidget extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        Text(labels.first, style: theme.textTheme.labelLarge),
+        Text(labels.first, style: theme.textTheme.titleMedium),
         Text(
           labels.last,
           style: theme.textTheme.bodySmall?.copyWith(
