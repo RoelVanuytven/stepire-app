@@ -38,11 +38,8 @@ class RecordPanelWidget extends StatelessWidget {
         ],
         if (vm.missedMeters > 0) ...[
           Text(
-            'Je gsm heeft de opname onderweg stilgelegd: ongeveer '
-            '${vm.missedMeters.round()} m telt niet mee. Zet de '
-            'batterijoptimalisatie voor Stepire uit (Instellingen > Apps > '
-            'Stepire > Batterij > Onbeperkt) en houd de melding van Stepire '
-            'aan.',
+            'Onderweg kwam er een tijd geen GPS binnen: ongeveer '
+            '${vm.missedMeters.round()} m telt niet mee.',
             textAlign: TextAlign.center,
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),

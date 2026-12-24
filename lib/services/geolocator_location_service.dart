@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:stepire_app/models/gps_point.dart';
 import 'package:stepire_app/models/location_access.dart';
 import 'package:stepire_app/services/location_service.dart';
+import 'package:stepire_app/services/shared_position_source.dart';
 
 /// De plaats van de speler via het pakket `geolocator` (gps van het toestel).
 ///
@@ -21,6 +22,17 @@ class GeolocatorLocationService implements LocationService {
 
   /// Tijdens een wandeling: om de 5 meter een punt.
   static const int _trackDistanceFilterMeters = 5;
+
+  /// Gedeeld door alle schermen: er kan maar één meting tegelijk lopen.
+  static final SharedPositionSource _source = SharedPositionSource(
+    openNormal: () => Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        distanceFilter: _distanceFilterMeters,
+      ),
+    ),
+    openTracking: () =>
+        Geolocator.getPositionStream(locationSettings: _trackSettings()),
+  );
 
   @override
   Future<LocationAccess> checkAccess() async {
@@ -61,16 +73,14 @@ class GeolocatorLocationService implements LocationService {
 
   @override
   Stream<LatLng> positions() {
-    return Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        distanceFilter: _distanceFilterMeters,
-      ),
-    ).map((position) => LatLng(position.latitude, position.longitude));
+    return _source.normal.map(
+      (position) => LatLng(position.latitude, position.longitude),
+    );
   }
 
   @override
   Stream<GpsPoint> trackPoints() {
-    return Geolocator.getPositionStream(locationSettings: _trackSettings()).map(
+    return _source.tracking.map(
       (position) => GpsPoint(
         lat: position.latitude,
         lon: position.longitude,
@@ -83,7 +93,7 @@ class GeolocatorLocationService implements LocationService {
   /// Op Android: hoge nauwkeurigheid, om de 2 seconden of 5 meter, en een
   /// voorgrondservice met melding. Zonder die melding stopt Android de meting
   /// zodra het scherm uitgaat.
-  LocationSettings _trackSettings() {
+  static LocationSettings _trackSettings() {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       return AndroidSettings(
         accuracy: LocationAccuracy.best,
