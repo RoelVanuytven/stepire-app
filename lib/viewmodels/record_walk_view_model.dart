@@ -197,6 +197,11 @@ class RecordWalkViewModel extends ChangeNotifier {
     } on ApiException catch (error) {
       status = RecordStatus.error;
       errorMessage = error.message;
+    } on Object {
+      // Wat er ook misloopt: nooit op "Bewaren…" blijven hangen. De opname
+      // blijft staan en de speler kan opnieuw versturen.
+      status = RecordStatus.error;
+      errorMessage = 'Bewaren lukte niet. Probeer opnieuw.';
     }
     _notify();
   }

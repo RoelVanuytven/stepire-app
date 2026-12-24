@@ -78,6 +78,15 @@ class AuthViewModel extends ChangeNotifier {
       } else {
         _setSignedIn(cached);
       }
+    } on Object {
+      // Een antwoord dat de app niet begrijpt: nooit op het startscherm
+      // blijven hangen. Met een bewaard profiel verder, anders uitloggen.
+      final Player? cached = await tokenStorage.readPlayer();
+      if (cached == null) {
+        await logout(unregister: false);
+      } else {
+        _setSignedIn(cached);
+      }
     }
   }
 

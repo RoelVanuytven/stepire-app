@@ -53,6 +53,21 @@ void main() {
     expect(viewModel.player!.playerName, 'StapGraaf42');
   });
 
+  test(
+    'een onbegrijpelijk profiel laat de app niet hangen op het startscherm',
+    () async {
+      final AuthViewModel viewModel = viewModelWith(
+        // Geldige JSON, maar geen profiel: de app kan er geen speler van maken.
+        (request) async => http.Response('{"iets":"anders"}', 200),
+        InMemoryTokenStorage(token: 'het-token'),
+      );
+
+      await viewModel.restoreSession();
+
+      expect(viewModel.status, AuthStatus.signedOut);
+    },
+  );
+
   test('een geweigerd token (401) wist de opslag en logt uit', () async {
     final InMemoryTokenStorage storage = InMemoryTokenStorage(
       token: 'verlopen-token',

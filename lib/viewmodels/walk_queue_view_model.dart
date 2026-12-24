@@ -43,6 +43,9 @@ class WalkQueueViewModel extends ChangeNotifier {
       queuedCount = await _walkService.queuedCount();
       if (sent > 0) onSent?.call();
       if (!_isDisposed) notifyListeners();
+    } on Object {
+      // Wat er ook misloopt (bv. de opslag van de gsm): over twee minuten
+      // opnieuw, de wachtrij blijft staan.
     } finally {
       _isSending = false;
     }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:stepire_app/config/api_config.dart';
@@ -77,11 +78,15 @@ class ApiClient {
   }
 
   /// Stuurt [body] als JSON naar [path] en geeft het antwoord terug.
+  ///
+  /// Met [timeout] wacht de app langer dan gewoonlijk op het antwoord (bv.
+  /// een wandeling bewaren: de server rekent dan de punten uit).
   Future<Map<String, dynamic>> postJson(
     String path,
-    Map<String, dynamic> body,
-  ) {
-    return _send('POST', path, body: body);
+    Map<String, dynamic> body, {
+    Duration? timeout,
+  }) {
+    return _send('POST', path, body: body, timeout: timeout);
   }
 
   /// Vervangt gegevens op [path] door [body] en geeft het antwoord terug.
@@ -100,8 +105,14 @@ class ApiClient {
     String method,
     String path, {
     Map<String, dynamic>? body,
+    Duration? timeout,
   }) async {
-    final Object? decoded = await _sendRaw(method, path, body: body);
+    final Object? decoded = await _sendRaw(
+      method,
+      path,
+      body: body,
+      timeout: timeout,
+    );
     if (decoded is Map<String, dynamic>) {
       return decoded;
     }
@@ -114,8 +125,9 @@ class ApiClient {
     String method,
     String path, {
     Map<String, dynamic>? body,
+    Duration? timeout,
   }) async {
-    return (await _exchange(method, path, body: body)).$1;
+    return (await _exchange(method, path, body: body, timeout: timeout)).$1;
   }
 
   /// Stuurt het verzoek en geeft het ontcijferde antwoord én de headers.
@@ -124,6 +136,7 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? body,
     Map<String, String> headers = const {},
+    Duration? timeout,
   }) async {
     final String? token = await _tokenProvider?.call();
     final http.Request request = http.Request(
@@ -141,10 +154,12 @@ class ApiClient {
     }
 
     try {
-      final http.StreamedResponse streamed = await _httpClient
+      // De wachttijd geldt voor het hele antwoord, ook het binnenhalen van
+      // de inhoud: anders kan een half antwoord de app eindeloos laten wachten.
+      final http.Response response = await _httpClient
           .send(request)
-          .timeout(ApiConfig.timeout);
-      final http.Response response = await http.Response.fromStream(streamed);
+          .then(http.Response.fromStream)
+          .timeout(timeout ?? ApiConfig.timeout);
       if (response.statusCode == 401 && token != null) {
         onUnauthorized?.call();
       }
@@ -162,6 +177,13 @@ class ApiClient {
       );
     } on http.ClientException {
       throw const ApiException('Geen verbinding met de server.');
+    } on IOException {
+      // Bv. een wifi-netwerk dat eerst een aanmeldpagina toont (geen veilige
+      // verbinding mogelijk): voor de app is dat hetzelfde als geen netwerk.
+      throw const ApiException('Geen verbinding met de server.');
+    } on FormatException {
+      // Een antwoord dat geen JSON is (bv. een pagina van het wifi-netwerk).
+      throw const ApiException('De server gaf een onverwacht antwoord.');
     }
   }
 

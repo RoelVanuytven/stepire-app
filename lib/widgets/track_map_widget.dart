@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:stepire_app/config/app_spacing.dart';
 import 'package:stepire_app/config/map_config.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/widgets/map_attribution_widget.dart';
@@ -98,7 +99,7 @@ class _TrackMapWidgetState extends State<TrackMapWidget> {
       initialCameraFit: canFit
           ? CameraFit.coordinates(
               coordinates: widget.track,
-              padding: const EdgeInsets.all(32),
+              padding: const EdgeInsets.all(AppSpacing.xxl),
               maxZoom: MapConfig.maxZoom,
             )
           : null,

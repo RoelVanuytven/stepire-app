@@ -35,7 +35,10 @@ void main() {
   );
 
   StreetTilesViewModel viewModel() {
-    final StreetTilesViewModel vm = StreetTilesViewModel(mapService: service());
+    final StreetTilesViewModel vm = StreetTilesViewModel(
+      mapService: service(),
+      now: () => now,
+    );
     addTearDown(vm.dispose);
     return vm;
   }
@@ -49,6 +52,58 @@ void main() {
   });
 
   group('StreetTilesViewModel', () {
+    test(
+      'zonder netwerk: een mislukt vak pas na een halve minuut opnieuw',
+      () async {
+        offline = true;
+        final StreetTilesViewModel vm = viewModel();
+
+        // Tijdens een opname vraagt elk GPS-punt dezelfde vakken opnieuw.
+        await vm.load(const [olmen]);
+        await vm.load(const [olmen]);
+        await vm.load(const [olmen]);
+        expect(requests, 1);
+        expect(vm.hasError, isTrue);
+
+        now = now.add(StreetTilesViewModel.retryWait);
+        offline = false;
+        await vm.load(const [olmen]);
+        expect(requests, 2);
+        expect(vm.streets, hasLength(2));
+      },
+    );
+
+    test('Opnieuw proberen door de speler wacht niet', () async {
+      offline = true;
+      final StreetTilesViewModel vm = viewModel();
+      await vm.load(const [olmen]);
+
+      offline = false;
+      vm.retryNow();
+      await vm.load(const [olmen]);
+
+      expect(requests, 2);
+      expect(vm.hasError, isFalse);
+    });
+
+    test(
+      'een onvolledig vak wordt niet bij elk GPS-punt opnieuw gevraagd',
+      () async {
+        complete = false;
+        final StreetTilesViewModel vm = viewModel();
+
+        await vm.load(const [olmen]);
+        await vm.load(const [olmen]);
+        expect(requests, 1);
+
+        now = now.add(StreetTilesViewModel.retryWait);
+        complete = true;
+        await vm.load(const [olmen]);
+        expect(requests, 2);
+        expect(vm.hasIncompleteTiles, isFalse);
+      },
+    );
+
     test('een vers bewaard vak komt meteen, zonder nieuw verzoek', () async {
       await viewModel().load(const [olmen]);
       expect(requests, 1);
@@ -106,6 +161,7 @@ void main() {
       final StreetTilesViewModel vm = viewModel();
 
       await vm.load(const [olmen]);
+      now = now.add(StreetTilesViewModel.retryWait);
       await vm.load(const [olmen]);
 
       expect(requests, 2);

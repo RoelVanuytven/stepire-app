@@ -10,28 +10,53 @@ class WalkQueue {
 
   final LocalFileStore _files;
 
+  // Toevoegen en weghalen lezen eerst het bestand en schrijven het dan
+  // opnieuw. Lopen er twee tegelijk, dan kan de ene het werk van de andere
+  // overschrijven: daarom wachten ze op elkaar.
+  Future<void> _busy = Future<void>.value();
+
+  Future<void> _oneByOne(Future<void> Function() change) {
+    final Future<void> next = _busy.then((_) => change());
+    _busy = next.catchError((Object _) {});
+    return next;
+  }
+
   /// Alle wandelingen in de wachtrij, oudste eerst.
   Future<List<QueuedWalk>> all() async {
     final Object? data = await _files.readJson(_file);
     if (data is! List) return const [];
-    return data
-        .map((item) => QueuedWalk.fromJson(item as Map<String, dynamic>))
-        .toList();
+    final List<QueuedWalk> walks = [];
+    for (final Object? item in data) {
+      try {
+        walks.add(QueuedWalk.fromJson(item! as Map<String, dynamic>));
+      } on Object {
+        // Eén onleesbare wandeling mag de andere niet tegenhouden.
+      }
+    }
+    return walks;
   }
 
   /// Zet een wandeling in de wachtrij.
-  Future<void> add(QueuedWalk walk) async {
-    final List<QueuedWalk> walks = [...await all(), walk];
-    await _save(walks);
+  Future<void> add(QueuedWalk walk) {
+    return _oneByOne(() async {
+      final List<QueuedWalk> walks = [
+        for (final QueuedWalk queued in await all())
+          if (queued.queueId != walk.queueId) queued,
+        walk,
+      ];
+      await _save(walks);
+    });
   }
 
   /// Haalt een verstuurde wandeling uit de wachtrij.
-  Future<void> remove(String queueId) async {
-    final List<QueuedWalk> walks = [
-      for (final QueuedWalk walk in await all())
-        if (walk.queueId != queueId) walk,
-    ];
-    await _save(walks);
+  Future<void> remove(String queueId) {
+    return _oneByOne(() async {
+      final List<QueuedWalk> walks = [
+        for (final QueuedWalk walk in await all())
+          if (walk.queueId != queueId) walk,
+      ];
+      await _save(walks);
+    });
   }
 
   Future<void> _save(List<QueuedWalk> walks) {
