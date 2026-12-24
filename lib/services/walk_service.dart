@@ -17,8 +17,24 @@ class WalkService {
     : _apiClient = apiClient ?? ApiClient(),
       _queue = queue;
 
+  /// Zo lang wacht de app op het bewaren van een wandeling. Langer dan
+  /// gewoonlijk: de server rekent dan de punten uit en vraagt het weer op
+  /// (samen tot ±30 seconden). Wie te vroeg opgeeft en later opnieuw
+  /// verstuurt, krijgt de wandeling twee keer.
+  static const Duration saveTimeout = Duration(seconds: 60);
+
   final ApiClient _apiClient;
   final WalkQueue? _queue;
+
+  /// `true` als de server de wandeling zelf weigert (bv. te lang of
+  /// ongeldig): opnieuw versturen helpt dan niet. Bij al de rest (geen
+  /// netwerk, server even weg of overbelast, token verlopen) kan het later
+  /// wel lukken en blijft de wandeling in de wachtrij.
+  static bool _isRejected(ApiException error) {
+    final int? status = error.statusCode;
+    if (status == null || status < 400 || status >= 500) return false;
+    return status != 401 && status != 408 && status != 429;
+  }
 
   /// Stuurt een opgenomen wandeling door. Geeft de bewaarde wandeling terug,
   /// met punten en straten (of `isPending` als de punten nog volgen).
@@ -41,7 +57,7 @@ class WalkService {
       return await _post(walk);
     } on ApiException catch (error) {
       final WalkQueue? queue = _queue;
-      if (!error.isNetworkError || queue == null) rethrow;
+      if (_isRejected(error) || queue == null) rethrow;
       await queue.add(walk);
       return Walk.queued(
         name: name,
@@ -55,9 +71,10 @@ class WalkService {
   /// Hoeveel wandelingen in de wachtrij wachten op netwerk.
   Future<int> queuedCount() async => (await _queue?.all())?.length ?? 0;
 
-  /// Verstuurt de wachtrij, oudste eerst. Stopt bij de eerste netwerkfout;
-  /// een wandeling die de server weigert (bv. te lang), gaat eruit. Geeft
-  /// het aantal verstuurde wandelingen.
+  /// Verstuurt de wachtrij, oudste eerst. Stopt bij de eerste fout die later
+  /// kan overgaan (geen netwerk, server even weg, token verlopen): die
+  /// wandeling blijft staan. Enkel een wandeling die de server zelf weigert
+  /// (bv. te lang), gaat eruit. Geeft het aantal verstuurde wandelingen.
   Future<int> sendQueued() async {
     final WalkQueue? queue = _queue;
     if (queue == null) return 0;
@@ -67,7 +84,7 @@ class WalkService {
         await _post(walk);
         sent++;
       } on ApiException catch (error) {
-        if (error.isNetworkError || error.statusCode == 429) break;
+        if (!_isRejected(error)) break;
       }
       await queue.remove(walk.queueId);
     }
@@ -82,7 +99,7 @@ class WalkService {
       'endedAt': walk.endedAt.toUtc().toIso8601String(),
       'points': walk.points.map((point) => point.toJson()).toList(),
       'groupWalkId': ?walk.groupWalkId,
-    });
+    }, timeout: saveTimeout);
     return Walk.fromJson(body);
   }
 

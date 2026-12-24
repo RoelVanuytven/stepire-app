@@ -62,8 +62,8 @@ void main() {
     expect(find.text('Wandeling bewaard'), findsOneWidget);
     expect(
       find.text(
-        'Zonder netwerk bewaard op je gsm. Je wandeling wordt vanzelf '
-        'verstuurd zodra je weer netwerk hebt.',
+        'Bewaard op je gsm: de server was niet bereikbaar. Je wandeling '
+        'wordt vanzelf verstuurd zodra het weer kan.',
       ),
       findsOneWidget,
     );

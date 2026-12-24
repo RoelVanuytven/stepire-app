@@ -80,8 +80,8 @@ class WalkResultPage extends StatelessWidget {
 
   String _summary(int conquered) {
     if (walk.isQueued) {
-      return 'Zonder netwerk bewaard op je gsm. Je wandeling wordt vanzelf '
-          'verstuurd zodra je weer netwerk hebt.';
+      return 'Bewaard op je gsm: de server was niet bereikbaar. Je wandeling '
+          'wordt vanzelf verstuurd zodra het weer kan.';
     }
     if (walk.isPending) {
       return 'De server berekent je punten zo dadelijk. Je ziet ze straks bij '

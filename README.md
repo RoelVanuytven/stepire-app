@@ -167,8 +167,12 @@ WalksPage ── WalksViewModel (lijst, zoeken na 300 ms, sorteren, vier toestan
 - **Na een wandeling** laden de kaart, de lijst en het profiel opnieuw (`GameEventsViewModel`),
   zodat veroverde straten meteen kleuren en rijk en punten kloppen. Het profiel laadt ook opnieuw
   bij het openen van het tabblad Profiel.
-- **Zonder netwerk bij Stoppen**: de wandeling gaat in een wachtrij op de gsm (`WalkQueue`) en
-  wordt verstuurd zodra er netwerk is (bij het openen van de app en daarna om de 2 minuten).
+- **Server niet bereikbaar bij Stoppen**: de wandeling gaat in een wachtrij op de gsm (`WalkQueue`)
+  en wordt vanzelf verstuurd (bij het openen van de app en daarna om de 2 minuten). Dat geldt voor
+  geen netwerk, een server die even weg of overbelast is (5xx, 429) en een verlopen token (401);
+  enkel een wandeling die de server zelf weigert (bv. te lang), gaat uit de wachtrij. Bewaren wacht
+  tot 60 seconden op het antwoord (`WalkService.saveTimeout`): de server rekent dan de punten uit, en
+  wie te vroeg opgeeft en opnieuw verstuurt, krijgt de wandeling twee keer.
 
 ## Rankings, groepen en extra's
 

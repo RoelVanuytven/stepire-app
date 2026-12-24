@@ -18,8 +18,20 @@ import 'package:stepire_app/services/map_service.dart';
 /// - Een vak dat mislukt of nog niet volledig is (de server laadt de gemeente
 ///   nog in), telt niet als geladen en wordt bij [load] opnieuw gevraagd.
 class StreetTilesViewModel extends ChangeNotifier {
-  StreetTilesViewModel({required MapService mapService})
-    : _mapService = mapService;
+  StreetTilesViewModel({
+    required MapService mapService,
+    DateTime Function()? now,
+  }) : _mapService = mapService,
+       _now = now ?? DateTime.now;
+
+  /// Een vak dat niet lukte (geen netwerk) of nog onvolledig is, vragen we
+  /// pas na zoveel tijd opnieuw. Tijdens een opname komt er om de paar
+  /// seconden een GPS-punt binnen: zonder deze rem zou de app zonder netwerk
+  /// bij elk punt opnieuw alle vakken proberen (batterij en data).
+  static const Duration retryWait = Duration(seconds: 30);
+
+  final DateTime Function() _now;
+  final Map<MapTile, DateTime> _waitUntil = {};
 
   final MapService _mapService;
   final Map<String, Street> _streets = {};
@@ -54,7 +66,12 @@ class StreetTilesViewModel extends ChangeNotifier {
   /// allemaal tegelijk. Klaar als ze allemaal binnen (of mislukt) zijn.
   Future<void> load(Iterable<MapTile> tiles) async {
     final List<MapTile> missing = tiles
-        .where((tile) => !_loaded.contains(tile) && !_loading.contains(tile))
+        .where(
+          (tile) =>
+              !_loaded.contains(tile) &&
+              !_loading.contains(tile) &&
+              !_mustWait(tile),
+        )
         .toSet()
         .toList();
     if (missing.isEmpty) return;
@@ -69,6 +86,18 @@ class StreetTilesViewModel extends ChangeNotifier {
   void forgetLoaded() {
     _loaded.clear();
     _incomplete.clear();
+    _waitUntil.clear();
+  }
+
+  /// De speler vraagt zelf opnieuw te proberen: niet wachten.
+  void retryNow() {
+    hasError = false;
+    _waitUntil.clear();
+  }
+
+  bool _mustWait(MapTile tile) {
+    final DateTime? until = _waitUntil[tile];
+    return until != null && _now().isBefore(until);
   }
 
   Future<void> _loadTile(MapTile tile) async {
@@ -96,6 +125,7 @@ class StreetTilesViewModel extends ChangeNotifier {
         hasError = true;
         errorMessage = error.message;
       }
+      _waitUntil[tile] = _now().add(retryWait);
     } finally {
       _loading.remove(tile);
       _notify();
@@ -112,8 +142,10 @@ class StreetTilesViewModel extends ChangeNotifier {
     if (complete) {
       _loaded.add(tile);
       _incomplete.remove(tile);
+      _waitUntil.remove(tile);
     } else {
       _incomplete.add(tile);
+      _waitUntil[tile] = _now().add(retryWait);
     }
   }
 

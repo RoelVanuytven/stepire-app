@@ -4,6 +4,7 @@ import 'package:http/testing.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:stepire_app/services/api_client.dart';
 import 'package:stepire_app/services/map_service.dart';
+import 'package:stepire_app/viewmodels/street_tiles_view_model.dart';
 import 'package:stepire_app/viewmodels/walk_streets_view_model.dart';
 
 import '../helpers/test_app.dart';
@@ -11,10 +12,12 @@ import '../helpers/test_data.dart';
 
 void main() {
   late int streetRequests;
+  DateTime now = DateTime(2026, 12, 24, 10);
 
   WalkStreetsViewModel viewModel({bool fail = false}) {
     streetRequests = 0;
     final WalkStreetsViewModel vm = WalkStreetsViewModel(
+      now: () => now,
       mapService: MapService(
         apiClient: ApiClient(
           baseUrl: 'http://test',
@@ -118,6 +121,11 @@ void main() {
         final WalkStreetsViewModel vm = viewModel(fail: true);
 
         await vm.loadAround(const LatLng(51.171, 5.171));
+        // Meteen daarna (volgend GPS-punt): niet opnieuw alle vakken vragen.
+        await vm.loadAround(const LatLng(51.171, 5.171));
+        expect(streetRequests, 9);
+
+        now = now.add(StreetTilesViewModel.retryWait);
         await vm.loadAround(const LatLng(51.171, 5.171));
 
         expect(vm.streets, isEmpty);

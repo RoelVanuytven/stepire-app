@@ -188,6 +188,7 @@ class MapViewModel extends ChangeNotifier {
 
   /// Probeert de vakken die mislukten opnieuw.
   Future<void> retryStreets() {
+    _tiles.retryNow();
     final MapTile? tile = _centerTile;
     return loadAround(
       tile == null

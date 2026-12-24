@@ -21,6 +21,7 @@ void main() {
   late DateTime now;
   late List<http.Request> requests;
   late bool isOffline;
+  bool brokenAnswer = false;
 
   RecordWalkViewModel viewModelWith(FakeLocationService location) {
     now = start;
@@ -35,6 +36,8 @@ void main() {
           httpClient: MockClient((request) async {
             requests.add(request);
             if (isOffline) throw http.ClientException('geen netwerk');
+            // Geldige JSON zonder de velden van een wandeling.
+            if (brokenAnswer) return http.Response('{"iets":"anders"}', 201);
             return utf8Response(testWalkJson, 201);
           }),
         ),
@@ -54,6 +57,29 @@ void main() {
   }
 
   group('RecordWalkViewModel', () {
+    test(
+      'een onverwacht antwoord bij het bewaren: opnieuw versturen kan',
+      () async {
+        final FakeLocationService location = FakeLocationService();
+        final RecordWalkViewModel vm = viewModelWith(location);
+        brokenAnswer = true;
+
+        await vm.start();
+        location.emitTrackPoint(point(5.1700, 0));
+        location.emitTrackPoint(point(5.1714, 70));
+        await pumpEventQueue();
+        await vm.stop();
+
+        // Niet blijven hangen op "Bewaren…", en de opname is niet weg.
+        expect(vm.status, RecordStatus.error);
+        expect(vm.hasUnsavedWalk, isTrue);
+
+        brokenAnswer = false;
+        await vm.save();
+        expect(vm.status, RecordStatus.saved);
+      },
+    );
+
     test(
       'opnemen telt tijd en afstand, stoppen bewaart de wandeling',
       () async {

@@ -28,8 +28,10 @@ import 'package:stepire_app/viewmodels/street_tiles_view_model.dart';
 /// geprobeerd. Elk vak verschijnt zodra het binnen is; vakken die de
 /// spelkaart al had, staan er meteen ([StreetTilesViewModel]).
 class WalkStreetsViewModel extends ChangeNotifier {
-  WalkStreetsViewModel({required MapService mapService})
-    : _tiles = StreetTilesViewModel(mapService: mapService) {
+  WalkStreetsViewModel({
+    required MapService mapService,
+    DateTime Function()? now,
+  }) : _tiles = StreetTilesViewModel(mapService: mapService, now: now) {
     _tiles.addListener(_notify);
   }
 
@@ -126,7 +128,7 @@ class WalkStreetsViewModel extends ChangeNotifier {
 
   /// Probeert de vakken van de bewaarde wandeling opnieuw.
   Future<void> retry() {
-    _tiles.hasError = false;
+    _tiles.retryNow();
     return loadForTrack(_track);
   }
 

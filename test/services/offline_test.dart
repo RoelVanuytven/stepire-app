@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:stepire_app/models/geo_bounds.dart';
 import 'package:stepire_app/models/gps_point.dart';
 import 'package:stepire_app/models/municipality.dart';
+import 'package:stepire_app/models/queued_walk.dart';
 import 'package:stepire_app/models/street.dart';
 import 'package:stepire_app/models/walk.dart';
 import 'package:stepire_app/services/api_client.dart';
@@ -107,6 +108,91 @@ void main() {
 
       expect(await service.sendQueued(), 0);
       expect(await service.queuedCount(), 0);
+    });
+
+    test('server even weg (502): de wandeling blijft in de wachtrij', () async {
+      final WalkQueue queue = WalkQueue(files);
+      final WalkService service = WalkService(
+        apiClient: client(),
+        queue: queue,
+      );
+      answer = (_) => http.Response('Bad Gateway', 502);
+
+      final Walk walk = await service.createWalk(
+        startedAt: start,
+        endedAt: start.add(const Duration(minutes: 1)),
+        points: points(),
+      );
+
+      expect(walk.isQueued, isTrue);
+      // Opnieuw proberen terwijl de server nog weg is: niets kwijt.
+      expect(await service.sendQueued(), 0);
+      expect(await service.queuedCount(), 1);
+
+      answer = (_) => utf8Response(testWalkJson, 201);
+      expect(await service.sendQueued(), 1);
+      expect(await service.queuedCount(), 0);
+    });
+
+    test('token verlopen (401): de wandeling blijft in de wachtrij', () async {
+      final WalkQueue queue = WalkQueue(files);
+      final WalkService service = WalkService(
+        apiClient: client(),
+        queue: queue,
+      );
+      answer = (_) => http.Response(
+        '{"status":401,"code":"UNAUTHORIZED","message":"Log opnieuw in"}',
+        401,
+      );
+
+      final Walk walk = await service.createWalk(
+        startedAt: start,
+        endedAt: start.add(const Duration(minutes: 1)),
+        points: points(),
+      );
+
+      expect(walk.isQueued, isTrue);
+      expect(await service.sendQueued(), 0);
+      expect(await service.queuedCount(), 1);
+    });
+
+    test('tegelijk toevoegen en weghalen: geen wandeling kwijt', () async {
+      final WalkQueue queue = WalkQueue(files);
+      QueuedWalk walk(int hour) => QueuedWalk(
+        queueId: 'w$hour',
+        startedAt: start.add(Duration(hours: hour)),
+        endedAt: start.add(Duration(hours: hour, minutes: 5)),
+        points: points(),
+      );
+      await queue.add(walk(0));
+
+      await Future.wait([
+        queue.remove('w0'),
+        queue.add(walk(1)),
+        queue.add(walk(2)),
+        queue.add(walk(2)),
+      ]);
+
+      expect((await queue.all()).map((w) => w.queueId), ['w1', 'w2']);
+    });
+
+    test('een onleesbare wandeling houdt de andere niet tegen', () async {
+      final WalkQueue queue = WalkQueue(files);
+      await queue.add(
+        QueuedWalk(
+          queueId: 'goed',
+          startedAt: start,
+          endedAt: start.add(const Duration(minutes: 5)),
+          points: points(),
+        ),
+      );
+      final Object? stored = await files.readJson('walk-queue.json');
+      await files.writeJson('walk-queue.json', [
+        {'kapot': true},
+        ...stored! as List<dynamic>,
+      ]);
+
+      expect((await queue.all()).single.queueId, 'goed');
     });
 
     test('zonder wachtrij blijft een netwerkfout een fout', () async {
