@@ -8,6 +8,11 @@ updates:
     groups:
       pub:
         patterns: ["*"]
+    # path_provider 2.1.7 vraagt Dart 3.13; de app staat op Flutter 3.44 (Dart 3.12).
+    # Deze regel mag weg zodra Flutter (ook in main-flow.yml en Shorebird) hoger staat.
+    ignore:
+      - dependency-name: path_provider
+        versions: [">=2.1.7"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
